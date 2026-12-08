@@ -32,10 +32,11 @@ set -e
 test "$stdin_code" -eq 1
 
 set +e
-node packages/cli/dist/bin.js --fail-on never "examples/**/*.txt"
+node packages/cli/dist/bin.js "examples/**/*.txt" > /tmp/kotone-glob.out
 glob_code=$?
 set -e
-test "$glob_code" -eq 0
+test "$glob_code" -eq 1
+grep -q "examples/nested/sample.txt" /tmp/kotone-glob.out
 
 test -f examples/mcp.json
 grep -q 'packages/mcp/dist/bin.js' examples/mcp.json

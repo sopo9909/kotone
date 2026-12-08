@@ -197,7 +197,7 @@ clone·빌드 후 [`examples/mcp.json`](examples/mcp.json)을 복사하고 `<ABS
 
 ## 설치
 
-**오늘 동작하는 경로**와 **배포 후(아직 없음)** 를 구분해 두었습니다. `npx kotone`은 npm의 다른 패키지입니다. GitHub Pages와 `@kotone/cli`는 아직 404입니다.
+**오늘 동작하는 경로**와 **배포 후(아직 없음)** 를 구분해 두었습니다. npm의 unscoped 패키지 kotone(1.3.0)은 다른 프로젝트입니다. GitHub Pages와 `@kotone/cli`는 아직 404입니다.
 
 ### 오늘 (clone 후 빌드)
 
@@ -228,7 +228,7 @@ kotone examples/readme.txt
 node packages/cli/dist/bin.js --json examples/readme.txt
 node packages/cli/dist/bin.js --fix examples/readme.txt
 echo '교육에 있어서 신뢰가 중요하다.' | node packages/cli/dist/bin.js --stdin
-node packages/cli/dist/bin.js "essays/**/*.txt"
+node packages/cli/dist/bin.js "examples/**/*.txt"
 ```
 
 종료 코드: 고칠 문장이 있으면 `1`. 파일 없음·빈 입력·인코딩·디렉터리·크기 한도·잘못된 옵션·깨진 `.kotonerc.json`·없는 규칙 id는 `2` (다른 파일을 검사한 뒤에도 2). `--fix`는 표준출력만 하고 원본은 그대로 둡니다.

@@ -128,7 +128,7 @@ Check with `npm run mcp:smoke`. Windows path sample (backslash-escaped): [`examp
 
 ## Install
 
-**Today** vs **after publish (not yet)**. `npx kotone` is a different npm package. GitHub Pages and `@kotone/cli` 404 today.
+**Today** vs **after publish (not yet)**. The unscoped npm package kotone (1.3.0) is a different project. GitHub Pages and `@kotone/cli` 404 today.
 
 ### Today (clone, then build)
 
@@ -155,7 +155,7 @@ Otherwise keep using `node packages/cli/dist/bin.js examples/readme.txt`.
 node packages/cli/dist/bin.js --json examples/readme.txt
 node packages/cli/dist/bin.js --fix examples/readme.txt
 echo '교육에 있어서 신뢰가 중요하다.' | node packages/cli/dist/bin.js --stdin
-node packages/cli/dist/bin.js "essays/**/*.txt"
+node packages/cli/dist/bin.js "examples/**/*.txt"
 ```
 
 Exit `1` when there is something to fix. Exit `2` for a missing file, empty input, broken encoding, a directory, size limits, a bad option, a broken `.kotonerc.json`, or an unknown rule id (even after other files were linted). `--max-file-size` is **bytes** (file `stat` / stdin Buffer). `--fix` prints to stdout and never overwrites. `--format json` is `--json`; on those errors stdout is `{"error":{"code","message"}}` (exit 2). `column` is 1-based Unicode code points (one emoji = 1); JSON also has `columnUtf16`/`endColumnUtf16` for editors. Disable with `--disable KT004` or `.kotonerc.json`. Unknown rc keys warn and continue; unknown rule ids suggest nearby ids and exit 2. Skip the next line with `<!-- kotone-disable-next-line -->`. Fenced/inline code, URLs, and `>` quotes are not linted. JSON keys: [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json). `--help` uses `examples/readme.txt`.

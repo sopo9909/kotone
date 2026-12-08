@@ -15,6 +15,7 @@
 ### Changed
 
 - 제외 구간을 병합·이분 탐색해 1MB→10MB lint가 선형에 가깝게. findings 바이트는 동일. `--fix` 이후 패스는 수정 가능한 규칙만 다시 돌림
+- pack 문서의 실행 예는 tarball 설치 후 `npx --no -- kotone`. 경고 문맥의 unscoped npx 명령을 문장으로 바꿈. README 글로브는 `examples/**/*.txt`
 - 한도 단위를 문서에 명시: CLI `--max-file-size`는 바이트, MCP는 UTF-16 코드 유닛(`String.length`, 코드포인트 아님) (한·영)
 
 ### Added (라운드 9, #11)

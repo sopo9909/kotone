@@ -8,7 +8,7 @@
 
 | 이름 | registry | 비고 |
 | --- | --- | --- |
-| `kotone` | **사용 중** — `kotone@1.3.0`, 설명 “Transform file to UTF-8 by Rust” | unscoped `npx kotone`은 이 프로젝트가 아님. **배포에 쓰지 말 것.** |
+| `kotone` | **사용 중** — `kotone@1.3.0`, 설명 “Transform file to UTF-8 by Rust” | npm의 unscoped 패키지 kotone(1.3.0)은 다른 프로젝트입니다. **배포에 쓰지 말 것.** |
 | `@kotone/cli` | 없음 (E404) | 후보. 패키지 이름은 비어 있음. |
 | `@kotone/core` | 없음 (E404) | 후보. |
 | `@kotone/mcp` | 없음 (E404) | 후보. |
@@ -38,7 +38,7 @@
 
 ## 이 저장소에서 이미 돌아가는 검사
 
-- `npm run pack:check` — `npm pack --dry-run` + 임시 디렉터리에 tarball 설치 후 `npx kotone` (registry publish 없음)
+- `npm run pack:check` — `npm pack --dry-run` + 임시 디렉터리에 tarball 설치 후 `npx --no -- kotone` (registry publish 없음)
 - `npm run links` — README·docs 로컬 링크, 패키지 LICENSE=MIT
 - CI `gitleaks` — git 히스토리 비밀값 스캔
 - CI README install — clone 경로와 같은 명령, `--fix`·`--json`·프롬프트·MCP JSON·웹 dist

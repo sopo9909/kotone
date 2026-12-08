@@ -21,6 +21,61 @@ export function collectRepoFiles(base = root) {
   return files;
 }
 
+export function extractCodeSpans(text) {
+  const spans = [];
+  const covered = [];
+  const fenced = /```[\w-]*\n([\s\S]*?)```/g;
+  let match;
+  while ((match = fenced.exec(text))) {
+    spans.push(match[1]);
+    covered.push([match.index, match.index + match[0].length]);
+  }
+  const inline = /`([^`\n]+)`/g;
+  while ((match = inline.exec(text))) {
+    const start = match.index;
+    if (covered.some(([from, to]) => start >= from && start < to)) continue;
+    spans.push(match[1]);
+  }
+  return spans;
+}
+
+/** True when a code span is copy-pasteable unscoped `npx` + this repo's bin name. */
+export function spanHasBareNpxKotone(span) {
+  for (const rawLine of String(span).split(/\n/)) {
+    const line = rawLine.trim();
+    let idx = 0;
+    while ((idx = line.indexOf("npx", idx)) !== -1) {
+      if (idx > 0 && !/[\s;|&]/.test(line[idx - 1])) {
+        idx += 3;
+        continue;
+      }
+      if (line[idx + 3] && !/[\s;|&]/.test(line[idx + 3])) {
+        idx += 3;
+        continue;
+      }
+      const tokens = line
+        .slice(idx + 3)
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      if (tokens.includes("--no") || tokens.includes("--no-install")) {
+        idx += 3;
+        continue;
+      }
+      const pkg = tokens.find((token) => !token.startsWith("-"));
+      if (pkg === "kotone" || (pkg && /^kotone@/.test(pkg))) return true;
+      idx += 3;
+    }
+  }
+  return false;
+}
+
+export function findBareNpxKotone(text) {
+  return extractCodeSpans(text).filter((span) => spanHasBareNpxKotone(span));
+}
+
+const NPX_DOC_EXT = /\.(md|yml|html)$/;
+
 export function scanRepo(base = root) {
   const failures = [];
   for (const file of collectRepoFiles(base)) {
@@ -28,6 +83,13 @@ export function scanRepo(base = root) {
     for (const id of findBanned(text)) {
       const item = BANNED_PHRASES.find((entry) => entry.id === id);
       failures.push(`${file} matches ${item?.id ?? id}`);
+    }
+    if (NPX_DOC_EXT.test(file)) {
+      for (const span of findBareNpxKotone(text)) {
+        failures.push(
+          `${file} copy-pasteable unscoped npx + bin (use npx --no -- <bin> after a local tarball, or @kotone/*): ${span.trim().slice(0, 80)}`,
+        );
+      }
     }
   }
   return failures;
