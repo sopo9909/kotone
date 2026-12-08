@@ -77,7 +77,7 @@
 - [최소 수정](prompts/light.md)
 - 모델별 붙이는 법: [ChatGPT](prompts/chatgpt.md) · [Gemini](prompts/gemini.md) · [Claude](prompts/claude.md)
 
-웹 데모의 **프롬프트 복사** 버튼도 같은 내용을 넣습니다. 규칙이 바뀌면 `node scripts/generate-prompts.mjs`가 본문 일부를 다시 씁니다.
+웹 데모의 **프롬프트 복사** 버튼도 같은 내용을 넣습니다. **이유 없이 고친 글만** 스위치를 켜면 고친 글만 내라고 한 줄이 붙습니다. 규칙이 바뀌면 `npm run prompts:sync`가 본문 일부를 다시 씁니다.
 
 ```
 당신은 한국어 산문 편집자입니다. 목표는 자연스러운 한국어 글쓰기입니다.
@@ -404,16 +404,19 @@ GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run v
 
 ## 기여
 
-규칙은 JSON 하나가 PR 하나입니다. [CONTRIBUTING.md](CONTRIBUTING.md)
+규칙은 JSON 하나가 PR 하나입니다. 절차·커밋 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md) (English: [CONTRIBUTING.en.md](CONTRIBUTING.en.md)).
 
 ```bash
-cp packages/core/rules/_template.json packages/core/rules/KT033-my-rule.json
-# hit/miss 예 채우기
+npm run new-rule -- --name colophon-widget
+# matcher·hit/miss를 채우면 엔진이 JSON을 바로 읽습니다
 npm run rules:sync
+npm run prompts:sync
 npm test
 ```
 
-행동 강령: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+처음 손대기 좋은 후보(이슈를 미리 만들지는 않음): [docs/good-first-issues.md](docs/good-first-issues.md)
+
+행동 강령: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). 보안 제보: [SECURITY.md](SECURITY.md).
 
 ## 라이선스
 

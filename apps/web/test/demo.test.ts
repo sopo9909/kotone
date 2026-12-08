@@ -15,7 +15,7 @@ import {
   severityLabel,
   themeFromStorage,
 } from "../src/demo.js";
-import { promptPacks } from "../src/prompt-packs.js";
+import { promptBareHint, promptPacks } from "../src/prompt-packs.js";
 import { samples } from "../src/samples.js";
 
 function mockIo(input = "") {
@@ -83,6 +83,7 @@ describe("privacy copy", () => {
     const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../index.html"), "utf8");
     expect(html).toMatch(/입력은 서버로 보내지 않습니다/);
     expect(html).toMatch(/프롬프트 복사/);
+    expect(html).toMatch(/이유 없이 고친 글만/);
     expect(html).toMatch(/localStorage.getItem\("kotone-theme"\)/);
   });
 });
@@ -104,5 +105,7 @@ describe("prompt packs", () => {
     expect(promptPacks.map((pack) => pack.id)).toEqual(["default", "formal", "blog", "table", "light"]);
     expect(promptPacks[0]?.body).toMatch(/KT001:/);
     expect(promptPacks[0]?.body).toMatch(/고유명사/);
+    expect(promptPacks[0]?.body).toMatch(/이유 없이 고친 글만/);
+    expect(promptBareHint).toMatch(/고친 글만/);
   });
 });

@@ -59,8 +59,8 @@ describe("demo examples stay factual", () => {
     expect(fold).toMatch(/git clone https:\/\/github.com\/sopo9909\/kotone.git && cd kotone && npm install && npm run build && node packages\/cli\/dist\/bin.js examples\/readme.txt/);
     expect(fold).toMatch(/<!-- demo-pair:start -->/);
     expect(fold).toMatch(/무료 프롬프트 팩/);
-    for (const re of BANNED_PHRASES) {
-      expect(fold).not.toMatch(re);
+    for (const item of BANNED_PHRASES) {
+      expect(fold).not.toMatch(item.re);
     }
     expect(md).toMatch(/설명 신호가 없는 번역문에서 「그녀는」이 반복돼도 놓치는 것은 소설 오탐을 피하기 위한 대가/);
     expect(md).toMatch(/# 배포 후 \(아직 없음\)/);

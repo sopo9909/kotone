@@ -3,6 +3,12 @@ contact_links:
   - name: 문서와 규칙 목록
     url: https://github.com/sopo9909/kotone/blob/master/README.md
     about: 사용법, 규칙 표, 설치 경로
-  - name: 규칙 추가 방법
+  - name: 기여 안내
     url: https://github.com/sopo9909/kotone/blob/master/CONTRIBUTING.md
-    about: JSON 규칙 파일 작성 안내
+    about: 개발 환경, 규칙 추가, 커밋·PR
+  - name: 처음 기여하기 좋은 후보
+    url: https://github.com/sopo9909/kotone/blob/master/docs/good-first-issues.md
+    about: 이슈를 미리 만들지는 않습니다. 후보만 적혀 있습니다.
+  - name: 보안 취약점 (비공개)
+    url: https://github.com/sopo9909/kotone/security/advisories/new
+    about: GitHub private vulnerability reporting. 공개 이슈에 비밀을 붙이지 마세요.

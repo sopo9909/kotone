@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { ruleCount } from "../../../scripts/rule-files.mjs";
 import { lint, listRules } from "../src/index.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -75,8 +76,8 @@ describe("round 1 fixtures", () => {
     }
   });
 
-  it("ships 38 rules", () => {
-    expect(listRules()).toHaveLength(38);
+  it("ships one engine rule per JSON file", () => {
+    expect(listRules()).toHaveLength(ruleCount());
   });
 
   it("suggests the matched irregular verb, not 신청할 수 있다", () => {

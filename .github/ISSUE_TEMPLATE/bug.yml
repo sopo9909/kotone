@@ -23,7 +23,13 @@ body:
   - type: textarea
     id: expected
     attributes:
-      label: 기대 / 실제
+      label: 기대
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 실제
     validations:
       required: true
   - type: input
@@ -31,3 +37,5 @@ body:
     attributes:
       label: 버전 또는 커밋
       placeholder: 0.1.0
+    validations:
+      required: true

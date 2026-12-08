@@ -14,7 +14,7 @@ import {
   THEME_STORAGE_KEY,
   themeFromStorage,
 } from "./demo.js";
-import { promptPacks } from "./prompt-packs.js";
+import { promptBareHint, promptPacks } from "./prompt-packs.js";
 import { samples } from "./samples.js";
 
 const editor = document.querySelector<HTMLTextAreaElement>("#editor")!;
@@ -29,6 +29,7 @@ const applyBtn = document.querySelector<HTMLButtonElement>("#apply-fix")!;
 const copyBtn = document.querySelector<HTMLButtonElement>("#copy-text")!;
 const copyPromptBtn = document.querySelector<HTMLButtonElement>("#copy-prompt")!;
 const promptSelect = document.querySelector<HTMLSelectElement>("#prompt-pack")!;
+const promptBare = document.querySelector<HTMLInputElement>("#prompt-bare")!;
 const themeBtn = document.querySelector<HTMLButtonElement>("#theme-toggle")!;
 
 let view: "edit" | "marks" | "diff" = "edit";
@@ -236,6 +237,10 @@ styleFormal.addEventListener("change", () => {
   render();
 });
 
+promptBare.addEventListener("change", () => {
+  promptBare.setAttribute("aria-checked", String(promptBare.checked));
+});
+
 applyBtn.addEventListener("click", () => {
   const fixed = applyDraftFixes(editor.value, formal());
   editor.value = fixed.text;
@@ -260,9 +265,12 @@ copyPromptBtn.addEventListener("click", async () => {
     live.textContent = "프롬프트를 찾지 못했습니다.";
     return;
   }
+  const text = promptBare.checked ? `${pack.body}\n\n${promptBareHint}` : pack.body;
   try {
-    await navigator.clipboard.writeText(pack.body);
-    live.textContent = `${pack.title} 프롬프트를 클립보드에 복사했습니다.`;
+    await navigator.clipboard.writeText(text);
+    live.textContent = promptBare.checked
+      ? `${pack.title} 프롬프트(이유 없이 고친 글만)를 클립보드에 복사했습니다.`
+      : `${pack.title} 프롬프트를 클립보드에 복사했습니다.`;
   } catch {
     live.textContent = "복사에 실패했습니다. 프롬프트 페이지에서 텍스트를 선택해 복사하세요.";
   }
@@ -322,4 +330,5 @@ function clearSample() {
 editor.value = samples.ai?.text ?? "";
 syncView();
 styleFormal.setAttribute("aria-checked", String(styleFormal.checked));
+promptBare.setAttribute("aria-checked", String(promptBare.checked));
 render();
