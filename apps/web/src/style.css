@@ -147,6 +147,19 @@ main {
   gap: 0.4rem;
 }
 
+.style-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  user-select: none;
+}
+
+.style-toggle input {
+  accent-color: var(--ink);
+}
+
 button {
   font: inherit;
   color: var(--ink);

@@ -195,6 +195,7 @@ npm run kotone -- --json essay.txt
 npm run kotone -- --disable KT001,KT002 essay.txt
 npm run kotone -- --only KT005 essay.txt
 npm run kotone -- --fail-on error essay.txt    # CI: warning은 통과
+npm run kotone -- --style formal essay.txt     # 법률·공문·기사: 격식체 규칙을 info로
 npm run kotone -- --list-rules
 ```
 
@@ -302,6 +303,7 @@ CI는 npm에 올리지 않습니다. 절차는 [docs/releasing.md](docs/releasin
 
 규칙 린터는 문맥을 깊게 보지 않습니다.
 
+- 법률·공문·기사에는 `--style formal`(웹 토글·MCP `style`)을 쓰면 KT001·002·014·015·016·018이 **info**로 내려갑니다. 기본은 일반 모드이며 장르는 자동으로 감지하지 않습니다.
 - ‘에 대해’, ‘를 통해’는 구어에서 자연스러울 수 있어 **info**입니다.
 - ‘그녀’ 한 번은 통과하고, 두 번부터 잡습니다. 소설 대명사는 꺼 주세요 (`--disable KT006`).
 - 지명·과일 나열(`서울, 부산, 대구`)은 잡지 않고, `~적인` 세 개 나열만 잡습니다.

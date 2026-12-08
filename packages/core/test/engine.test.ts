@@ -41,6 +41,14 @@ describe("lint engine", () => {
     expect(findingsAtOrAbove(result.findings, "never")).toEqual([]);
   });
 
+  it("lowers formal-register rules to info with style formal", () => {
+    const text = "위원회에 의하여 결정되었다.";
+    const casual = lint(text, { only: ["KT014"] });
+    expect(casual.findings[0]?.severity).toBe("warning");
+    const formal = lint(text, { only: ["KT014"], style: "formal" });
+    expect(formal.findings[0]?.severity).toBe("info");
+  });
+
   it("flags many patterns in the fixture essay", () => {
     const text = readFileSync(samplePath, "utf8");
     const result = lint(text);

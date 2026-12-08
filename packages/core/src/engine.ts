@@ -38,6 +38,15 @@ function normalizeId(value: string): string {
   return value.trim();
 }
 
+const FORMAL_INFO_RULES = new Set(["KT001", "KT002", "KT014", "KT015", "KT016", "KT018"]);
+
+function effectiveSeverity(rule: RuleSource, options: LintOptions): Severity {
+  if (options.style === "formal" && FORMAL_INFO_RULES.has(rule.id) && SEVERITY_RANK[rule.severity] > SEVERITY_RANK.info) {
+    return "info";
+  }
+  return rule.severity;
+}
+
 export function lint(text: string, options: LintOptions = {}): LintResult {
   const findings: Finding[] = [];
   for (const rule of selectedRules(options)) {
@@ -46,7 +55,7 @@ export function lint(text: string, options: LintOptions = {}): LintResult {
         ruleId: rule.id,
         name: rule.name,
         category: rule.category,
-        severity: rule.severity,
+        severity: effectiveSeverity(rule, options),
         description: rule.description,
         reason: rule.reason,
         suggestions: rule.suggestions,

@@ -13,6 +13,7 @@ export type {
   Finding,
   LintOptions,
   LintResult,
+  LintStyle,
   LintStats,
   Location,
   Matcher,

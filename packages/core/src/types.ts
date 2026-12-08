@@ -64,9 +64,13 @@ export interface Finding extends Location {
   fix?: RuleFix;
 }
 
+export type LintStyle = "default" | "formal";
+
 export interface LintOptions {
   disable?: string[];
   only?: string[];
+  /** formal: 법률·공문·기사. KT001·002·014·015·016·018을 info로 낮춘다. 장르 자동 감지 없음. */
+  style?: LintStyle;
 }
 
 export interface LintStats {
