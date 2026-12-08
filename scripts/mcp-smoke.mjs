@@ -21,6 +21,16 @@ if (!names.includes("lint_korean_text") || !names.includes("list_korean_rules"))
   throw new Error(`unexpected tools: ${names.join(", ")}`);
 }
 
+const listedRules = await client.callTool({
+  name: "list_korean_rules",
+  arguments: {},
+});
+const listedText = listedRules.content?.[0]?.text ?? "";
+const listedPayload = JSON.parse(listedText);
+if (listedPayload.count !== 38 || listedPayload.rules?.length !== 38) {
+  throw new Error(`expected 38 rules, got ${listedPayload.count}`);
+}
+
 const result = await client.callTool({
   name: "lint_korean_text",
   arguments: { text: "신청하는 것이 가능하다. 교육에 있어서 신뢰가 중요하다." },
@@ -31,5 +41,18 @@ if (!payload.findings?.length) {
   throw new Error("lint_korean_text returned no findings");
 }
 
+const formal = await client.callTool({
+  name: "lint_korean_text",
+  arguments: {
+    text: "위원회에 의하여 결정되었다.",
+    only: ["KT014"],
+    style: "formal",
+  },
+});
+const formalPayload = JSON.parse(formal.content?.[0]?.text ?? "");
+if (formalPayload.findings?.[0]?.severity !== "info") {
+  throw new Error(`style=formal should lower KT014 to info, got ${formalPayload.findings?.[0]?.severity}`);
+}
+
 await client.close();
-console.log(`mcp smoke ok — ${payload.findings.length} findings, tools: ${names.join(", ")}`);
+console.log(`mcp smoke ok — ${payload.findings.length} findings, ${listedPayload.count} rules, tools: ${names.join(", ")}`);
