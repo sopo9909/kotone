@@ -186,6 +186,10 @@ export async function runCli(argv: string[], io = process): Promise<number> {
 
   if (useStdin) {
     const text = await readStdin(io.stdin);
+    if (options.files.length === 0 && text.trim() === "") {
+      io.stderr.write(HELP);
+      return 2;
+    }
     const code = report("stdin", text, options, io, lintOpts);
     if (code === 1) failed = true;
     if (code === 2) return 2;

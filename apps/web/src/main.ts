@@ -1,4 +1,4 @@
-import { applyFixes, lint, type Finding, type LintResult } from "@kotone/core";
+import { applyFixes, lint, SEVERITY_RANK, type Finding, type LintResult } from "@kotone/core";
 import { samples } from "./samples.js";
 
 const editor = document.querySelector<HTMLTextAreaElement>("#editor")!;
@@ -32,20 +32,23 @@ function render() {
 
 function renderList(result: LintResult) {
   list.replaceChildren();
-  if (result.findings.length === 0) {
+  const groups = clusterFindings(result.findings);
+  if (groups.length === 0) {
     const empty = document.createElement("p");
     empty.className = "empty";
     empty.textContent = "비어 있습니다. 글을 붙여 넣거나 다른 예시를 눌러 보세요.";
     list.append(empty);
     return;
   }
-  result.findings.forEach((finding, index) => {
+  groups.forEach((group, groupIndex) => {
+    const finding = group[0];
+    if (!finding) return;
     const item = document.createElement("li");
-    if (index === activeIndex) item.classList.add("active");
+    if (groupIndex === activeIndex) item.classList.add("active");
     item.innerHTML = `
       <div class="meta">
         <span class="sev ${finding.severity}">${finding.severity}</span>
-        <span>${finding.ruleId}</span>
+        <span>${escapeHtml(group.map((entry) => entry.ruleId).join(" · "))}</span>
         <span>${finding.line}:${finding.column}</span>
       </div>
       <h3>${escapeHtml(finding.description)}</h3>
@@ -54,13 +57,13 @@ function renderList(result: LintResult) {
       <p>제안: ${finding.suggestions.map(escapeHtml).join(" · ")}</p>
     `;
     item.addEventListener("click", () => {
-      activeIndex = index;
+      activeIndex = groupIndex;
       editor.focus();
       editor.setSelectionRange(finding.index, finding.index + finding.length);
       view = "marks";
       syncView();
       render();
-      document.getElementById(`m-${index}`)?.scrollIntoView({ block: "center" });
+      document.getElementById(`m-${groupIndex}`)?.scrollIntoView({ block: "center" });
     });
     list.append(item);
   });
@@ -73,30 +76,28 @@ function renderMarks(result: LintResult) {
     marks.textContent = text;
     return;
   }
-  const sorted = [...result.findings].sort((a, b) => a.index - b.index);
-  const used: Finding[] = [];
-  for (const finding of sorted) {
-    if (used.some((other) => overlap(other, finding))) continue;
-    used.push(finding);
-  }
+  const groups = clusterFindings(result.findings);
   let cursor = 0;
   const frag = document.createDocumentFragment();
-  used.forEach((finding) => {
-    const originalIndex = result.findings.indexOf(finding);
-    if (finding.index > cursor) {
-      frag.append(text.slice(cursor, finding.index));
+  groups.forEach((group, groupIndex) => {
+    const finding = group[0];
+    if (!finding) return;
+    const start = Math.min(...group.map((entry) => entry.index));
+    const end = Math.max(...group.map((entry) => entry.index + entry.length));
+    if (start > cursor) {
+      frag.append(text.slice(cursor, start));
     }
     const mark = document.createElement("mark");
     mark.className = finding.severity;
-    mark.id = `m-${originalIndex}`;
-    mark.title = `${finding.ruleId}: ${finding.description}`;
-    mark.textContent = text.slice(finding.index, finding.index + finding.length);
+    mark.id = `m-${groupIndex}`;
+    mark.title = group.map((entry) => `${entry.ruleId}: ${entry.description}`).join(" · ");
+    mark.textContent = text.slice(start, end);
     mark.addEventListener("click", () => {
-      activeIndex = originalIndex;
+      activeIndex = groupIndex;
       render();
     });
     frag.append(mark);
-    cursor = finding.index + finding.length;
+    cursor = end;
   });
   if (cursor < text.length) frag.append(text.slice(cursor));
   marks.append(frag);
@@ -124,6 +125,19 @@ function renderDiff(result: LintResult) {
       </div>
     </div>`,
   );
+}
+
+function clusterFindings(findings: Finding[]): Finding[][] {
+  const sorted = [...findings].sort(
+    (a, b) => a.index - b.index || SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity],
+  );
+  const groups: Finding[][] = [];
+  for (const finding of sorted) {
+    const hit = groups.find((group) => group.some((other) => overlap(other, finding)));
+    if (hit) hit.push(finding);
+    else groups.push([finding]);
+  }
+  return groups;
 }
 
 function overlap(a: Finding, b: Finding): boolean {
@@ -168,6 +182,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((button) => 
 
 editor.addEventListener("input", () => {
   sampleKey = "custom";
+  document.querySelectorAll("[data-sample]").forEach((node) => node.classList.remove("on"));
   window.clearTimeout(timer);
   timer = window.setTimeout(render, 80);
 });

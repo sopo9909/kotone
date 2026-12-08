@@ -86,4 +86,13 @@ describe("runCli", () => {
     expect(code).toBe(0);
     expect(read().stdout).toMatch(/KT001/);
   });
+
+  it("shows usage when piped stdin is empty", async () => {
+    const { io, read } = mockIo("");
+    (io.stdin as unknown as { isTTY?: boolean }).isTTY = false;
+    const code = await runCli(["node", "kotone"], io);
+    expect(code).toBe(2);
+    expect(read().stderr).toMatch(/Usage:/);
+    expect(read().stdout).not.toMatch(/finding 없음/);
+  });
 });
