@@ -133,15 +133,21 @@ function clusterFindings(findings: Finding[]): Finding[][] {
   );
   const groups: Finding[][] = [];
   for (const finding of sorted) {
-    const hit = groups.find((group) => group.some((other) => overlap(other, finding)));
-    if (hit) hit.push(finding);
-    else groups.push([finding]);
+    const hit = groups.find((group) => group.some((other) => nestedOverlap(other, finding)));
+    if (hit) {
+      if (!hit.some((other) => other.ruleId === finding.ruleId)) hit.push(finding);
+    } else groups.push([finding]);
   }
   return groups;
 }
 
-function overlap(a: Finding, b: Finding): boolean {
-  return a.index < b.index + b.length && b.index < a.index + a.length;
+/** Merge when the shorter span sits inside the longer one (same phrase, not a whole paragraph). */
+function nestedOverlap(a: Finding, b: Finding): boolean {
+  const start = Math.max(a.index, b.index);
+  const end = Math.min(a.index + a.length, b.index + b.length);
+  const overlapLen = Math.max(0, end - start);
+  const shorter = Math.min(a.length, b.length);
+  return shorter > 0 && overlapLen >= shorter;
 }
 
 function escapeHtml(value: string): string {
