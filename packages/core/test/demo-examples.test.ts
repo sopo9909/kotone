@@ -60,5 +60,8 @@ describe("demo examples stay factual", () => {
     expect(fold).not.toMatch(/검사기 회피|탐지 우회|탐지기를 속/);
     expect(md).toMatch(/설명 신호가 없는 번역문에서 「그녀는」이 반복돼도 놓치는 것은 소설 오탐을 피하기 위한 대가/);
     expect(md).toMatch(/# 배포 후 \(아직 없음\)/);
+    expect(md).toMatch(/후\(제안을 사람이 반영한 예\)/);
+    expect(md).toMatch(/100자당 3\.24건/);
+    expect(md).toMatch(/UTF-16 코드 유닛/);
   });
 });

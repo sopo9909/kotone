@@ -28,7 +28,7 @@ Cursor / Claude Desktop에 그대로 붙일 JSON은 [`examples/mcp.json`](../exa
 }
 ```
 
-`npm run mcp:smoke`가 이 JSON을 읽어 같은 `command`/`args`로 서버를 띄웁니다.
+`npm run mcp:smoke`가 이 JSON을 읽어 같은 `command`/`args`로 서버를 띄웁니다. Windows에서 경로에 역슬래시를 쓸 때는 [`examples/mcp.windows.json`](../examples/mcp.windows.json)처럼 이스케이프합니다 (`C:\\Users\\me\\kotone\\packages\\mcp\\dist\\bin.js`).
 
 도구:
 

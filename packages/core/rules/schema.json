@@ -95,7 +95,11 @@
             "type": { "const": "density" },
             "pattern": { "type": "string" },
             "flags": { "type": "string", "default": "g" },
-            "min": { "type": "integer", "minimum": 2 }
+            "min": { "type": "integer", "minimum": 2 },
+            "collapse": {
+              "type": "boolean",
+              "description": "Report one finding for the whole density run (same sentence frame)"
+            }
           }
         },
         {

@@ -2,7 +2,7 @@
 /**
  * 코퍼스 폴더를 읽어 100자당 건수와 오탐 있는 사람 글 편수를 마크다운 표로 출력합니다.
  * 분류: ai/·human/ 하위 폴더를 우선하고, 없으면 파일명 접두사 A·H(예: A01.txt, H03.txt).
- * 길이는 text.trim().length입니다.
+ * 길이는 JavaScript text.trim().length(UTF-16 코드 유닛)입니다.
  *
  *   npm run build -w @kotone/core
  *   npm run measure -- /path/to/corpus

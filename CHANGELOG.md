@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- README 전후 표 제목은 사람이 제안을 반영한 예. 아래에 실제 `--fix` 출력
+- KT034는 같은 문장 틀 반복을 info 1건으로 묶음
+- 정확도 표 기본·AI 3.24. 길이는 `text.trim().length`(UTF-16 코드 유닛)
+- `--help`에 `node packages/cli/dist/bin.js essay.txt`. Windows MCP JSON 예시
+- CLI: 글로브·디렉터리·섞인 없는 파일 종료 코드 2, `--dry-run`, `--format json`, `.kotonerc.json`, `<!-- kotone-disable-next-line -->`
+- 마크다운 코드·URL·인용문 제외. BOM·CRLF·이모지 열 위치
 - README 첫 화면: 한 줄 설명, CLI 전후 1개, 설치 한 줄. 목차와 30초 시작(프롬프트/CLI/웹/MCP)
 - 설치는 오늘(clone·빌드·`node packages/cli/dist/bin.js`)과 배포 후 `npx`를 구분. Node 18/20/22에서 README 명령을 돌리는 CI
 - CLI 초보자 오류(파일 없음·빈 입력·인코딩·잘못된 옵션)를 한국어와 종료 코드 2로

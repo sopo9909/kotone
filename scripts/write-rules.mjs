@@ -809,11 +809,12 @@ const rules = [
     reason:
       "한 글에 ‘것이다’가 반복되면 번역투·설명체 리듬이 납니다. 한두 번만 남기거나 ‘이다/다’로 바꾸세요.",
     suggestions: ["이다", "중요하다", "한 번만 쓰기"],
-    matcher: { type: "density", pattern: "것입니다|것이다", flags: "g", min: 2 },
+    matcher: { type: "density", pattern: "것입니다|것이다", flags: "g", min: 2, collapse: true },
     examples: {
       hit: [
         "핵심인 것이다. 중요한 것이다.",
         "사실인 것입니다. 결과인 것입니다.",
+        "인생이란 그런 것이다. 사랑도 그런 것이다.",
       ],
       miss: ["그런 것이다.", "여행이란 그런 것이다."],
     },

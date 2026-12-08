@@ -47,4 +47,12 @@ describe("MCP lint payload", () => {
     expect(config.mcpServers.kotone.command).toBe("node");
     expect(config.mcpServers.kotone.args).toEqual(["<ABS>/packages/mcp/dist/bin.js"]);
   });
+
+  it("ships a Windows MCP JSON with escaped backslashes", () => {
+    const config = JSON.parse(readFileSync(join(repoRoot, "examples/mcp.windows.json"), "utf8")) as {
+      mcpServers: { kotone: { command: string; args: string[] } };
+    };
+    expect(config.mcpServers.kotone.command).toBe("node");
+    expect(config.mcpServers.kotone.args[0]).toBe("C:\\Users\\me\\kotone\\packages\\mcp\\dist\\bin.js");
+  });
 });

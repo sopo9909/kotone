@@ -11,16 +11,19 @@ import {
   type LintStyle,
   type Severity,
 } from "@kotone/core";
+import { expandPathPattern, loadConfig } from "./files.js";
 
 export interface CliOptions {
   files: string[];
   json: boolean;
   color: boolean;
+  colorAuto: boolean;
   disable: string[];
   only: string[];
   failOn: Severity | "never";
   style: LintStyle;
   fix: boolean;
+  dryRun: boolean;
   listRules: boolean;
   help: boolean;
   version: boolean;
@@ -32,45 +35,55 @@ const HELP = `kotone — 자연스러운 한국어 글쓰기 도구
 
 사용법:
   kotone essay.txt
+  node packages/cli/dist/bin.js essay.txt
   kotone --json essay.txt
   echo '교육에 있어서 신뢰가 중요하다.' | kotone
   kotone mcp
 
 예시:
   kotone essay.txt                 # 파일을 검사합니다
-  kotone --fix draft.txt           # 안전한 자동 치환만 적용합니다
+  kotone --fix draft.txt           # 안전한 자동 치환만 표준출력 (원본은 그대로)
+  kotone --fix --dry-run draft.txt # 미리보기. 원본 파일은 바꾸지 않습니다
   kotone --style formal notice.txt # 공문·기사 모드
   kotone --help                    # 이 도움말
 
 옵션:
   --json                 JSON 출력 (CI·에디터용)
-  --disable <id,id>      끌 규칙 id 또는 name (쉼표/반복)
+  --format json|stylish  출력 형식 (--json 은 json 과 같음)
+  --disable <id,id>      끌 규칙 id 또는 name (쉼표/반복). .kotonerc.json 의 disable 과 합침
   --only <id,id>         이 규칙만 실행
   --fail-on <level>      CI 실패 기준: error | warning | info | never  (기본: warning)
   --style <mode>         default | formal  (formal은 격식체 규칙을 info로, 공문·신문 관용구는 숨김)
-  --fix                  안전한 자동 치환만 적용해 고친 본문을 출력 (KT005→KT004, 안정될 때까지 최대 5회)
+  --fix                  안전한 자동 치환만 표준출력 (KT005→KT004, 안정될 때까지 최대 5회). 파일을 덮어쓰지 않습니다
+  --dry-run              --fix 미리보기. 원본 파일은 바꾸지 않습니다
   --list-rules           규칙 목록
-  --no-color             색 끄기
+  --no-color             색 끄기 (NO_COLOR 또는 비 TTY 도 같음)
   --stdin                표준입력 (파일명 stdin)
   -h, --help             도움말
   -v, --version          버전
 
+인라인 무시:
+  <!-- kotone-disable-next-line -->
+  <!-- kotone-disable-next-line KT004 -->
+
 종료 코드:
   0  고칠 문장이 없거나 fail-on 미만
   1  고칠 문장이 있음
-  2  사용법·파일·인코딩 오류
+  2  사용법·파일·인코딩·디렉터리 오류
 `;
 
 export function parseArgs(argv: string[]): CliOptions {
   const options: CliOptions = {
     files: [],
     json: false,
-    color: Boolean(process.stdout.isTTY) && !process.env.NO_COLOR,
+    color: false,
+    colorAuto: true,
     disable: [],
     only: [],
     failOn: "warning",
     style: "default",
     fix: false,
+    dryRun: false,
     listRules: false,
     help: false,
     version: false,
@@ -92,9 +105,14 @@ export function parseArgs(argv: string[]): CliOptions {
     if (arg === "-h" || arg === "--help") options.help = true;
     else if (arg === "-v" || arg === "--version") options.version = true;
     else if (arg === "--json") options.json = true;
-    else if (arg === "--no-color") options.color = false;
-    else if (arg === "--color") options.color = true;
-    else if (arg === "--fix") options.fix = true;
+    else if (arg === "--no-color") {
+      options.color = false;
+      options.colorAuto = false;
+    } else if (arg === "--color") {
+      options.color = true;
+      options.colorAuto = false;
+    } else if (arg === "--fix") options.fix = true;
+    else if (arg === "--dry-run") options.dryRun = true;
     else if (arg === "--list-rules") options.listRules = true;
     else if (arg === "--stdin") options.stdin = true;
     else if (arg === "-") options.stdin = true;
@@ -114,6 +132,10 @@ export function parseArgs(argv: string[]): CliOptions {
       options.style = parseStyle(needValue(args, ++i, arg));
     } else if (arg.startsWith("--style=")) {
       options.style = parseStyle(arg.slice("--style=".length));
+    } else if (arg === "--format") {
+      applyFormat(options, needValue(args, ++i, arg));
+    } else if (arg.startsWith("--format=")) {
+      applyFormat(options, arg.slice("--format=".length));
     } else if (arg.startsWith("-")) {
       throw new UsageError(`알 수 없는 옵션입니다: ${arg}\n사용법은 kotone --help 를 보세요.`);
     } else {
@@ -139,6 +161,16 @@ function needValue(args: string[], index: number, flag: string): string {
 function parseStyle(value: string): LintStyle {
   if (value === "default" || value === "formal") return value;
   throw new UsageError(`--style 은 default 또는 formal 이어야 합니다 (받은 값: ${value}).\n사용법은 kotone --help 를 보세요.`);
+}
+
+function applyFormat(options: CliOptions, value: string): void {
+  if (value === "json") options.json = true;
+  else if (value === "stylish") options.json = false;
+  else {
+    throw new UsageError(
+      `--format 은 json 또는 stylish 이어야 합니다 (받은 값: ${value}).\n사용법은 kotone --help 를 보세요.`,
+    );
+  }
 }
 
 function parseFailOn(value: string): Severity | "never" {
@@ -177,7 +209,7 @@ export function readTextFile(file: string): { text: string; error?: "missing" | 
   }
   const text = buf.toString("utf8");
   if (text.includes("\uFFFD")) return { text, error: "encoding" };
-  return { text };
+  return { text: text.charCodeAt(0) === 0xfeff ? text.slice(1) : text };
 }
 
 export async function runCli(argv: string[], io = process): Promise<number> {
@@ -203,6 +235,11 @@ export async function runCli(argv: string[], io = process): Promise<number> {
     await startMcpServer();
     return 0;
   }
+  if (options.colorAuto) {
+    const env = io.env ?? process.env;
+    options.color = Boolean(io.stdout.isTTY) && !env.NO_COLOR;
+  }
+
   if (options.listRules) {
     if (options.json) {
       io.stdout.write(`${JSON.stringify(listRules(), null, 2)}\n`);
@@ -212,6 +249,13 @@ export async function runCli(argv: string[], io = process): Promise<number> {
     return 0;
   }
 
+  const config = loadConfig(process.cwd());
+  const lintOpts = {
+    disable: [...config.disable, ...options.disable],
+    only: options.only,
+    style: options.style,
+  };
+
   const piped = !io.stdin.isTTY;
   const useStdin = options.stdin || (options.files.length === 0 && piped);
   if (!useStdin && options.files.length === 0) {
@@ -220,11 +264,7 @@ export async function runCli(argv: string[], io = process): Promise<number> {
   }
 
   let failed = false;
-  const lintOpts = {
-    disable: options.disable,
-    only: options.only,
-    style: options.style,
-  };
+  let userError = false;
 
   if (useStdin) {
     const text = await readStdin(io.stdin);
@@ -234,39 +274,63 @@ export async function runCli(argv: string[], io = process): Promise<number> {
     }
     const code = report("stdin", text, options, io, lintOpts);
     if (code === 1) failed = true;
-    if (code === 2) return 2;
-    if (options.fix) return code;
+    if (options.fix || options.dryRun) return code;
   }
 
-  for (const file of options.files) {
+  const toLint: string[] = [];
+  for (const arg of options.files) {
+    const expanded = expandPathPattern(arg);
+    if (expanded.error === "directory") {
+      io.stderr.write(`디렉터리는 검사하지 않습니다: ${arg}\n파일이나 글로브(예: essays/*.txt)를 지정하세요.\n`);
+      userError = true;
+      continue;
+    }
+    if (expanded.error === "empty-glob") {
+      io.stderr.write(`글로브에 맞는 파일이 없습니다: ${arg}\n`);
+      userError = true;
+      continue;
+    }
+    if (expanded.error === "missing") {
+      io.stderr.write(`파일을 찾을 수 없습니다: ${arg}\n경로를 확인하거나 kotone --help 를 보세요.\n`);
+      userError = true;
+      continue;
+    }
+    toLint.push(...expanded.files);
+  }
+
+  for (const file of toLint) {
     let text: string;
     try {
       const loaded = readTextFile(file);
       if (loaded.error === "missing") {
         io.stderr.write(`파일을 찾을 수 없습니다: ${file}\n경로를 확인하거나 kotone --help 를 보세요.\n`);
-        return 2;
+        userError = true;
+        continue;
       }
       if (loaded.error === "encoding") {
         io.stderr.write(
           `인코딩을 읽을 수 없습니다: ${file}\nUTF-8로 저장된 텍스트 파일인지 확인해 주세요.\n`,
         );
-        return 2;
+        userError = true;
+        continue;
       }
       text = loaded.text;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       io.stderr.write(`파일을 읽을 수 없습니다: ${file}\n${message}\n`);
-      return 2;
+      userError = true;
+      continue;
     }
     if (text.trim() === "") {
       io.stderr.write("입력이 비어 있습니다. 검사할 파일이나 글을 넣어 주세요.\n예: kotone essay.txt\n");
-      return 2;
+      userError = true;
+      continue;
     }
     const code = report(file, text, options, io, lintOpts);
     if (code === 1) failed = true;
-    if (code === 2) return 2;
   }
 
+  if (userError) return 2;
   return failed ? 1 : 0;
 }
 
@@ -278,8 +342,9 @@ function report(
   lintOpts: { disable: string[]; only: string[]; style: LintStyle },
 ): number {
   const result = lint(text, lintOpts);
-  if (options.fix) {
+  if (options.fix || options.dryRun) {
     const fixed = applyFixes(text, result.findings, lintOpts);
+    if (options.dryRun) io.stderr.write("dry-run: 원본 파일은 바꾸지 않습니다.\n");
     if (fixed.warning) io.stderr.write(`warning: ${fixed.warning}\n`);
     io.stdout.write(fixed.text.endsWith("\n") || text.length === 0 ? fixed.text : `${fixed.text}\n`);
     return 0;

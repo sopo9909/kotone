@@ -69,6 +69,21 @@ try {
 }
 write("assets/cli-demo.txt", cliOut.endsWith("\n") ? cliOut : `${cliOut}\n`);
 
+let fixOut;
+try {
+  fixOut = execFileSync(process.execPath, [cliBin, "--fix", "examples/readme.txt"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+} catch (error) {
+  if (error && typeof error === "object" && "stdout" in error && error.stdout) {
+    fixOut = String(error.stdout);
+  } else {
+    throw error;
+  }
+}
+write("examples/readme.fix.txt", fixOut.endsWith("\n") ? fixOut : `${fixOut}\n`);
+
 const stylish = formatStylish(lint(readmeBefore), { filename: "examples/readme.txt", color: false });
 if (cliOut.trim() !== stylish.trim()) {
   console.error("CLI output drifted from formatStylish");
@@ -186,6 +201,7 @@ const snippet = {
   before: readmeBefore.trim(),
   after: readmeAfter.trim(),
   cli: cliOut.trimEnd(),
+  fix: fixOut.trimEnd(),
 };
 write("examples/generated-readme.json", `${JSON.stringify(snippet, null, 2)}\n`);
 
@@ -211,7 +227,7 @@ function replaceMarked(md, name, inner) {
 const pairHtml = `<table>
 <tr>
 <th>전</th>
-<th>후</th>
+<th>후(제안을 사람이 반영한 예)</th>
 </tr>
 <tr>
 <td>
@@ -229,7 +245,15 @@ ${snippet.after}
 
 </td>
 </tr>
-</table>`;
+</table>
+
+\`--fix\`는 안전한 치환만 적용합니다 (KT004·KT005). 원본 파일은 바꾸지 않고 표준출력만 합니다.
+
+실제 \`--fix\` 출력:
+
+\`\`\`
+${snippet.fix}
+\`\`\``;
 
 const cliBlock = `실제 CLI 출력 (\`npm run kotone -- examples/readme.txt\`, 종료 코드 1). 아래는 전체 ${lint(readmeBefore).stats.total}건입니다.
 
@@ -242,7 +266,7 @@ patchReadme("README.md", pairHtml, cliBlock);
 const pairHtmlEn = `<table>
 <tr>
 <th>Before</th>
-<th>After</th>
+<th>After (a person applied the suggestions)</th>
 </tr>
 <tr>
 <td>
@@ -260,7 +284,15 @@ ${snippet.after}
 
 </td>
 </tr>
-</table>`;
+</table>
+
+\`--fix\` applies only safe substitutions (KT004, KT005). It prints to stdout and does not overwrite the file.
+
+Actual \`--fix\` output:
+
+\`\`\`
+${snippet.fix}
+\`\`\``;
 
 const cliBlockEn = `Real CLI output (\`npm run kotone -- examples/readme.txt\`, exit 1). Full ${lint(readmeBefore).stats.total} findings:
 

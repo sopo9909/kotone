@@ -13,7 +13,7 @@
 <table>
 <tr>
 <th>Before</th>
-<th>After</th>
+<th>After (a person applied the suggestions)</th>
 </tr>
 <tr>
 <td>
@@ -36,6 +36,16 @@
 </td>
 </tr>
 </table>
+
+`--fix` applies only safe substitutions (KT004, KT005). It prints to stdout and does not overwrite the file.
+
+Actual `--fix` output:
+
+```
+결론적으로 이것은 다양한 측면에서 핵심적인 역할을 한다고 할 수 있습니다.
+이 글에서는 데이터를 기반으로 분석을 수행합니다.
+기록이 되는 경우가 있습니다.
+```
 <!-- demo-pair:end -->
 
 Install (today): `git clone https://github.com/sopo9909/kotone.git && cd kotone && npm install && npm run build && node packages/cli/dist/bin.js examples/readme.txt`
@@ -101,7 +111,7 @@ After clone and build, copy [`examples/mcp.json`](examples/mcp.json) and replace
 }
 ```
 
-Check with `npm run mcp:smoke`. Details: [docs/mcp.md](docs/mcp.md).
+Check with `npm run mcp:smoke`. Windows path sample (backslash-escaped): [`examples/mcp.windows.json`](examples/mcp.windows.json). Details: [docs/mcp.md](docs/mcp.md).
 
 ## Install
 
@@ -121,7 +131,7 @@ node packages/cli/dist/bin.js examples/readme.txt
 
 To install a global `kotone` command, run `npm link` after that if your npm prefix is writable. Otherwise keep using `node packages/cli/dist/bin.js`.
 
-Exit `1` when there is something to fix. Exit `2` for a missing file, empty input, broken encoding, or a bad option. `--help` prints Korean examples.
+Exit `1` when there is something to fix. Exit `2` for a missing file, empty input, broken encoding, a directory, or a bad option (even after other files were linted). `--fix` prints to stdout and never overwrites. `--format json` is `--json`. Disable with `--disable KT004` or `.kotonerc.json`. Skip the next line with `<!-- kotone-disable-next-line -->`. Fenced/inline code, URLs, and `>` quotes are not linted. JSON keys: [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json). `--help` also shows `node packages/cli/dist/bin.js essay.txt`.
 
 ### After publish (does not work yet)
 
@@ -205,12 +215,12 @@ The GIF shows the same 9 findings. Regenerate with `npm run visuals`.
 
 ## Accuracy (small, unpublished)
 
-Figures come from `npm run measure -- <folder>`. Length is the character count after trimming whitespace (`text.trim().length`). AI vs human split prefers `ai/` and `human/` subfolders; a flat folder uses `A`/`H` filename prefixes (e.g. `A01.txt`, `H03.txt`). Rows below were measured on commit `8b32d43`, 2026-12-09. The corpus is unpublished, so **this repo cannot reproduce the figures**.
+Figures come from `npm run measure -- <folder>`. Length is JavaScript `text.trim().length` (UTF-16 code units). AI vs human split prefers `ai/` and `human/` subfolders; a flat folder uses `A`/`H` filename prefixes (e.g. `A01.txt`, `H03.txt`). Rows below were measured on commit `8b32d43`, 2026-12-09. The corpus is unpublished, so **this repo cannot reproduce the figures**.
 
 | | |
 | --- | --- |
 | Size | 30 pieces (18 AI, 12 human) |
-| Default · AI | 3.25 findings per 100 characters |
+| Default · AI | 3.24 findings per 100 characters |
 | Default · human | 0.14 findings per 100 characters |
 | Default · human pieces with findings | 2/12 |
 | `--style formal` · human | 0.00 per 100 characters |
@@ -237,7 +247,7 @@ CLI `--fix`, the web before/after view, and MCP `fix=true` rewrite only these ru
 
 ## False positives
 
-For legal, official, or news copy, `--style formal` (web toggle, MCP `style`) lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info. Official headers (`건과 관련하여`, `시설의 경우`), official `해당 내용에 변동`, and news causes (`폭우로 인해`) are hidden in formal, not shown as info. Default is general prose; genre is not detected automatically. Info-level calques (`에 대해`, `를 통해`) are often fine in speech. KT006 flags expository 그녀/그들 only; repetition alone is not enough, and past-narrative paragraphs are skipped. Missing a translation that repeats 그녀는 without those cues is the tradeoff for not recatching novels, and we keep it. Place-name lists are ignored; parallel `-적인` and adverb triples fire KT013. Report misses with the false-positive template.
+For legal, official, or news copy, `--style formal` (web toggle, MCP `style`) lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info. Official headers (`건과 관련하여`, `시설의 경우`), official `해당 내용에 변동`, and news causes (`폭우로 인해`) are hidden in formal, not shown as info. Default is general prose; genre is not detected automatically. Info-level calques (`에 대해`, `를 통해`) are often fine in speech. KT006 flags expository 그녀/그들 only; repetition alone is not enough, and past-narrative paragraphs are skipped. Missing a translation that repeats 그녀는 without those cues is the tradeoff for not recatching novels, and we keep it. KT034 bundles the same short sentence frame (「인생이란 그런 것이다. 사랑도 그런 것이다.」) as one info finding. Place-name lists are ignored; parallel `-적인` and adverb triples fire KT013. Report misses with the false-positive template.
 
 ## Contributing
 

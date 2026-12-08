@@ -13,7 +13,7 @@
 <table>
 <tr>
 <th>전</th>
-<th>후</th>
+<th>후(제안을 사람이 반영한 예)</th>
 </tr>
 <tr>
 <td>
@@ -36,6 +36,16 @@
 </td>
 </tr>
 </table>
+
+`--fix`는 안전한 치환만 적용합니다 (KT004·KT005). 원본 파일은 바꾸지 않고 표준출력만 합니다.
+
+실제 `--fix` 출력:
+
+```
+결론적으로 이것은 다양한 측면에서 핵심적인 역할을 한다고 할 수 있습니다.
+이 글에서는 데이터를 기반으로 분석을 수행합니다.
+기록이 되는 경우가 있습니다.
+```
 <!-- demo-pair:end -->
 
 설치 (오늘): `git clone https://github.com/sopo9909/kotone.git && cd kotone && npm install && npm run build && node packages/cli/dist/bin.js examples/readme.txt`
@@ -105,7 +115,7 @@ clone·빌드 후 [`examples/mcp.json`](examples/mcp.json)을 복사하고 `<ABS
 }
 ```
 
-동작 확인: `npm run mcp:smoke`. 설명은 [docs/mcp.md](docs/mcp.md).
+동작 확인: `npm run mcp:smoke`. Windows 경로는 [`examples/mcp.windows.json`](examples/mcp.windows.json) (역슬래시 이스케이프). 설명은 [docs/mcp.md](docs/mcp.md).
 
 ## 설치
 
@@ -127,9 +137,11 @@ node packages/cli/dist/bin.js examples/readme.txt
 
 표준입력: `echo '교육에 있어서 신뢰가 중요하다.' | node packages/cli/dist/bin.js --stdin`
 
-자주 쓰는 옵션: `--json` · `--style formal` · `--fix` · `--help`
+자주 쓰는 옵션: `--json` / `--format json` · `--style formal` · `--fix` · `--fix --dry-run` · `--disable KT001` · `--help`
 
-종료 코드: 고칠 문장이 있으면 `1`, 파일 없음·빈 입력·인코딩·잘못된 옵션은 `2`.
+종료 코드: 고칠 문장이 있으면 `1`. 파일 없음·빈 입력·인코딩·디렉터리·잘못된 옵션은 `2` (다른 파일을 검사한 뒤에도 2). `--fix`는 표준출력만 하고 원본은 그대로 둡니다.
+
+규칙 끄기: `--disable KT004` 또는 작업 디렉터리의 `.kotonerc.json` (`{ "disable": ["KT004"] }`). 다음 한 줄을 건너뛰려면 `<!-- kotone-disable-next-line -->` 또는 `<!-- kotone-disable-next-line KT004 -->`. 마크다운 코드블록·인라인 코드·URL·인용문(`>`) 안은 검사하지 않습니다. JSON 키는 [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json)에 고정돼 있습니다.
 
 ### 배포 후 (아직 동작하지 않음)
 
@@ -216,12 +228,12 @@ GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run v
 
 ## 정확도 (소규모)
 
-숫자는 `npm run measure -- <folder>` 출력 기준입니다. 길이는 앞뒤 공백을 뺀 글자 수(`text.trim().length`)입니다. AI/사람 분류는 `ai/`·`human/` 하위 폴더를 우선하고, 플랫 폴더면 파일명 접두사 `A`·`H`(예: `A01.txt`, `H03.txt`)를 씁니다. 아래는 커밋 `8b32d43`, 2026-12-09 측정입니다. 코퍼스는 비공개라 **이 저장소에서 재현할 수 없습니다.**
+숫자는 `npm run measure -- <folder>` 출력 기준입니다. 길이는 JavaScript `text.trim().length`(UTF-16 코드 유닛)입니다. AI/사람 분류는 `ai/`·`human/` 하위 폴더를 우선하고, 플랫 폴더면 파일명 접두사 `A`·`H`(예: `A01.txt`, `H03.txt`)를 씁니다. 아래는 커밋 `8b32d43`, 2026-12-09 측정입니다. 코퍼스는 비공개라 **이 저장소에서 재현할 수 없습니다.**
 
 | | |
 | --- | --- |
 | 규모 | 30편 (AI 18, 사람 12) |
-| 기본 · AI | 100자당 3.25건 |
+| 기본 · AI | 100자당 3.24건 |
 | 기본 · 사람 | 100자당 0.14건 |
 | 기본 · 오탐 있는 사람 글 | 2/12 |
 | `--style formal` · 사람 | 100자당 0.00건 |
@@ -294,6 +306,7 @@ GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run v
 - 법률·공문·기사에는 `--style formal`(웹 토글·MCP `style`)을 쓰면 KT001·002·014·015·016·018이 **info**로 내려갑니다. 공문 머리(「건과 관련하여」, 「시설의 경우」), 공문 용법(「해당 내용에 변동이 있으면」), 신문 원인(「폭우로 인해」)은 formal에서 표시하지 않습니다. 기본은 일반 모드이며 장르는 자동으로 감지하지 않습니다.
 - ‘에 대해’, ‘를 통해’는 구어에서 자연스러울 수 있어 **info**입니다.
 - ‘그녀/그들’은 설명·홍보문 맥락만 잡습니다. 반복만으로는 잡지 않으며, 과거 서술 문단(「그녀는 계단을 오르다 말고… 그녀는 주머니 속 열쇠를…」)은 통과합니다. 설명 신호가 없는 번역문에서 「그녀는」이 반복돼도 놓치는 것은 소설 오탐을 피하기 위한 대가이며, 지금은 그렇게 유지합니다.
+- KT034는 「인생이란 그런 것이다. 사랑도 그런 것이다.」처럼 같은 문장 틀의 짧은 평서문 반복을 **info 1건**으로 묶습니다. 한 번만 쓴 「그런 것이다」는 잡지 않습니다.
 - 지명·과일 나열(`서울, 부산, 대구`)은 잡지 않고, `~적인`·부사 세 개 나열만 잡습니다.
 - ‘임무를 수행하다’는 관용이라 제외했습니다.
 - 학술 문체의 ‘-적’은 밀도 규칙(KT007)만 봅니다.

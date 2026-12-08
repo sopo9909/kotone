@@ -1,7 +1,8 @@
 import { ruleSources } from "./catalog.js";
 import { applyFindingFix, suggestGaneunghada } from "./fixes.js";
+import { ignoredSpans, spanIsIgnored } from "./ignore.js";
 import { runMatcher } from "./matchers.js";
-import { spanToLocation } from "./text.js";
+import { spanToLocation, stripBom } from "./text.js";
 import type {
   ApplyFixesResult,
   Finding,
@@ -49,9 +50,13 @@ function effectiveSeverity(rule: RuleSource, options: LintOptions): Severity {
 }
 
 export function lint(text: string, options: LintOptions = {}): LintResult {
+  const source = stripBom(text);
+  const ignored = ignoredSpans(source);
   const findings: Finding[] = [];
   for (const rule of selectedRules(options)) {
-    for (const match of runMatcher(text, rule.matcher, { style: options.style })) {
+    for (const match of runMatcher(source, rule.matcher, { style: options.style })) {
+      const end = match.index + match.text.length;
+      if (spanIsIgnored(match.index, end, rule.id, ignored)) continue;
       const finding: Finding = {
         ruleId: rule.id,
         name: rule.name,
@@ -62,7 +67,7 @@ export function lint(text: string, options: LintOptions = {}): LintResult {
         suggestions: rule.suggestions,
         matchedText: match.text,
         fix: rule.fix,
-        ...spanToLocation(text, match.index, match.text.length),
+        ...spanToLocation(source, match.index, match.text.length),
       };
       if (rule.fix?.type === "ganeunghada") {
         const change = applyFindingFix(text, finding);
@@ -73,7 +78,7 @@ export function lint(text: string, options: LintOptions = {}): LintResult {
     }
   }
   findings.sort((a, b) => a.index - b.index || a.ruleId.localeCompare(b.ruleId));
-  return { findings, stats: tally(findings), text };
+  return { findings, stats: tally(findings), text: source };
 }
 
 function tally(findings: Finding[]): LintStats {
@@ -97,7 +102,7 @@ export function applyFixes(
   findings?: Finding[],
   options: LintOptions = {},
 ): ApplyFixesResult {
-  let next = text;
+  let next = stripBom(text);
   let applied = 0;
   let pending = findings;
   for (let pass = 0; pass < MAX_FIX_PASSES; pass += 1) {
