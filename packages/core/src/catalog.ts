@@ -49,7 +49,8 @@ export const ruleSources: RuleSource[] = [
     "matcher": {
       "type": "regex",
       "pattern": "[을를] 통하여|[을를] 통해(?:서)?",
-      "flags": "g"
+      "flags": "g",
+      "skipAround": "(?:제보|신고|보도)[을를] 통해"
     },
     "examples": {
       "hit": [
@@ -58,7 +59,8 @@ export const ruleSources: RuleSource[] = [
       ],
       "miss": [
         "말이 안 통해.",
-        "터널을 통과했다."
+        "터널을 통과했다.",
+        "제보를 통해 사실을 알았다."
       ]
     }
   },
@@ -239,7 +241,8 @@ export const ruleSources: RuleSource[] = [
     "matcher": {
       "type": "regex",
       "pattern": "핵심적인|필수적인|혁신적인|획기적인|다양한 (?:측면|분야|방법|요소|부분|관점)|중요한 것은",
-      "flags": "g"
+      "flags": "g",
+      "skipAround": "중요한 것은.{0,30}(?:이|가) 아니라"
     },
     "examples": {
       "hit": [
@@ -250,7 +253,8 @@ export const ruleSources: RuleSource[] = [
       "miss": [
         "다양한 색깔의 꽃이 피었다.",
         "중요한 열쇠를 잃어버렸다.",
-        "혁신은 하루아침에 오지 않는다."
+        "혁신은 하루아침에 오지 않는다.",
+        "중요한 것은 속도가 아니라 방향이다."
       ]
     }
   },
@@ -440,27 +444,29 @@ export const ruleSources: RuleSource[] = [
     "id": "KT015",
     "name": "ui-gyeongu",
     "category": "translationese",
-    "severity": "warning",
+    "severity": "info",
     "description": "‘의 경우’ 번역투",
-    "reason": "in the case of의 직역입니다. ‘학생은’, ‘학생이라면’처럼 주어를 바로 쓰세요.",
+    "reason": "in the case of의 직역입니다. ‘라면’, 주어를 바로 쓰세요. 직원·학생처럼 대상을 나누는 분류 안내는 건드리지 않습니다.",
     "suggestions": [
-      "학생은 할인이 된다",
-      "학생이라면",
+      "오류면 로그를 남긴다",
+      "실패하면 재시도한다",
       "이럴 때는"
     ],
     "matcher": {
       "type": "regex",
       "pattern": "의 경우(?:에는|에)?",
-      "flags": "g"
+      "flags": "g",
+      "skipAround": "(?:직원|학생|회원|환자|이용자)의 경우"
     },
     "examples": {
       "hit": [
-        "학생의 경우 할인이 된다.",
-        "오류의 경우에는 로그를 남긴다."
+        "오류의 경우에는 로그를 남긴다.",
+        "실패의 경우 재시도한다."
       ],
       "miss": [
         "경우의 수가 많다.",
-        "그런 경우는 드물다."
+        "그런 경우는 드물다.",
+        "직원의 경우 할인이 된다."
       ]
     }
   },
@@ -478,7 +484,8 @@ export const ruleSources: RuleSource[] = [
     "matcher": {
       "type": "regex",
       "pattern": "(?:으)?로 인하여|(?:으)?로 인해",
-      "flags": "g"
+      "flags": "g",
+      "skipAround": "(?:사고|지각|질병)(?:으)?로 인해"
     },
     "examples": {
       "hit": [
@@ -487,7 +494,8 @@ export const ruleSources: RuleSource[] = [
       ],
       "miss": [
         "인과 관계를 따지자.",
-        "인혜 씨가 왔다."
+        "인혜 씨가 왔다.",
+        "사고로 인해 병원에 갔다."
       ]
     }
   },
@@ -534,7 +542,8 @@ export const ruleSources: RuleSource[] = [
     "matcher": {
       "type": "regex",
       "pattern": "(?:와|과) 관련하여|(?:와|과) 관련해|에 관하여|에 관해(?![가-힣])",
-      "flags": "g"
+      "flags": "g",
+      "skipAround": "(?:법령|규정)과 관련"
     },
     "examples": {
       "hit": [
@@ -543,7 +552,8 @@ export const ruleSources: RuleSource[] = [
       ],
       "miss": [
         "관련 부서에 문의했다.",
-        "관계가 좋아졌다."
+        "관계가 좋아졌다.",
+        "관련 법령을 확인한다."
       ]
     }
   },
@@ -680,7 +690,7 @@ export const ruleSources: RuleSource[] = [
     ],
     "matcher": {
       "type": "regex",
-      "pattern": "해당 (?:기능|문제|프로젝트|서비스|솔루션|콘텐츠|파일|작업|데이터|이슈|항목|내용)",
+      "pattern": "해당 (?:기능|문제|프로젝트|서비스|솔루션|콘텐츠|파일|작업|데이터|이슈|항목)",
       "flags": "g"
     },
     "examples": {
@@ -695,7 +705,8 @@ export const ruleSources: RuleSource[] = [
         "해당 구간은 통제된다.",
         "해당 시간에 만났다.",
         "해당 지역에 비가 왔다.",
-        "해당 경험을 통해 배웠다."
+        "해당 경험을 통해 배웠다.",
+        "해당 내용에 답한다."
       ]
     }
   },
