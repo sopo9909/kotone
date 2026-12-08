@@ -165,6 +165,6 @@ describe("CLI format, color, disable, config", () => {
     const { io, read } = mockIo();
     const code = await runCli(["node", "kotone", "--help"], io);
     expect(code).toBe(0);
-    expect(read().stdout).toMatch(/node packages\/cli\/dist\/bin\.js essay\.txt/);
+    expect(read().stdout).toMatch(/node packages\/cli\/dist\/bin\.js examples\/readme\.txt/);
   });
 });

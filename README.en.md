@@ -111,7 +111,7 @@ After clone and build, copy [`examples/mcp.json`](examples/mcp.json) and replace
 }
 ```
 
-Check with `npm run mcp:smoke`. Windows path sample (backslash-escaped): [`examples/mcp.windows.json`](examples/mcp.windows.json). Details: [docs/mcp.md](docs/mcp.md).
+Check with `npm run mcp:smoke`. Windows path sample (backslash-escaped): [`examples/mcp.windows.json`](examples/mcp.windows.json). Details: [docs/mcp.md](docs/mcp.md). Prompt: `kotone으로 다듬기` ([`prompts/mcp.md`](prompts/mcp.md)). The Korean README has a request → tool call → response transcript checked against [`examples/mcp-session.json`](examples/mcp-session.json).
 
 ## Install
 
@@ -131,7 +131,7 @@ node packages/cli/dist/bin.js examples/readme.txt
 
 To install a global `kotone` command, run `npm link` after that if your npm prefix is writable. Otherwise keep using `node packages/cli/dist/bin.js`.
 
-Exit `1` when there is something to fix. Exit `2` for a missing file, empty input, broken encoding, a directory, or a bad option (even after other files were linted). `--fix` prints to stdout and never overwrites. `--format json` is `--json`. Disable with `--disable KT004` or `.kotonerc.json`. Skip the next line with `<!-- kotone-disable-next-line -->`. Fenced/inline code, URLs, and `>` quotes are not linted. JSON keys: [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json). `--help` also shows `node packages/cli/dist/bin.js essay.txt`.
+Exit `1` when there is something to fix. Exit `2` for a missing file, empty input, broken encoding, a directory, a bad option, a broken `.kotonerc.json`, or an unknown rule id (even after other files were linted). `--fix` prints to stdout and never overwrites. `--format json` is `--json`; on those errors stdout is `{"error":{"code","message"}}` (exit 2). `column` is 1-based Unicode code points (one emoji = 1); JSON also has `columnUtf16`/`endColumnUtf16` for editors. Disable with `--disable KT004` or `.kotonerc.json`. Unknown rc keys warn and continue; unknown rule ids suggest nearby ids and exit 2. Skip the next line with `<!-- kotone-disable-next-line -->`. Fenced/inline code, URLs, and `>` quotes are not linted. JSON keys: [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json). `--help` uses `examples/readme.txt`.
 
 ### After publish (does not work yet)
 

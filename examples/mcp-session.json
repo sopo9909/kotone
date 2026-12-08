@@ -1,0 +1,42 @@
+{
+  "request": {
+    "name": "lint_korean_text",
+    "arguments": {
+      "text": "신청하는 것이 가능하다.",
+      "fix": true
+    }
+  },
+  "response": {
+    "summary": "1건 (error 1, warning 0, info 0)",
+    "stats": {
+      "error": 1,
+      "warning": 0,
+      "info": 0,
+      "total": 1
+    },
+    "findings": [
+      {
+        "ruleId": "KT004",
+        "name": "ganeunghada",
+        "severity": "error",
+        "category": "translationese",
+        "description": "‘하는 것이 가능하다’ 우회 가능 표현",
+        "reason": "it is possible to의 직역입니다. 한국어는 ‘할 수 있다’가 짧고 분명합니다.",
+        "suggestions": [
+          "신청할 수 있다"
+        ],
+        "matchedText": "하는 것이 가능하다",
+        "index": 2,
+        "length": 10,
+        "line": 1,
+        "column": 3,
+        "endLine": 1,
+        "endColumn": 13,
+        "columnUtf16": 3,
+        "endColumnUtf16": 13
+      }
+    ],
+    "fixedText": "신청할 수 있다.",
+    "applied": 1
+  }
+}

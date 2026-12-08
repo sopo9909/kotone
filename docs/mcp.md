@@ -1,6 +1,6 @@
 # MCP
 
-kotone은 MCP 서버로 `lint_korean_text`와 `list_korean_rules`를 제공합니다. 편집기에서 한국어 초고를 고를 때 같은 규칙 엔진을 씁니다.
+kotone은 MCP 서버로 `lint_korean_text`, `list_korean_rules`, `apply_fixes`, `explain_rule`을 제공합니다. 기존 이름 `lint_korean_text`와 `list_korean_rules`는 그대로입니다. 편집기에서 한국어 초고를 고를 때 CLI와 같은 규칙 엔진을 씁니다.
 
 npm 패키지 이름은 아직 정하지 않았습니다. **지금은 패키지를 배포하지 않았습니다.** `npx -y @kotone/mcp`는 404입니다.
 
@@ -34,8 +34,12 @@ Cursor / Claude Desktop에 그대로 붙일 JSON은 [`examples/mcp.json`](../exa
 
 | 이름 | 인자 | 설명 |
 | --- | --- | --- |
-| `lint_korean_text` | `text` (string), `disable` (string[], 선택), `only` (string[], 선택), `style` (`default`\|`formal`, 선택), `fix` (boolean, 선택) | 텍스트를 검사하고 finding 배열을 반환합니다. `style=formal`은 법률·공문·기사에서 KT001·002·014·015·016·018을 info로 낮추고, 공문 머리·신문 원인 관용구는 숨깁니다. `fix=true`면 CLI `--fix`·웹과 같은 `applyFixes` 루프(KT005→KT004, 안정될 때까지 최대 5회)로 `fixedText`를 붙입니다. |
-| `list_korean_rules` | 없음 | 규칙 목록을 반환합니다. |
+| `lint_korean_text` | `text` (string), `disable` (string[], 선택), `only` (string[], 선택), `style` (`default`\|`formal`, 선택), `fix` (boolean, 선택) | 텍스트를 검사합니다. `summary`(예: `1건 (error 1, warning 0, info 0)`)와 findings(위치, 규칙 id, 한국어 이유, 대안)를 반환합니다. 글을 바로 고치지 말고 이 결과를 인용한 뒤 제안하세요. `column`은 유니코드 코드포인트, `columnUtf16`은 에디터 UTF-16입니다. `style=formal`은 법률·공문·기사에서 KT001·002·014·015·016·018을 info로 낮추고, 공문 머리·신문 원인 관용구는 숨깁니다. `disable`은 건너뛸 규칙 id 배열입니다. `fix=true`면 CLI `--fix`와 같은 `applyFixes` 루프(KT005→KT004, 안정될 때까지 최대 5회)로 `fixedText`를 붙입니다. 빈 문자열·잘못된 인자는 `isError`와 한국어 이유입니다. |
+| `list_korean_rules` | 없음 | 규칙 목록(id, 심각도, 설명)을 반환합니다. |
+| `apply_fixes` | `text` (string), `disable` (string[], 선택), `style` (선택) | CLI `--fix`와 같은 안전한 치환만 적용합니다. `fixedText`를 제안하고 원본 파일을 덮어쓰지 마세요. |
+| `explain_rule` | `id` (string) | 규칙 하나의 한국어 이유, 제안, hit/miss 예문. 없는 id는 비슷한 규칙을 알려 줍니다. |
+
+프롬프트: `kotone으로 다듬기` (`text` 인자). 안내문은 [`prompts/mcp.md`](../prompts/mcp.md). 실제 도구 출력은 [`examples/mcp-session.json`](../examples/mcp-session.json)이며 README 대화 예시와 테스트가 같습니다.
 
 스모크:
 

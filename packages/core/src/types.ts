@@ -54,6 +54,9 @@ export interface Location {
   column: number;
   endLine: number;
   endColumn: number;
+  /** 1-based column in UTF-16 code units (editor ranges). `column` is Unicode code points. */
+  columnUtf16: number;
+  endColumnUtf16: number;
 }
 
 export interface Finding extends Location {

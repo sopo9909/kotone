@@ -4,10 +4,12 @@ import {
   VERSION,
   applyFixes,
   findingsAtOrAbove,
+  firstUnknownRule,
   formatJson,
   formatStylish,
   lint,
   listRules,
+  unknownRuleMessage,
   type LintStyle,
   type Severity,
 } from "@kotone/core";
@@ -34,18 +36,18 @@ export interface CliOptions {
 const HELP = `kotone — 자연스러운 한국어 글쓰기 도구
 
 사용법:
-  kotone essay.txt
-  node packages/cli/dist/bin.js essay.txt
-  kotone --json essay.txt
+  kotone examples/readme.txt
+  node packages/cli/dist/bin.js examples/readme.txt
+  kotone --json examples/readme.txt
   echo '교육에 있어서 신뢰가 중요하다.' | kotone
   kotone mcp
 
 예시:
-  kotone essay.txt                 # 파일을 검사합니다
-  kotone --fix draft.txt           # 안전한 자동 치환만 표준출력 (원본은 그대로)
-  kotone --fix --dry-run draft.txt # 미리보기. 원본 파일은 바꾸지 않습니다
-  kotone --style formal notice.txt # 공문·기사 모드
-  kotone --help                    # 이 도움말
+  kotone examples/readme.txt                 # 파일을 검사합니다
+  kotone --fix examples/readme.txt           # 안전한 자동 치환만 표준출력 (원본은 그대로)
+  kotone --fix --dry-run examples/readme.txt # 미리보기. 원본 파일은 바꾸지 않습니다
+  kotone --style formal examples/readme.txt  # 공문·기사 모드
+  kotone --help                              # 이 도움말
 
 옵션:
   --json                 JSON 출력 (CI·에디터용)
@@ -212,13 +214,31 @@ export function readTextFile(file: string): { text: string; error?: "missing" | 
   return { text: text.charCodeAt(0) === 0xfeff ? text.slice(1) : text };
 }
 
+function wantsJson(argv: string[]): boolean {
+  if (argv.includes("--json")) return true;
+  if (argv.some((arg) => arg.startsWith("--format=json"))) return true;
+  const index = argv.indexOf("--format");
+  return index !== -1 && argv[index + 1] === "json";
+}
+
+function emitUserError(
+  io: NodeJS.Process,
+  json: boolean,
+  code: string,
+  message: string,
+): void {
+  if (json) io.stdout.write(`${JSON.stringify({ error: { code, message } }, null, 2)}\n`);
+  io.stderr.write(`${message}\n`);
+}
+
 export async function runCli(argv: string[], io = process): Promise<number> {
+  const jsonFlag = wantsJson(argv);
   let options: CliOptions;
   try {
     options = parseArgs(argv);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    io.stderr.write(`${message}\n`);
+    emitUserError(io, jsonFlag, "USAGE", message);
     return 2;
   }
 
@@ -250,8 +270,21 @@ export async function runCli(argv: string[], io = process): Promise<number> {
   }
 
   const config = loadConfig(process.cwd());
+  if (!config.ok) {
+    emitUserError(io, options.json, "CONFIG_INVALID", config.message);
+    return 2;
+  }
+  for (const warning of config.warnings) io.stderr.write(`${warning}\n`);
+
+  const disable = [...config.disable, ...options.disable];
+  const unknown = firstUnknownRule([...disable, ...options.only]);
+  if (unknown) {
+    emitUserError(io, options.json, "UNKNOWN_RULE", unknownRuleMessage(unknown));
+    return 2;
+  }
+
   const lintOpts = {
-    disable: [...config.disable, ...options.disable],
+    disable,
     only: options.only,
     style: options.style,
   };
@@ -259,20 +292,38 @@ export async function runCli(argv: string[], io = process): Promise<number> {
   const piped = !io.stdin.isTTY;
   const useStdin = options.stdin || (options.files.length === 0 && piped);
   if (!useStdin && options.files.length === 0) {
-    io.stderr.write("검사할 파일이 없습니다.\n예: kotone essay.txt\n자세한 사용법은 kotone --help 를 보세요.\n");
+    emitUserError(
+      io,
+      options.json,
+      "USAGE",
+      "검사할 파일이 없습니다.\n예: kotone examples/readme.txt\n자세한 사용법은 kotone --help 를 보세요.",
+    );
     return 2;
   }
 
   let failed = false;
   let userError = false;
+  let lastError: { code: string; message: string } | undefined;
+  const emitted = { json: false };
+
+  const noteError = (code: string, message: string) => {
+    lastError = { code, message };
+    io.stderr.write(`${message}\n`);
+    userError = true;
+  };
 
   if (useStdin) {
     const text = await readStdin(io.stdin);
     if (options.files.length === 0 && text.trim() === "") {
-      io.stderr.write("입력이 비어 있습니다. 검사할 파일이나 글을 넣어 주세요.\n예: kotone essay.txt\n");
+      emitUserError(
+        io,
+        options.json,
+        "EMPTY_INPUT",
+        "입력이 비어 있습니다. 검사할 파일이나 글을 넣어 주세요.\n예: kotone examples/readme.txt",
+      );
       return 2;
     }
-    const code = report("stdin", text, options, io, lintOpts);
+    const code = report("stdin", text, options, io, lintOpts, emitted);
     if (code === 1) failed = true;
     if (options.fix || options.dryRun) return code;
   }
@@ -281,18 +332,15 @@ export async function runCli(argv: string[], io = process): Promise<number> {
   for (const arg of options.files) {
     const expanded = expandPathPattern(arg);
     if (expanded.error === "directory") {
-      io.stderr.write(`디렉터리는 검사하지 않습니다: ${arg}\n파일이나 글로브(예: essays/*.txt)를 지정하세요.\n`);
-      userError = true;
+      noteError("DIRECTORY", `디렉터리는 검사하지 않습니다: ${arg}\n파일이나 글로브(예: essays/*.txt)를 지정하세요.`);
       continue;
     }
     if (expanded.error === "empty-glob") {
-      io.stderr.write(`글로브에 맞는 파일이 없습니다: ${arg}\n`);
-      userError = true;
+      noteError("EMPTY_GLOB", `글로브에 맞는 파일이 없습니다: ${arg}`);
       continue;
     }
     if (expanded.error === "missing") {
-      io.stderr.write(`파일을 찾을 수 없습니다: ${arg}\n경로를 확인하거나 kotone --help 를 보세요.\n`);
-      userError = true;
+      noteError("FILE_NOT_FOUND", `파일을 찾을 수 없습니다: ${arg}\n경로를 확인하거나 kotone --help 를 보세요.`);
       continue;
     }
     toLint.push(...expanded.files);
@@ -303,34 +351,33 @@ export async function runCli(argv: string[], io = process): Promise<number> {
     try {
       const loaded = readTextFile(file);
       if (loaded.error === "missing") {
-        io.stderr.write(`파일을 찾을 수 없습니다: ${file}\n경로를 확인하거나 kotone --help 를 보세요.\n`);
-        userError = true;
+        noteError("FILE_NOT_FOUND", `파일을 찾을 수 없습니다: ${file}\n경로를 확인하거나 kotone --help 를 보세요.`);
         continue;
       }
       if (loaded.error === "encoding") {
-        io.stderr.write(
-          `인코딩을 읽을 수 없습니다: ${file}\nUTF-8로 저장된 텍스트 파일인지 확인해 주세요.\n`,
-        );
-        userError = true;
+        noteError("ENCODING", `인코딩을 읽을 수 없습니다: ${file}\nUTF-8로 저장된 텍스트 파일인지 확인해 주세요.`);
         continue;
       }
       text = loaded.text;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      io.stderr.write(`파일을 읽을 수 없습니다: ${file}\n${message}\n`);
-      userError = true;
+      noteError("IO", `파일을 읽을 수 없습니다: ${file}\n${message}`);
       continue;
     }
     if (text.trim() === "") {
-      io.stderr.write("입력이 비어 있습니다. 검사할 파일이나 글을 넣어 주세요.\n예: kotone essay.txt\n");
-      userError = true;
+      noteError("EMPTY_INPUT", "입력이 비어 있습니다. 검사할 파일이나 글을 넣어 주세요.\n예: kotone examples/readme.txt");
       continue;
     }
-    const code = report(file, text, options, io, lintOpts);
+    const code = report(file, text, options, io, lintOpts, emitted);
     if (code === 1) failed = true;
   }
 
-  if (userError) return 2;
+  if (userError) {
+    if (options.json && lastError && !emitted.json) {
+      io.stdout.write(`${JSON.stringify({ error: lastError }, null, 2)}\n`);
+    }
+    return 2;
+  }
   return failed ? 1 : 0;
 }
 
@@ -340,6 +387,7 @@ function report(
   options: CliOptions,
   io: NodeJS.Process,
   lintOpts: { disable: string[]; only: string[]; style: LintStyle },
+  emitted?: { json: boolean },
 ): number {
   const result = lint(text, lintOpts);
   if (options.fix || options.dryRun) {
@@ -351,6 +399,7 @@ function report(
   }
   if (options.json) {
     io.stdout.write(`${formatJson(result, filename)}\n`);
+    if (emitted) emitted.json = true;
   } else {
     io.stdout.write(`${formatStylish(result, { filename, color: options.color })}\n`);
   }

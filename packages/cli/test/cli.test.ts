@@ -129,7 +129,7 @@ describe("runCli", () => {
     const code = await runCli(["node", "kotone", "--help"], io);
     expect(code).toBe(0);
     expect(read().stdout).toMatch(/자연스러운 한국어 글쓰기/);
-    expect(read().stdout).toMatch(/kotone essay\.txt/);
+    expect(read().stdout).toMatch(/kotone examples\/readme\.txt/);
     expect(read().stdout).toMatch(/종료 코드/);
   });
 

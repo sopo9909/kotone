@@ -16,6 +16,7 @@ export {
   toEulSuStem,
 } from "./fixes.js";
 export { formatJson, formatRuleTable, formatStylish, JSON_FINDING_KEYS, serializeFinding } from "./format.js";
+export { firstUnknownRule, suggestRuleIds, unknownRuleMessage } from "./ids.js";
 export { ruleSources } from "./catalog.js";
 export type {
   ApplyFixesResult,

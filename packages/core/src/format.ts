@@ -84,6 +84,8 @@ export const JSON_FINDING_KEYS = [
   "column",
   "endLine",
   "endColumn",
+  "columnUtf16",
+  "endColumnUtf16",
 ] as const;
 
 export function serializeFinding(finding: Finding) {
@@ -102,6 +104,8 @@ export function serializeFinding(finding: Finding) {
     column: finding.column,
     endLine: finding.endLine,
     endColumn: finding.endColumn,
+    columnUtf16: finding.columnUtf16,
+    endColumnUtf16: finding.endColumnUtf16,
   };
 }
 

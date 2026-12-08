@@ -4,10 +4,15 @@
 
 ## [Unreleased]
 
+- 깨진 `.kotonerc.json`은 경로·줄·열 한국어 오류와 종료 2. 없는 규칙 id(`--disable`·rc)는 비슷한 id 제안과 종료 2. 알 수 없는 rc 키는 경고
+- `--format json` 오류는 stdout에 `{"error":{"code","message"}}` (종료 2). `json-report.schema.json` oneOf
+- JSON `column`은 유니코드 코드포인트(1부터). 에디터용 `columnUtf16`/`endColumnUtf16`. 이모지 테스트
+- `--help` 예시는 레포의 `examples/readme.txt`
+- MCP: `apply_fixes`·`explain_rule` 추가(기존 도구 이름 유지). `summary` 건수·심각도. 빈 입력은 `isError`와 한국어 이유. 프롬프트 `kotone으로 다듬기`. README 대화 예시는 `examples/mcp-session.json`과 테스트가 비교
 - README 전후 표 제목은 사람이 제안을 반영한 예. 아래에 실제 `--fix` 출력
 - KT034는 같은 문장 틀 반복을 info 1건으로 묶음
 - 정확도 표 기본·AI 3.24. 길이는 `text.trim().length`(UTF-16 코드 유닛)
-- `--help`에 `node packages/cli/dist/bin.js essay.txt`. Windows MCP JSON 예시
+- `--help`에 `node packages/cli/dist/bin.js examples/readme.txt`. Windows MCP JSON 예시
 - CLI: 글로브·디렉터리·섞인 없는 파일 종료 코드 2, `--dry-run`, `--format json`, `.kotonerc.json`, `<!-- kotone-disable-next-line -->`
 - 마크다운 코드·URL·인용문 제외. BOM·CRLF·이모지 열 위치
 - README 첫 화면: 한 줄 설명, CLI 전후 1개, 설치 한 줄. 목차와 30초 시작(프롬프트/CLI/웹/MCP)
