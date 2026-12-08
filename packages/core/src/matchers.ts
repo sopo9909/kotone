@@ -12,6 +12,8 @@ export function runMatcher(text: string, matcher: Matcher): RawMatch[] {
       return matchRegex(text, matcher);
     case "density":
       return matchDensity(text, matcher);
+    case "paragraph-density":
+      return matchParagraphDensity(text, matcher);
     case "sentence-start":
       return matchSentenceStart(text, matcher);
     case "punctuation":
@@ -27,14 +29,28 @@ export function runMatcher(text: string, matcher: Matcher): RawMatch[] {
   }
 }
 
+function aroundSlice(text: string, index: number, length: number, radius = 48): string {
+  return text.slice(Math.max(0, index - radius), Math.min(text.length, index + length + radius));
+}
+
 function matchRegex(
   text: string,
   matcher: Extract<Matcher, { type: "regex" }>,
 ): RawMatch[] {
-  const hits = allMatches(text, matcher.pattern, matcher.flags ?? "g");
-  if (!matcher.skipIf) return hits;
-  const skip = new RegExp(matcher.skipIf);
-  return hits.filter((hit) => !skip.test(hit.text));
+  let hits = allMatches(text, matcher.pattern, matcher.flags ?? "g");
+  if (matcher.skipIf) {
+    const skip = new RegExp(matcher.skipIf);
+    hits = hits.filter((hit) => !skip.test(hit.text));
+  }
+  if (matcher.skipAround) {
+    const skip = new RegExp(matcher.skipAround);
+    hits = hits.filter((hit) => !skip.test(aroundSlice(text, hit.index, hit.text.length)));
+  }
+  if (matcher.requireAround) {
+    const need = new RegExp(matcher.requireAround);
+    hits = hits.filter((hit) => need.test(aroundSlice(text, hit.index, hit.text.length)));
+  }
+  return hits;
 }
 
 function matchDensity(
@@ -43,6 +59,33 @@ function matchDensity(
 ): RawMatch[] {
   const hits = allMatches(text, matcher.pattern, matcher.flags ?? "g");
   return hits.length >= matcher.min ? hits : [];
+}
+
+function splitParagraphs(text: string): Array<{ text: string; index: number }> {
+  const parts: Array<{ text: string; index: number }> = [];
+  const re = /\n\s*\n/g;
+  let last = 0;
+  let found: RegExpExecArray | null;
+  while ((found = re.exec(text)) !== null) {
+    parts.push({ text: text.slice(last, found.index), index: last });
+    last = found.index + found[0].length;
+  }
+  parts.push({ text: text.slice(last), index: last });
+  return parts.filter((part) => part.text.trim().length > 0);
+}
+
+function matchParagraphDensity(
+  text: string,
+  matcher: Extract<Matcher, { type: "paragraph-density" }>,
+): RawMatch[] {
+  const hits: RawMatch[] = [];
+  for (const para of splitParagraphs(text)) {
+    const found = allMatches(para.text, matcher.pattern, matcher.flags ?? "g");
+    if (found.length >= matcher.min) {
+      for (const hit of found) hits.push({ text: hit.text, index: para.index + hit.index });
+    }
+  }
+  return hits;
 }
 
 function matchSentenceStart(

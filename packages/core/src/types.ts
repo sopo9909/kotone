@@ -2,8 +2,21 @@ export type Severity = "error" | "warning" | "info";
 export type Category = "translationese" | "ai-style" | "redundancy";
 
 export type Matcher =
-  | { type: "regex"; pattern: string; flags?: string; skipIf?: string }
+  | {
+      type: "regex";
+      pattern: string;
+      flags?: string;
+      skipIf?: string;
+      skipAround?: string;
+      requireAround?: string;
+    }
   | { type: "density"; pattern: string; flags?: string; min: number }
+  | {
+      type: "paragraph-density";
+      pattern: string;
+      flags?: string;
+      min: number;
+    }
   | { type: "sentence-start"; pattern: string; flags?: string }
   | { type: "punctuation"; items: Array<{ char: string; min: number }> }
   | { type: "consecutive-ending"; ending: string; min: number }

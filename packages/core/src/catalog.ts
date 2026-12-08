@@ -1025,6 +1025,35 @@ export const ruleSources: RuleSource[] = [
     }
   },
   {
+    "id": "KT037",
+    "name": "geugeot-igeot",
+    "category": "ai-style",
+    "severity": "info",
+    "description": "한 문단 ‘그것은/이것은’ 반복",
+    "reason": "it/this를 옮기며 ‘그것은/이것은’이 한 문단에 반복되면 설명체·번역투로 읽힙니다. 지시어를 빼거나 명사로 받으세요.",
+    "suggestions": [
+      "그 문제는",
+      "이 결과는",
+      "(지시어 삭제)"
+    ],
+    "matcher": {
+      "type": "paragraph-density",
+      "pattern": "그것은|이것은",
+      "flags": "g",
+      "min": 2
+    },
+    "examples": {
+      "hit": [
+        "그것은 중요하다. 이것은 핵심이다.",
+        "그것은 첫 번째 이유다. 그것은 두 번째 이유다."
+      ],
+      "miss": [
+        "그것은 사실이다.",
+        "그것은 크다.\n\n이것은 작다."
+      ]
+    }
+  },
+  {
     "id": "KT036",
     "name": "jujeohaji",
     "category": "ai-style",
