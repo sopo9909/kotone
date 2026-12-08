@@ -73,7 +73,7 @@ export const ruleSources: RuleSource[] = [
     "description": "‘에 있어서’ 번역투",
     "reason": "in ~ing / in terms of를 옮긴 투입니다. ‘에서’, ‘할 때’, 또는 주어를 분명히 하는 편이 자연스럽습니다. ‘집에 있어’ 같은 존재 구문은 건드리지 않습니다.",
     "suggestions": [
-      "교육에서 가장 중요한 것은",
+      "교육에서 신뢰가 중요하다",
       "계획할 때 신중해야",
       "(구문 삭제)"
     ],

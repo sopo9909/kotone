@@ -16,7 +16,14 @@ body:
   - type: textarea
     id: sentence
     attributes:
-      label: 걸린 문장 (앞뒤 한 문장 포함)
+      label: 원문 (걸린 문장, 앞뒤 한 문장 포함)
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대값
+      description: 이 문장에서는 해당 규칙이 침묵해야 한다, 또는 다른 규칙만 잡혀야 한다 등
     validations:
       required: true
   - type: textarea

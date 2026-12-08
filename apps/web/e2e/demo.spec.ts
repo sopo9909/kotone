@@ -150,5 +150,18 @@ test.describe("kotone web demo", () => {
     expect(clip).toMatch(/자연스러운 한국어 글쓰기/);
     expect(clip).toMatch(/KT001:/);
     expect(clip).toMatch(/표/);
+    expect(clip).toMatch(/이유 없이 고친 글만/);
+  });
+
+  test("bare prompt switch copies revised-text-only hint", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await waitForFindings(page);
+    await page.getByRole("switch", { name: /이유 없이 고친 글만/ }).check();
+    await page.getByRole("button", { name: "프롬프트 복사" }).click();
+    await expect(page.locator("#live")).toContainText("이유 없이 고친 글만");
+    const clip = await page.evaluate(() => navigator.clipboard.readText());
+    expect(clip).toMatch(/지금은 ‘이유 없이 고친 글만’ 모드입니다/);
   });
 });

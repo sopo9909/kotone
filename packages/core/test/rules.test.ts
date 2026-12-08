@@ -31,6 +31,19 @@ describe("rule catalog", () => {
       expect(rule.reason.length).toBeGreaterThan(10);
     }
   });
+
+  it("prose suggestions do not trip other rules", () => {
+    for (const rule of rules) {
+      for (const suggestion of rule.suggestions) {
+        if (isInstructionSuggestion(suggestion)) continue;
+        const others = lint(suggestion).findings.filter((finding) => finding.ruleId !== rule.id);
+        expect(
+          others.map((finding) => `${finding.ruleId}:${finding.matchedText}`),
+          `${rule.id} 제안 «${suggestion}»`,
+        ).toEqual([]);
+      }
+    }
+  });
 });
 
 describe("per-rule examples", () => {
@@ -67,6 +80,10 @@ describe("engine options", () => {
     expect(getRule("doeeojida")?.id).toBe("KT005");
   });
 });
+
+function isInstructionSuggestion(text: string): boolean {
+  return /[→()]/.test(text) || /삭제|남기기|생략|합치기|쪼개기|바꾸기|받기|쓰기|섞기|나누기/.test(text);
+}
 
 function truncate(value: string): string {
   return value.length > 42 ? `${value.slice(0, 42)}…` : value;

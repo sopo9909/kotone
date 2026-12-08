@@ -77,7 +77,7 @@ Paste into ChatGPT, Gemini, or Claude. No install. Each pack restates KT001–KT
 - [Light touch](prompts/light.md)
 - How to paste: [ChatGPT](prompts/chatgpt.md) · [Gemini](prompts/gemini.md) · [Claude](prompts/claude.md)
 
-The web demo **Copy prompt** button uses the same text. `node scripts/generate-prompts.mjs` rewrites the rule list when the catalog changes.
+The web demo **Copy prompt** button uses the same text. Turn on **revised text only** to append a one-line switch. `npm run prompts:sync` rewrites the rule list when the catalog changes.
 
 ```
 You are an editor of Korean prose. The goal is natural Korean writing. Keep meaning, facts, proper names, and numbers. Do not over-edit.
@@ -271,7 +271,7 @@ For legal, official, or news copy, `--style formal` (web toggle, MCP `style`) lo
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) — one JSON file per rule, `npm run rules:sync`, `npm test`.
+[CONTRIBUTING.md](CONTRIBUTING.md) (English: [CONTRIBUTING.en.md](CONTRIBUTING.en.md)) — `npm run new-rule`, `npm run rules:sync`, `npm run prompts:sync`, `npm test`. Candidate first tasks: [docs/good-first-issues.md](docs/good-first-issues.md). Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Security: [SECURITY.md](SECURITY.md).
 
 ## License
 

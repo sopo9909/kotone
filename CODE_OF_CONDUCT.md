@@ -1,42 +1,29 @@
-# Contributor Covenant Code of Conduct
+# 행동 강령
 
-## Our Pledge
+이 프로젝트와 커뮤니티에 참여하는 모든 이는 괴롭힘 없는 경험을 할 권리가 있습니다. 나이, 신체, 장애, 민족, 성별 정체성·표현, 경험 수준, 교육, 사회경제적 지위, 국적, 외모, 인종, 종교, 성적 지향과 관계없이 존중합니다.
 
-We as members, contributors, and leaders pledge to make participation in our
-community a harassment-free experience for everyone, regardless of age, body
-size, visible or invisible disability, ethnicity, sex characteristics, gender
-identity and expression, level of experience, education, socio-economic status,
-nationality, personal appearance, race, caste, color, religion, or sexual
-identity and orientation.
+English: [CODE_OF_CONDUCT.en.md](CODE_OF_CONDUCT.en.md)
 
-We pledge to act and interact in ways that contribute to an open, welcoming,
-diverse, inclusive, and healthy community.
+## 권장하는 행동
 
-## Our Standards
+- 공감과 친절
+- 다른 의견·경험을 존중
+- 건설적 피드백을 주고받기
+- 실수에 책임지고 영향을 받은 이에게 사과
+- 커뮤니티에 이로운 쪽에 집중
 
-Examples of behavior that contributes to a positive environment:
+## 용납하지 않는 행동
 
-- Demonstrating empathy and kindness
-- Being respectful of differing opinions, viewpoints, and experiences
-- Giving and gracefully accepting constructive feedback
-- Accepting responsibility and apologizing to those affected by our mistakes
-- Focusing on what is best for the community
+- 성적 언어·이미지, 성적 접근
+- 트롤링, 모욕, 인신·정치 공격
+- 공개·비공개 괴롭힘
+- 동의 없이 타인의 개인 정보를 공개
+- 그 밖에 부적절하다고 볼 수 있는 행동
 
-Examples of unacceptable behavior:
+## 신고
 
-- Sexualized language or imagery, and sexual attention or advances of any kind
-- Trolling, insulting or derogatory comments, and personal or political attacks
-- Public or private harassment
-- Publishing others’ private information without explicit permission
-- Other conduct which could reasonably be considered inappropriate
+GitHub에서 저장소 유지보수자에게 신고하세요. **개인 이메일·전화 등 연락처는 이 문서에 두지 않습니다.** 공개 이슈에 개인 정보나 비밀을 붙이지 마세요. 보안 취약점은 [SECURITY.md](SECURITY.md)의 GitHub private vulnerability reporting을 씁니다.
 
-## Enforcement
+신고는 신속하고 공정하게 검토합니다. 유지보수자는 부적절하다고 판단한 댓글·커밋·코드를 삭제하거나 접근을 제한할 수 있습니다.
 
-Reportable issues may be raised via GitHub by contacting the maintainers listed
-on the repository. All complaints will be reviewed and investigated promptly
-and fairly.
-
-This Code of Conduct is adapted from the [Contributor Covenant][homepage],
-version 2.1.
-
-[homepage]: https://www.contributor-covenant.org
+이 강령은 [Contributor Covenant](https://www.contributor-covenant.org) 2.1을 이 저장소에 맞게 옮긴 것입니다.

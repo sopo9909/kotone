@@ -1,0 +1,34 @@
+name: 놓친 문장 (미탐)
+description: 번역투·상투 구인데 규칙이 잡지 못했습니다
+title: "[false-negative] "
+labels: ["false-negative"]
+body:
+  - type: markdown
+    attributes:
+      value: 미탐 제보입니다. 원문과 기대 규칙 id, 왜 걸려야 하는지를 적어 주세요. 토큰·개인 원고 전체를 붙이지 마세요.
+  - type: input
+    id: rule
+    attributes:
+      label: 기대 규칙 id
+      placeholder: KT004
+    validations:
+      required: true
+  - type: textarea
+    id: sentence
+    attributes:
+      label: 원문 (앞뒤 한 문장 포함)
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대값
+      description: 잡혀야 하는 구간, 제안하고 싶은 대안
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 왜 어색한지
+    validations:
+      required: true

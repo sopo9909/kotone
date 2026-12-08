@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- 프롬프트 팩 예시는 원문에 있는 내용만. 대명사는 이름·맥락으로, 정보가 사라지면 유지. 고친 표현이 다른 규칙에 걸리지 않게. ‘이유 없이 고친 글만’ 스위치
+- 규칙 대안을 린터에 돌려 다른 규칙에 걸리는 제안을 검사. 금지어에 검사기 제품 이름과 영어 탐지 도구 표현(코드 식별자는 허용)
+- 기여 가이드(한·영), `npm run new-rule`, 이슈/PR 템플릿, 행동 강령, 보안(GitHub private reporting), [docs/good-first-issues.md](docs/good-first-issues.md)
+
 - 웹 데모 다크 모드를 `localStorage`에 저장. 저장값이 없을 때만 `prefers-color-scheme`. head 인라인 스크립트로 첫 페인트 깜빡임 방지
 - `apply_fixes return=diff`는 긴 줄을 문장 단위로 쪼개고, diff가 본문보다 크면 text로 돌리며 `returned`에 실제 형식을 표시
 - 무료 프롬프트 팩(`prompts/`, 기본·격식체·블로그·이유 표·최소 수정). 규칙 JSON에서 본문 일부를 생성하는 `scripts/generate-prompts.mjs`와 CI `--check`. 웹 데모 **프롬프트 복사**
@@ -66,9 +70,11 @@
 
 ## [0.1.0] — 2026-12-08
 
+v0.1 범위: 로컬 clone으로 쓰는 규칙 기반 한국어 린터. CLI·정적 웹 데모·MCP, 규칙 38개, 무료 프롬프트 팩. **npm 공개와 GitHub Pages는 이 버전에 없습니다.** Unreleased 위 항목은 라운드 1–8에서 쌓인 0.1 계열 변경입니다.
+
 ### Added
 
-- 규칙 기반 한국어 린터 코어 (`@kotone/core`), JSON 규칙 32개
+- 규칙 기반 한국어 린터 코어 (`@kotone/core`), JSON 규칙 32개(이후 38)
 - CLI (`@kotone/cli`, npm 이름은 TBD. 오늘은 clone 후 `npm run kotone`)
 - 정적 웹 데모 (`npm run demo`. GitHub Pages는 저장소 공개 후)
 - MCP 서버 `lint_korean_text` / `list_korean_rules` (로컬 `packages/mcp/dist/bin.js`)
