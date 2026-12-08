@@ -220,6 +220,20 @@ CI does not publish. See [docs/releasing.md](docs/releasing.md).
 - Per-rule positive/negative examples as tests
 - `--json` and CI exit codes
 
+## Accuracy (small, unpublished)
+
+Numbers from a tester. The corpus is not public.
+
+| | |
+| --- | --- |
+| Size | 30 pieces (18 generated, 12 human) |
+| Generated | 3.12 findings per 100 characters |
+| Human | 0.11 findings per 100 characters |
+| Human pieces with ≥1 finding | 2/12 |
+| `--style formal`, ignoring info | 0 findings on human pieces |
+
+The set is small, unpublished, and skewed by genre. kotone is a readability linter for Korean prose. It does not score whether a writer is a person. Expanding the repo with public samples is a [follow-up](docs/corpus.md).
+
 ## Rules
 
 See the table in [README.md](README.md#규칙-v01). Sources live in [`packages/core/rules/`](packages/core/rules/).
