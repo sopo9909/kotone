@@ -28,15 +28,21 @@ export interface CliOptions {
   stdin: boolean;
 }
 
-const HELP = `kotone — 자연스러운 한국어 글쓰기 린터
+const HELP = `kotone — 자연스러운 한국어 글쓰기 도구
 
-Usage:
-  kotone [options] <file>
-  kotone [options] -              # stdin
-  cat essay.txt | kotone
-  kotone mcp                      # MCP server (stdio)
+사용법:
+  kotone essay.txt
+  kotone --json essay.txt
+  echo '교육에 있어서 신뢰가 중요하다.' | kotone
+  kotone mcp
 
-Options:
+예시:
+  kotone essay.txt                 # 파일을 검사합니다
+  kotone --fix draft.txt           # 안전한 자동 치환만 적용합니다
+  kotone --style formal notice.txt # 공문·기사 모드
+  kotone --help                    # 이 도움말
+
+옵션:
   --json                 JSON 출력 (CI·에디터용)
   --disable <id,id>      끌 규칙 id 또는 name (쉼표/반복)
   --only <id,id>         이 규칙만 실행
@@ -49,10 +55,10 @@ Options:
   -h, --help             도움말
   -v, --version          버전
 
-Exit codes:
-  0  fail-on 이상 심각도의 finding 없음
-  1  finding 있음
-  2  사용법·파일 오류
+종료 코드:
+  0  고칠 문장이 없거나 fail-on 미만
+  1  고칠 문장이 있음
+  2  사용법·파일·인코딩 오류
 `;
 
 export function parseArgs(argv: string[]): CliOptions {
@@ -109,7 +115,7 @@ export function parseArgs(argv: string[]): CliOptions {
     } else if (arg.startsWith("--style=")) {
       options.style = parseStyle(arg.slice("--style=".length));
     } else if (arg.startsWith("-")) {
-      throw new UsageError(`unknown option: ${arg}`);
+      throw new UsageError(`알 수 없는 옵션입니다: ${arg}\n사용법은 kotone --help 를 보세요.`);
     } else {
       options.files.push(arg);
     }
@@ -126,20 +132,22 @@ function splitList(value: string): string[] {
 
 function needValue(args: string[], index: number, flag: string): string {
   const value = args[index];
-  if (!value || value.startsWith("-")) throw new UsageError(`${flag} needs a value`);
+  if (!value || value.startsWith("-")) throw new UsageError(`${flag} 뒤에 값이 필요합니다.\n사용법은 kotone --help 를 보세요.`);
   return value;
 }
 
 function parseStyle(value: string): LintStyle {
   if (value === "default" || value === "formal") return value;
-  throw new UsageError(`--style must be default|formal (got ${value})`);
+  throw new UsageError(`--style 은 default 또는 formal 이어야 합니다 (받은 값: ${value}).\n사용법은 kotone --help 를 보세요.`);
 }
 
 function parseFailOn(value: string): Severity | "never" {
   if (value === "error" || value === "warning" || value === "info" || value === "never") {
     return value;
   }
-  throw new UsageError(`--fail-on must be error|warning|info|never (got ${value})`);
+  throw new UsageError(
+    `--fail-on 은 error|warning|info|never 이어야 합니다 (받은 값: ${value}).\n사용법은 kotone --help 를 보세요.`,
+  );
 }
 
 export class UsageError extends Error {
@@ -155,6 +163,21 @@ export async function readStdin(stream: NodeJS.ReadableStream = process.stdin): 
     chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
   }
   return Buffer.concat(chunks).toString("utf8");
+}
+
+export function readTextFile(file: string): { text: string; error?: "missing" | "encoding" } {
+  let buf: Buffer;
+  try {
+    buf = readFileSync(file);
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
+      return { text: "", error: "missing" };
+    }
+    throw error;
+  }
+  const text = buf.toString("utf8");
+  if (text.includes("\uFFFD")) return { text, error: "encoding" };
+  return { text };
 }
 
 export async function runCli(argv: string[], io = process): Promise<number> {
@@ -192,7 +215,7 @@ export async function runCli(argv: string[], io = process): Promise<number> {
   const piped = !io.stdin.isTTY;
   const useStdin = options.stdin || (options.files.length === 0 && piped);
   if (!useStdin && options.files.length === 0) {
-    io.stderr.write(HELP);
+    io.stderr.write("검사할 파일이 없습니다.\n예: kotone essay.txt\n자세한 사용법은 kotone --help 를 보세요.\n");
     return 2;
   }
 
@@ -206,7 +229,7 @@ export async function runCli(argv: string[], io = process): Promise<number> {
   if (useStdin) {
     const text = await readStdin(io.stdin);
     if (options.files.length === 0 && text.trim() === "") {
-      io.stderr.write(HELP);
+      io.stderr.write("입력이 비어 있습니다. 검사할 파일이나 글을 넣어 주세요.\n예: kotone essay.txt\n");
       return 2;
     }
     const code = report("stdin", text, options, io, lintOpts);
@@ -218,10 +241,25 @@ export async function runCli(argv: string[], io = process): Promise<number> {
   for (const file of options.files) {
     let text: string;
     try {
-      text = readFileSync(file, "utf8");
+      const loaded = readTextFile(file);
+      if (loaded.error === "missing") {
+        io.stderr.write(`파일을 찾을 수 없습니다: ${file}\n경로를 확인하거나 kotone --help 를 보세요.\n`);
+        return 2;
+      }
+      if (loaded.error === "encoding") {
+        io.stderr.write(
+          `인코딩을 읽을 수 없습니다: ${file}\nUTF-8로 저장된 텍스트 파일인지 확인해 주세요.\n`,
+        );
+        return 2;
+      }
+      text = loaded.text;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      io.stderr.write(`cannot read ${file}: ${message}\n`);
+      io.stderr.write(`파일을 읽을 수 없습니다: ${file}\n${message}\n`);
+      return 2;
+    }
+    if (text.trim() === "") {
+      io.stderr.write("입력이 비어 있습니다. 검사할 파일이나 글을 넣어 주세요.\n예: kotone essay.txt\n");
       return 2;
     }
     const code = report(file, text, options, io, lintOpts);

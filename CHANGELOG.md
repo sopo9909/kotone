@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- README 첫 화면: 한 줄 설명, CLI 전후 1개, 설치 한 줄. 목차와 30초 시작(프롬프트/CLI/웹/MCP)
+- 설치는 오늘(clone·빌드·`node packages/cli/dist/bin.js`)과 배포 후 `npx`를 구분. Node 18/20/22에서 README 명령을 돌리는 CI
+- CLI 초보자 오류(파일 없음·빈 입력·인코딩·잘못된 옵션)를 한국어와 종료 코드 2로
+- MCP JSON(`examples/mcp.json`)을 mcp:smoke가 실제 경로로 확인
+- KT006 설명 없는 「그녀는」 반복 미탐을 한계에 적음. KT011·KT034 오탐/미탐 테스트
 - README 정확도 표는 `8b32d43` trim 길이 측정. `scripts/measure.mjs`는 `ai/`·`human/` 또는 `A`/`H` 접두사, 기본·formal·info 제외 행
 - README 정확도 표에 측정 커밋·날짜. `scripts/measure.mjs`가 폴더에서 표를 생성 (코퍼스 비공개, 레포 재현 불가)
 - formal에서 공문 용법 ‘해당 내용에 변동이 있으면’은 KT023을 표시하지 않음

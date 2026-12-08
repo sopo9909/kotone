@@ -5,17 +5,9 @@
 [![node](https://img.shields.io/badge/node-%3E%3D18.18-3f5d4e)](package.json)
 [![rules](https://img.shields.io/badge/rules-38-1c1714)](packages/core/rules)
 
-**A Korean writing tool that flags translationese and stiff, machine-like phrasing — then explains the fix.**
-
-For students, bloggers, marketers, and application-essay writers. Rule-based: no model, no network.
+**A natural Korean writing tool.** It finds translationese and stiff phrasing so the text reads aloud.
 
 [한국어 README](README.md)
-
-![kotone](assets/hero.svg)
-
-> When a paragraph is “correct” but does not sound like something you would say out loud. kotone is a readability linter, not a detector-evasion toy.
-
-## At a glance
 
 <!-- demo-pair:start -->
 <table>
@@ -46,7 +38,104 @@ For students, bloggers, marketers, and application-essay writers. Rule-based: no
 </table>
 <!-- demo-pair:end -->
 
-![before / after](assets/before-after.svg)
+Install (today): `git clone https://github.com/sopo9909/kotone.git && cd kotone && npm install && npm run build && node packages/cli/dist/bin.js examples/readme.txt`
+
+## Contents
+
+- [Start in 30 seconds](#start-in-30-seconds)
+- [Install](#install)
+- [CLI output](#cli-output)
+- [Features](#features)
+- [Accuracy](#accuracy-small-unpublished)
+- [Rules](#rules)
+- [False positives](#false-positives)
+- [Contributing](#contributing)
+
+## Start in 30 seconds
+
+### Prompt pack
+
+Paste into ChatGPT, Gemini, or Claude. No install. Variants: [`prompts/`](prompts/).
+
+```
+You are an editor of Korean prose. Rewrite so the text sounds natural when read aloud. Keep meaning. Do not invent facts.
+Strip English calques (about/through/in terms of) and stock openers (결론적으로, 이 글에서는, 다양한 측면).
+Reply with: (1) revised text (2) original → revision — reason (3) spans you left alone.
+```
+
+### CLI
+
+Not on npm yet. Clone, build, then run the binary.
+
+```bash
+git clone https://github.com/sopo9909/kotone.git
+cd kotone
+npm install
+npm run build
+node packages/cli/dist/bin.js examples/readme.txt
+```
+
+### Web demo
+
+```bash
+git clone https://github.com/sopo9909/kotone.git
+cd kotone
+npm install
+npm run demo
+```
+
+Paste in the browser. The draft never leaves the machine.
+
+### MCP (Cursor · Claude Desktop)
+
+After clone and build, copy [`examples/mcp.json`](examples/mcp.json) and replace `<ABS>` with the absolute clone path. Cursor: `.cursor/mcp.json`. Claude Desktop: `claude_desktop_config.json`.
+
+```json
+{
+  "mcpServers": {
+    "kotone": {
+      "command": "node",
+      "args": ["<ABS>/packages/mcp/dist/bin.js"]
+    }
+  }
+}
+```
+
+Check with `npm run mcp:smoke`. Details: [docs/mcp.md](docs/mcp.md).
+
+## Install
+
+**Today** vs **after publish (not yet)**. `npx kotone` is a different npm package. GitHub Pages and `@kotone/cli` 404 today.
+
+### Today (clone, then build)
+
+Node.js 18.18+. `dist/` is not in git, so you need `npm run build`. CI runs this block.
+
+```bash
+git clone https://github.com/sopo9909/kotone.git
+cd kotone
+npm install
+npm run build
+node packages/cli/dist/bin.js examples/readme.txt
+```
+
+To install a global `kotone` command, run `npm link` after that if your npm prefix is writable. Otherwise keep using `node packages/cli/dist/bin.js`.
+
+Exit `1` when there is something to fix. Exit `2` for a missing file, empty input, broken encoding, or a bad option. `--help` prints Korean examples.
+
+### After publish (does not work yet)
+
+Name TBD (`@kotone/cli`, `@kotone/mcp`). **The commands below 404 today.** CI does not publish. [docs/releasing.md](docs/releasing.md)
+
+```bash
+# after publish (not available yet)
+npx -y @kotone/cli essay.txt
+npx -y @kotone/mcp
+```
+
+## CLI output
+
+Real CLI on `examples/readme.txt`.
 
 <!-- demo-cli:start -->
 Real CLI output (`npm run kotone -- examples/readme.txt`, exit 1). Full 9 findings:
@@ -105,113 +194,7 @@ examples/readme.txt  9 findings
 
 ![terminal demo](assets/cli-demo.gif)
 
-The GIF shows the same full 9 findings as the block above. The first frame is the real command. Regenerate with `npm run visuals`.
-
----
-
-## Install (start here)
-
-**Only paths that work today are listed first.** `npx kotone` is a different npm package (`kotone@1.3.0`). `@kotone/mcp` is unpublished (404). The GitHub Pages URL 404s while the repo is private. The npm name is **TBD** (candidates: `@kotone/cli`, `@kotone/mcp`).
-
-Pick a path. If you do not want to install anything, copy a prompt.
-
-<details open>
-<summary><strong>No install (prompt pack)</strong></summary>
-
-For students and bloggers who want to paste into ChatGPT, Gemini, or Claude without installing. Paste this into a new chat, then send the draft. Variants: [`prompts/`](prompts/).
-
-```
-You are an editor of Korean prose. Rewrite so the text sounds natural when read aloud. Keep meaning. Do not invent facts.
-Strip English calques (about/through/in terms of/not only but also) and stock openers (결론적으로, 이 글에서는, 다음과 같은).
-Do not talk about AI detectors, scores, or hiding authorship. Readability only.
-Reply with: (1) revised text (2) original → revision — reason (3) spans you left alone.
-```
-
-</details>
-
-<details open>
-<summary><strong>Web demo</strong></summary>
-
-For anyone who wants to paste a draft in the browser. The Pages URL opens **after the repository is public**. Until then it 404s. Run the demo locally:
-
-```bash
-git clone https://github.com/sopo9909/kotone.git
-cd kotone
-npm install
-npm run demo
-```
-
-Fully client-side; the draft never leaves the browser.
-
-</details>
-
-<details open>
-<summary><strong>CLI</strong> — clone, then build</summary>
-
-For developers who lint files in a terminal or CI. This is the only CLI path that works today.
-
-```bash
-git clone https://github.com/sopo9909/kotone.git
-cd kotone
-npm install
-npm run build
-npm run kotone -- examples/ai-sounding.txt
-# same:
-node packages/cli/dist/bin.js examples/ai-sounding.txt
-```
-
-```bash
-echo '교육에 있어서 신뢰가 중요하다.' | npm run kotone
-npm run kotone -- --json --disable KT001 essay.txt
-npm run kotone -- --style formal essay.txt
-npm run kotone -- --fix essay.txt
-```
-
-Exit `1` if findings meet `--fail-on` (default `warning`). For legal, official, or news copy, `--style formal` lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info and hides official/news collocations. Default is general prose; there is no automatic genre detection.
-
-</details>
-
-<details>
-<summary><strong>MCP (Claude Desktop / Cursor)</strong> — local build</summary>
-
-For people editing drafts in Cursor or Claude Desktop. There is **no npm package today**. Clone, build, then point at the local binary. `<ABS>` is the absolute clone path.
-
-```bash
-git clone https://github.com/sopo9909/kotone.git
-cd kotone
-npm install
-npm run build
-```
-
-```json
-{
-  "mcpServers": {
-    "kotone": {
-      "command": "node",
-      "args": ["<ABS>/packages/mcp/dist/bin.js"]
-    }
-  }
-}
-```
-
-See [docs/mcp.md](docs/mcp.md). Tools: `lint_korean_text`, `list_korean_rules`.
-
-</details>
-
-<details>
-<summary><strong>After publish</strong> — not available yet, name TBD</summary>
-
-For people who will use `npx` after we publish. **The commands below do not work today.** The public name is TBD; candidates are `@kotone/cli` and `@kotone/mcp`. Unscoped `kotone` on npm is unrelated.
-
-```bash
-# after publish (not available yet)
-npx -y @kotone/cli essay.txt
-npx -y @kotone/mcp
-```
-
-CI does not publish. See [docs/releasing.md](docs/releasing.md).
-
-</details>
+The GIF shows the same 9 findings. Regenerate with `npm run visuals`.
 
 ## Features
 
@@ -254,7 +237,7 @@ CLI `--fix`, the web before/after view, and MCP `fix=true` rewrite only these ru
 
 ## False positives
 
-For legal, official, or news copy, `--style formal` (web toggle, MCP `style`) lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info. Official headers (`건과 관련하여`, `시설의 경우`), official `해당 내용에 변동`, and news causes (`폭우로 인해`) are hidden in formal, not shown as info. Default is general prose; genre is not detected automatically. Info-level calques (`에 대해`, `를 통해`) are often fine in speech. KT006 flags expository 그녀/그들 only; repetition alone is not enough, and past-narrative paragraphs are skipped. Place-name lists are ignored; parallel `-적인` and adverb triples fire KT013. Report misses with the false-positive template.
+For legal, official, or news copy, `--style formal` (web toggle, MCP `style`) lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info. Official headers (`건과 관련하여`, `시설의 경우`), official `해당 내용에 변동`, and news causes (`폭우로 인해`) are hidden in formal, not shown as info. Default is general prose; genre is not detected automatically. Info-level calques (`에 대해`, `를 통해`) are often fine in speech. KT006 flags expository 그녀/그들 only; repetition alone is not enough, and past-narrative paragraphs are skipped. Missing a translation that repeats 그녀는 without those cues is the tradeoff for not recatching novels, and we keep it. Place-name lists are ignored; parallel `-적인` and adverb triples fire KT013. Report misses with the false-positive template.
 
 ## Contributing
 

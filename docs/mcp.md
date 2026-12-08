@@ -15,7 +15,7 @@ npm install
 npm run build
 ```
 
-Cursor / Claude Desktop 설정 예시 (`<ABS>`를 clone한 절대 경로로 바꿉니다):
+Cursor / Claude Desktop에 그대로 붙일 JSON은 [`examples/mcp.json`](../examples/mcp.json)입니다. `<ABS>`만 clone한 절대 경로로 바꿉니다. Cursor는 `.cursor/mcp.json`, Claude Desktop은 `claude_desktop_config.json`.
 
 ```json
 {
@@ -28,7 +28,7 @@ Cursor / Claude Desktop 설정 예시 (`<ABS>`를 clone한 절대 경로로 바�
 }
 ```
 
-Cursor는 `.cursor/mcp.json`, Claude Desktop은 앱 설정 JSON에 같은 블록을 넣습니다.
+`npm run mcp:smoke`가 이 JSON을 읽어 같은 `command`/`args`로 서버를 띄웁니다.
 
 도구:
 
