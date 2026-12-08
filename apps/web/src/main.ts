@@ -3,13 +3,18 @@ import {
   applyDraftFixes,
   clusterFindings,
   countsLabel,
+  isDarkTheme,
   LINT_DEBOUNCE_MS,
   lintDraft,
   lintTrigger,
   liveAnnouncement,
+  nextTheme,
   prefersReducedMotion,
   severityLabel,
+  THEME_STORAGE_KEY,
+  themeFromStorage,
 } from "./demo.js";
+import { promptPacks } from "./prompt-packs.js";
 import { samples } from "./samples.js";
 
 const editor = document.querySelector<HTMLTextAreaElement>("#editor")!;
@@ -22,6 +27,8 @@ const live = document.querySelector<HTMLElement>("#live")!;
 const styleFormal = document.querySelector<HTMLInputElement>("#style-formal")!;
 const applyBtn = document.querySelector<HTMLButtonElement>("#apply-fix")!;
 const copyBtn = document.querySelector<HTMLButtonElement>("#copy-text")!;
+const copyPromptBtn = document.querySelector<HTMLButtonElement>("#copy-prompt")!;
+const promptSelect = document.querySelector<HTMLSelectElement>("#prompt-pack")!;
 const themeBtn = document.querySelector<HTMLButtonElement>("#theme-toggle")!;
 
 let view: "edit" | "marks" | "diff" = "edit";
@@ -247,12 +254,49 @@ copyBtn.addEventListener("click", async () => {
   }
 });
 
-themeBtn.addEventListener("click", () => {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  themeBtn.setAttribute("aria-pressed", String(next === "dark"));
-  themeBtn.textContent = next === "dark" ? "밝은 화면" : "어두운 화면";
+copyPromptBtn.addEventListener("click", async () => {
+  const pack = promptPacks.find((item) => item.id === promptSelect.value) ?? promptPacks[0];
+  if (!pack) {
+    live.textContent = "프롬프트를 찾지 못했습니다.";
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(pack.body);
+    live.textContent = `${pack.title} 프롬프트를 클립보드에 복사했습니다.`;
+  } catch {
+    live.textContent = "복사에 실패했습니다. 프롬프트 페이지에서 텍스트를 선택해 복사하세요.";
+  }
 });
+
+function prefersDark(): boolean {
+  return typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function currentIsDark(): boolean {
+  return isDarkTheme(themeFromStorage(document.documentElement.dataset.theme), prefersDark());
+}
+
+function syncThemeButton(): void {
+  const dark = currentIsDark();
+  themeBtn.setAttribute("aria-pressed", String(dark));
+  themeBtn.textContent = dark ? "밝은 화면" : "어두운 화면";
+}
+
+function persistTheme(next: "light" | "dark"): void {
+  document.documentElement.dataset.theme = next;
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+  } catch {
+    // private mode
+  }
+  syncThemeButton();
+}
+
+themeBtn.addEventListener("click", () => {
+  persistTheme(nextTheme(currentIsDark()));
+});
+
+syncThemeButton();
 
 editor.addEventListener("compositionstart", () => {
   composing = true;

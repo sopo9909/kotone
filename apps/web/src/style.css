@@ -245,6 +245,23 @@ main {
   accent-color: var(--ink);
 }
 
+.prompt-copy {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+}
+
+select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--pane);
+  border: 1px solid var(--line);
+  min-height: var(--touch);
+  min-width: var(--touch);
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+}
+
 button {
   font: inherit;
   color: var(--ink);

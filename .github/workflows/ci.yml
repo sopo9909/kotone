@@ -20,6 +20,7 @@ jobs:
       - run: npm run build
       - run: npm run lint
       - run: node scripts/generate-examples.mjs --check
+      - run: node scripts/generate-prompts.mjs --check
       - name: CLI smoke
         run: |
           node packages/cli/dist/bin.js --version

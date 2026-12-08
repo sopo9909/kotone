@@ -85,12 +85,41 @@ describe("MCP tools for agents", () => {
     expect(mcp.isError).toBeFalsy();
     const payload = JSON.parse(textOf(mcp)) as {
       return: string;
+      returned: string;
       hunks: Array<{ line: number; before: string; after: string }>;
       fixedText?: string;
     };
     expect(payload.return).toBe("diff");
+    expect(payload.returned).toBe("diff");
     expect(payload.fixedText).toBeUndefined();
     expect(payload.hunks).toEqual([{ line: 2, before: "신청하는 것이 가능하다.", after: "신청할 수 있다." }]);
+  });
+
+  it("apply_fixes return=diff stays ≤ text or falls back on 20k one-line and multi-line", async () => {
+    const oneLine = `${"가".repeat(10_000)}신청하는 것이 가능하다.${"가".repeat(10_000)}`;
+    const manyLines = `${"오늘은 맑다.\n".repeat(2_500)}신청하는 것이 가능하다.\n`;
+    expect(oneLine.length).toBeGreaterThan(20_000);
+    expect(manyLines.length).toBeGreaterThan(20_000);
+
+    for (const text of [oneLine, manyLines]) {
+      const mcp = await dispatchTool(TOOL_APPLY, { text, return: "diff" });
+      expect(mcp.isError).toBeFalsy();
+      const payload = JSON.parse(textOf(mcp)) as {
+        requested: string;
+        returned: "text" | "diff";
+        hunks?: unknown;
+        fixedText?: string;
+      };
+      expect(payload.requested).toBe("diff");
+      expect(["text", "diff"]).toContain(payload.returned);
+      const after = JSON.parse(textOf(await dispatchTool(TOOL_APPLY, { text, return: "text" }))).fixedText as string;
+      if (payload.returned === "diff") {
+        expect(payload.fixedText).toBeUndefined();
+        expect(JSON.stringify(payload.hunks).length).toBeLessThanOrEqual(JSON.stringify(after).length);
+      } else {
+        expect(payload.fixedText).toBe(after);
+      }
+    }
   });
 
   it("explain_rule accepts kt004", async () => {

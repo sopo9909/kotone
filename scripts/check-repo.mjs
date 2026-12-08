@@ -2,20 +2,16 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { BANNED_PHRASES } from "./banned-phrases.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const banned = [
-  /검사기 회피 도구/,
-  /탐지 우회 방법/,
-  /bypass detectors to/i,
-  /humanize to evade/i,
-];
+const skipNames = new Set(["check-repo.mjs", "banned-phrases.mjs"]);
 
 const files = [];
 function walk(dir) {
   for (const name of readdirSync(dir, { withFileTypes: true })) {
     if (name.name === "node_modules" || name.name === "dist" || name.name === ".git") continue;
-    if (name.name === "check-repo.mjs") continue;
+    if (skipNames.has(name.name)) continue;
     const full = join(dir, name.name);
     if (name.isDirectory()) walk(full);
     else if (/\.(md|ts|json|yml|html|css|mjs)$/.test(name.name)) files.push(full);
@@ -26,7 +22,7 @@ walk(root);
 const failures = [];
 for (const file of files) {
   const text = readFileSync(file, "utf8");
-  for (const re of banned) {
+  for (const re of BANNED_PHRASES) {
     if (re.test(text)) failures.push(`${file} matches ${re}`);
   }
 }
