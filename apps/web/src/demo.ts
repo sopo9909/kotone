@@ -1,6 +1,23 @@
 import { applyFixes, lint, SEVERITY_RANK, type Finding, type LintResult, type LintStyle } from "@kotone/core";
 
 export const LINT_DEBOUNCE_MS = 220;
+export const THEME_STORAGE_KEY = "kotone-theme";
+
+export type ThemeChoice = "light" | "dark";
+
+export function themeFromStorage(raw: string | null | undefined): ThemeChoice | null {
+  return raw === "light" || raw === "dark" ? raw : null;
+}
+
+export function isDarkTheme(saved: ThemeChoice | null, prefersDark: boolean): boolean {
+  if (saved === "dark") return true;
+  if (saved === "light") return false;
+  return prefersDark;
+}
+
+export function nextTheme(isDarkNow: boolean): ThemeChoice {
+  return isDarkNow ? "light" : "dark";
+}
 
 export type LintTrigger = "skip" | "debounce" | "now";
 

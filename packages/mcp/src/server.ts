@@ -10,8 +10,8 @@ import {
 import {
   VERSION,
   applyFixes,
+  chooseFixPayload,
   firstUnknownRule,
-  fixHunks,
   getRule,
   lint,
   listRules,
@@ -31,7 +31,7 @@ export const POLISH_INSTRUCTIONS = `당신은 한국어 산문 편집자입니�
 
 도구:
 - lint_korean_text: 원고를 검사합니다. 응답의 summary(건수와 심각도)와 findings(line/column=코드포인트, columnUtf16=에디터, 규칙 id, 이유, 제안)를 인용하세요. 글을 바로 덮어쓰지 마세요.
-- apply_fixes: CLI --fix 와 같은 안전한 치환만 적용합니다. 기본은 fixedText. 긴 문서는 return=diff 로 바뀐 구간만 받으세요.
+- apply_fixes: CLI --fix 와 같은 안전한 치환만 적용합니다. 기본은 fixedText. 긴 문서는 return=diff 로 바뀐 구간만 받으세요. 응답의 returned 가 실제 형식(text|diff)입니다.
 - explain_rule / list_korean_rules: 규칙 이유와 예문.
 
 style=formal 은 법률·공문·기사일 때만. disable 은 건너뛸 규칙 id 배열입니다. 뜻을 바꾸거나 새 사실을 넣지 마세요.
@@ -173,18 +173,30 @@ export async function dispatchTool(name: string, args: Record<string, unknown> =
       applied?: number;
       fixedText?: string;
       fixWarning?: string;
+      requested?: "text" | "diff";
+      returned?: "text" | "diff";
+      return?: "text" | "diff";
     };
-    if (mode === "diff") {
-      const hunks = fixHunks(String(args.text), payload.fixedText ?? String(args.text));
+    const next = payload.fixedText ?? String(args.text);
+    const choice = chooseFixPayload(String(args.text), next, mode);
+    if (choice.returned === "diff") {
       return ok({
-        summary: `안전한 치환 ${payload.applied ?? 0}회, 바뀐 구간 ${hunks.length}곳. 원문을 덮어쓰지 마세요. 긴 문서는 이 hunks 만 인용하세요.`,
+        summary: `안전한 치환 ${payload.applied ?? 0}회, 바뀐 구간 ${choice.hunks?.length ?? 0}곳. 원문을 덮어쓰지 마세요. 긴 문서는 이 hunks 만 인용하세요.`,
         applied: payload.applied ?? 0,
+        requested: choice.requested,
+        returned: "diff",
         return: "diff",
-        hunks,
+        hunks: choice.hunks,
         ...(payload.fixWarning ? { fixWarning: payload.fixWarning } : {}),
       });
     }
-    payload.summary = `안전한 치환 ${payload.applied ?? 0}회. 원문을 덮어쓰지 말고 fixedText 를 제안하세요.`;
+    payload.summary =
+      choice.requested === "diff"
+        ? `안전한 치환 ${payload.applied ?? 0}회. diff가 본문보다 커서 text로 돌렸습니다. 원문을 덮어쓰지 마세요.`
+        : `안전한 치환 ${payload.applied ?? 0}회. 원문을 덮어쓰지 말고 fixedText 를 제안하세요.`;
+    payload.requested = choice.requested;
+    payload.returned = "text";
+    payload.return = "text";
     return ok(payload);
   }
   return fail(`알 수 없는 도구입니다: ${name}. lint_korean_text, list_korean_rules, apply_fixes, explain_rule 만 있습니다.`);
@@ -253,7 +265,7 @@ export function createKotoneServer(): Server {
       {
         name: TOOL_APPLY,
         description:
-          "CLI --fix 와 같은 안전한 치환만 적용합니다(KT005→KT004, 안정될 때까지 최대 5회). 기본 return=text 는 fixedText 전체. 긴 문서(수천 자 이상)는 return=diff 를 쓰세요. diff 는 바뀐 구간의 줄 번호와 전후 문자열(hunks)만 반환합니다. 원본 파일을 덮어쓰지 마세요.",
+          "CLI --fix 와 같은 안전한 치환만 적용합니다(KT005→KT004, 안정될 때까지 최대 5회). 기본 return=text 는 fixedText 전체. 긴 문서(수천 자 이상)는 return=diff 를 쓰세요. 긴 한 줄은 문장 단위로 쪼개고, diff 가 본문보다 크면 text 로 돌립니다. 응답의 returned 가 실제 형식입니다. 원본 파일을 덮어쓰지 마세요.",
         inputSchema: {
           type: "object",
           additionalProperties: false,
@@ -274,7 +286,7 @@ export function createKotoneServer(): Server {
               type: "string",
               enum: ["text", "diff"],
               description:
-                "text(기본): 전체 fixedText. diff: 바뀐 구간만(line, before, after). 긴 문서에는 diff.",
+                "text(기본): 전체 fixedText. diff: 바뀐 구간만(line, before, after). diff 가 본문보다 크면 text 로 돌리고 returned 에 실제 형식을 넣습니다.",
             },
           },
         },

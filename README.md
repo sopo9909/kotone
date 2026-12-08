@@ -50,9 +50,12 @@
 
 설치 (오늘): `git clone https://github.com/sopo9909/kotone.git && cd kotone && npm install && npm run build && node packages/cli/dist/bin.js examples/readme.txt`
 
+**무료 프롬프트 팩** — 설치 없이 ChatGPT·Gemini·Claude에 붙여 넣는 교정 안내입니다. 목표는 자연스러운 한국어 글쓰기입니다. [기본](prompts/default.md) · [격식체](prompts/formal.md) · [블로그/마케팅](prompts/blog.md) · [이유 표](prompts/table.md) · [최소 수정](prompts/light.md) · [전체](prompts/)
+
 ## 목차
 
 - [30초 안에 시작](#30초-안에-시작)
+- [무료 프롬프트 팩](#무료-프롬프트-팩)
 - [설치](#설치)
 - [CLI 출력](#cli-출력)
 - [기능](#기능)
@@ -63,16 +66,25 @@
 
 ## 30초 안에 시작
 
-### 프롬프트만 복사
+### 무료 프롬프트 팩
 
-ChatGPT·Gemini·Claude에 붙여 넣습니다. 설치 없음. 아래를 새 대화에 붙인 뒤 원고를 보냅니다. 모델별 변형: [`prompts/`](prompts/).
+설치 없이 ChatGPT·Gemini·Claude에 붙여 넣습니다. 규칙은 사람 말로 요약돼 있고, 원문 뜻·사실·고유명사·숫자는 바꾸지 말라고 적혀 있습니다. 복사 링크:
+
+- [기본 (번역투·생성문 티)](prompts/default.md)
+- [격식체 (보고서·자소서)](prompts/formal.md)
+- [블로그·마케팅 톤](prompts/blog.md)
+- [바꾼 이유 표](prompts/table.md)
+- [최소 수정](prompts/light.md)
+- 모델별 붙이는 법: [ChatGPT](prompts/chatgpt.md) · [Gemini](prompts/gemini.md) · [Claude](prompts/claude.md)
+
+웹 데모의 **프롬프트 복사** 버튼도 같은 내용을 넣습니다. 규칙이 바뀌면 `node scripts/generate-prompts.mjs`가 본문 일부를 다시 씁니다.
 
 ```
-당신은 한국어 산문 편집자입니다. 목표는 번역투와 상투적인 문장을 줄여, 사람이 소리 내어 읽어도 자연스러운 글로 다듬는 것입니다.
+당신은 한국어 산문 편집자입니다. 목표는 자연스러운 한국어 글쓰기입니다.
 
-하지 말 것: 뜻을 부풀리거나 새 사실을 넣지 않습니다. 영어 구조(about, through, in terms of)를 직역한 투를 남기지 않습니다. ‘결론적으로’, ‘이 글에서는’, ‘다양한 측면’, ‘라고 할 수 있습니다’로 습관처럼 시작하거나 끝내지 않습니다.
+하지 말 것: 뜻을 부풀리거나 새 사실을 넣지 않습니다. 고유명사와 숫자를 바꾸지 않습니다. 과하게 고치지 않습니다.
 
-할 것: 행위자를 주어로 올리고, 한 문장에 정보 하나를 남깁니다. 고친 이유와 대안을 짧게 한국어로 밝힙니다.
+할 것: 번역투와 상투 구만 걷습니다. 고친 이유와 대안을 짧게 한국어로 밝힙니다.
 
 출력: (1) 고친 글 (2) [원문] → [고친 구절] — 이유 (3) 손대지 않은 문장
 ```
@@ -98,7 +110,7 @@ npm install
 npm run demo
 ```
 
-브라우저에서 글을 붙이면 하이라이트가 나옵니다. **입력은 서버로 가지 않습니다.** 격식체 토글, 고침 적용, 복사를 키보드만으로 쓸 수 있습니다. GitHub Pages 워크플로는 저장소가 private이라 [비활성](docs/pages.md)입니다.
+브라우저에서 글을 붙이면 하이라이트가 나옵니다. **입력은 서버로 가지 않습니다.** 격식체 토글, 고침 적용, 복사, 프롬프트 복사를 키보드만으로 쓸 수 있습니다. GitHub Pages 워크플로는 저장소가 private이라 [비활성](docs/pages.md)입니다.
 
 ### MCP (Cursor · Claude Desktop)
 
@@ -300,6 +312,7 @@ GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run v
 - **설명 가능** — finding마다 위치, 규칙 id, 한국어 이유, 대안.
 - **기여 가능** — 규칙 하나 = JSON 파일 하나. 스키마와 hit/miss 예가 테스트가 됩니다.
 - **같은 엔진** — CLI, 웹, MCP가 `@kotone/core`를 공유합니다.
+- **무료 프롬프트 팩** — 챗봇에 붙여 넣는 안내. 규칙 목록에서 일부를 생성합니다.
 - **CI** — `--json`과 종료 코드. 경고만 무시하려면 `--fail-on error`.
 
 ## 정확도 (소규모)

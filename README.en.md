@@ -50,9 +50,12 @@ Actual `--fix` output:
 
 Install (today): `git clone https://github.com/sopo9909/kotone.git && cd kotone && npm install && npm run build && node packages/cli/dist/bin.js examples/readme.txt`
 
+**Free prompt pack** — paste into ChatGPT, Gemini, or Claude. No install. The goal is natural Korean writing. [Default](prompts/default.md) · [Formal](prompts/formal.md) · [Blog/marketing](prompts/blog.md) · [Reason table](prompts/table.md) · [Light touch](prompts/light.md) · [All](prompts/)
+
 ## Contents
 
 - [Start in 30 seconds](#start-in-30-seconds)
+- [Free prompt pack](#free-prompt-pack)
 - [Install](#install)
 - [CLI output](#cli-output)
 - [Features](#features)
@@ -63,12 +66,21 @@ Install (today): `git clone https://github.com/sopo9909/kotone.git && cd kotone 
 
 ## Start in 30 seconds
 
-### Prompt pack
+### Free prompt pack
 
-Paste into ChatGPT, Gemini, or Claude. No install. Variants: [`prompts/`](prompts/).
+Paste into ChatGPT, Gemini, or Claude. No install. Each pack restates KT001–KT038 in plain language, keeps meaning / facts / names / numbers, and tells the model not to over-edit. Copy:
+
+- [Default](prompts/default.md) (translationese / stock phrasing)
+- [Formal](prompts/formal.md) (reports, cover letters)
+- [Blog / marketing](prompts/blog.md)
+- [Show reasons as a table](prompts/table.md)
+- [Light touch](prompts/light.md)
+- How to paste: [ChatGPT](prompts/chatgpt.md) · [Gemini](prompts/gemini.md) · [Claude](prompts/claude.md)
+
+The web demo **Copy prompt** button uses the same text. `node scripts/generate-prompts.mjs` rewrites the rule list when the catalog changes.
 
 ```
-You are an editor of Korean prose. Rewrite so the text sounds natural when read aloud. Keep meaning. Do not invent facts.
+You are an editor of Korean prose. The goal is natural Korean writing. Keep meaning, facts, proper names, and numbers. Do not over-edit.
 Strip English calques (about/through/in terms of) and stock openers (결론적으로, 이 글에서는, 다양한 측면).
 Reply with: (1) revised text (2) original → revision — reason (3) spans you left alone.
 ```
@@ -94,7 +106,7 @@ npm install
 npm run demo
 ```
 
-Paste in the browser. The draft never leaves the machine. Formal toggle, apply-fix, and copy work from the keyboard. The Pages workflow is [disabled](docs/pages.md) while the repo is private.
+Paste in the browser. The draft never leaves the machine. Formal toggle, apply-fix, copy, and **Copy prompt** work from the keyboard. The Pages workflow is [disabled](docs/pages.md) while the repo is private.
 
 ### MCP (Cursor · Claude Desktop)
 
@@ -217,6 +229,7 @@ The GIF shows the same 9 findings. Regenerate with `npm run visuals`.
 
 - 38 data-driven rules with Korean reasons and alternatives
 - Same engine in CLI, static web demo, and MCP
+- Free prompt pack generated from the rule catalog
 - Per-rule positive/negative examples as tests
 - `--json` and CI exit codes
 

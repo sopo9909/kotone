@@ -4,10 +4,14 @@
 
 ## [Unreleased]
 
+- 웹 데모 다크 모드를 `localStorage`에 저장. 저장값이 없을 때만 `prefers-color-scheme`. head 인라인 스크립트로 첫 페인트 깜빡임 방지
+- `apply_fixes return=diff`는 긴 줄을 문장 단위로 쪼개고, diff가 본문보다 크면 text로 돌리며 `returned`에 실제 형식을 표시
+- 무료 프롬프트 팩(`prompts/`, 기본·격식체·블로그·이유 표·최소 수정). 규칙 JSON에서 본문 일부를 생성하는 `scripts/generate-prompts.mjs`와 CI `--check`. 웹 데모 **프롬프트 복사**
+- 레포 전체에서 금지 문구 목록(`scripts/banned-phrases.mjs`)을 CI가 검사
 - `--help` 첫 예시는 `node packages/cli/dist/bin.js examples/readme.txt`. README 선택 `cd packages/cli && npm link` 후 `kotone` 명령을 CI가 검증
 - 규칙 id는 대소문자 무시 (`kt004`=`KT004`). `--disable`·rc·`explain_rule`
 - CLI `--fix`와 MCP `apply_fixes`가 원본 끝 개행을 같게 보존
-- `apply_fixes`에 `return: text|diff`(기본 text). 긴 문서는 diff(줄 번호·전후만)
+- `apply_fixes`에 `return: text|diff`(기본 text). 긴 문서는 diff(줄 번호·전후만). 긴 한 줄은 문장 단위로 쪼개고, 그래도 크면 text 폴백·`returned`
 - 웹 데모: 360px~데스크톱, 44px 터치, 키보드·포커스·aria-live, 심각도 텍스트+도형, 다크 모드, reduced-motion, IME compositionend, 디바운스, 서버 미전송 안내, 격식체·고침 적용·복사. Playwright+axe CI. Pages 워크플로는 비활성
 - 깨진 `.kotonerc.json`은 경로·줄·열 한국어 오류와 종료 2. 없는 규칙 id(`--disable`·rc)는 비슷한 id 제안과 종료 2. 알 수 없는 rc 키는 경고
 - `--format json` 오류는 stdout에 `{"error":{"code","message"}}` (종료 2). `json-report.schema.json` oneOf

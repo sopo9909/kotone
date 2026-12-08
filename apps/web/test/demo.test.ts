@@ -5,7 +5,17 @@ import { Readable, Writable } from "node:stream";
 import { describe, expect, it } from "vitest";
 import { formatJson, lint } from "@kotone/core";
 import { runCli } from "../../../packages/cli/src/cli.js";
-import { applyDraftFixes, countsLabel, lintDraft, lintTrigger, severityLabel } from "../src/demo.js";
+import {
+  applyDraftFixes,
+  countsLabel,
+  isDarkTheme,
+  lintDraft,
+  lintTrigger,
+  nextTheme,
+  severityLabel,
+  themeFromStorage,
+} from "../src/demo.js";
+import { promptPacks } from "../src/prompt-packs.js";
 import { samples } from "../src/samples.js";
 
 function mockIo(input = "") {
@@ -72,5 +82,27 @@ describe("privacy copy", () => {
   it("tells the user drafts stay in the browser", () => {
     const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../index.html"), "utf8");
     expect(html).toMatch(/입력은 서버로 보내지 않습니다/);
+    expect(html).toMatch(/프롬프트 복사/);
+    expect(html).toMatch(/localStorage.getItem\("kotone-theme"\)/);
+  });
+});
+
+describe("theme persistence helpers", () => {
+  it("uses a saved value and otherwise follows the system", () => {
+    expect(themeFromStorage("dark")).toBe("dark");
+    expect(themeFromStorage("sepia")).toBeNull();
+    expect(isDarkTheme("dark", false)).toBe(true);
+    expect(isDarkTheme("light", true)).toBe(false);
+    expect(isDarkTheme(null, true)).toBe(true);
+    expect(isDarkTheme(null, false)).toBe(false);
+    expect(nextTheme(true)).toBe("light");
+  });
+});
+
+describe("prompt packs", () => {
+  it("exposes copyable bodies with generated rules", () => {
+    expect(promptPacks.map((pack) => pack.id)).toEqual(["default", "formal", "blog", "table", "light"]);
+    expect(promptPacks[0]?.body).toMatch(/KT001:/);
+    expect(promptPacks[0]?.body).toMatch(/고유명사/);
   });
 });

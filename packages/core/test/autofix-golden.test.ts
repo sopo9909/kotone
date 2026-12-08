@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyFixes, fixHunks, FIX_ORDER, lint, listRules, MAX_FIX_PASSES } from "../src/index.js";
+import { applyFixes, chooseFixPayload, fixHunks, FIX_ORDER, lint, listRules, MAX_FIX_PASSES } from "../src/index.js";
 
 /** 자동 치환이 남기면 안 되는 비문 조각. */
 const UNGRAMMATICAL = /시키 수|다르할|만드할|듣할|되어지/;
@@ -117,5 +117,47 @@ describe("fix hunks", () => {
     expect(hunks).toEqual([
       { line: 2, before: "신청하는 것이 가능하다.", after: "신청할 수 있다." },
     ]);
+  });
+
+  it("shrinks a long single line to the changed span", () => {
+    const pad = "가".repeat(500);
+    const before = `${pad}신청하는 것이 가능하다.${pad}`;
+    const after = applyFixes(before).text;
+    const hunks = fixHunks(before, after);
+    expect(hunks).toHaveLength(1);
+    expect(hunks[0]?.line).toBe(1);
+    expect(hunks[0]?.before).toBe("신청하는 것이 가능하다.");
+    expect(hunks[0]?.after).toBe("신청할 수 있다.");
+    expect(hunks[0]?.before.length).toBeLessThan(40);
+    expect(hunks[0]?.after.length).toBeLessThan(40);
+  });
+
+  it("keeps 20k one-line and multi-line diffs no larger than text, or falls back", () => {
+    const oneLine = `${"가".repeat(10_000)}신청하는 것이 가능하다.${"가".repeat(10_000)}`;
+    const manyLines = `${"오늘은 맑다.\n".repeat(2_500)}신청하는 것이 가능하다.\n`;
+    expect(oneLine.length).toBeGreaterThan(20_000);
+    expect(manyLines.length).toBeGreaterThan(20_000);
+
+    for (const text of [oneLine, manyLines]) {
+      const after = applyFixes(text).text;
+      const payload = chooseFixPayload(text, after, "diff");
+      const textSize = JSON.stringify(after).length;
+      if (payload.returned === "diff") {
+        expect(JSON.stringify(payload.hunks).length).toBeLessThanOrEqual(textSize);
+      } else {
+        expect(payload.returned).toBe("text");
+        expect(payload.fixedText).toBe(after);
+      }
+    }
+  });
+
+  it("falls back to text when every line changes and the diff is larger", () => {
+    const text = "신청하는 것이 가능하다.\n".repeat(1_600);
+    expect(text.length).toBeGreaterThan(20_000);
+    const after = applyFixes(text).text;
+    const payload = chooseFixPayload(text, after, "diff");
+    expect(payload.returned).toBe("text");
+    expect(payload.fixedText).toBe(after);
+    expect(payload.requested).toBe("diff");
   });
 });

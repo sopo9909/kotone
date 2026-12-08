@@ -39,7 +39,7 @@ test.describe("kotone web demo", () => {
     await page.getByRole("button", { name: "생성문 예시" }).click();
     await page.getByRole("button", { name: "고침 적용" }).click();
     await expect(page.locator("#editor")).not.toHaveValue(/되어지/);
-    await page.getByRole("button", { name: "복사" }).click();
+    await page.getByRole("button", { name: "복사", exact: true }).click();
     await expect(page.locator("#live")).toContainText("복사");
 
     mkdirSync("artifacts", { recursive: true });
@@ -92,5 +92,63 @@ test.describe("kotone web demo", () => {
     mkdirSync("artifacts", { recursive: true });
     await page.screenshot({ path: SHOTS.dark, fullPage: true });
     saveShot(SHOTS.dark, "/opt/cursor/artifacts/web-dark-1280.png");
+  });
+
+  test("theme toggle persists after reload", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await waitForFindings(page);
+    await page.getByRole("button", { name: "어두운 화면" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    expect(await page.evaluate(() => localStorage.getItem("kotone-theme"))).toBe("dark");
+    await page.reload();
+    await waitForFindings(page);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    const paper = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--paper").trim(),
+    );
+    expect(paper).toBe("#161310");
+  });
+
+  test("theme follows system when nothing is saved", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.removeItem("kotone-theme");
+    });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await waitForFindings(page);
+    expect(await page.locator("html").getAttribute("data-theme")).toBeNull();
+    let paper = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--paper").trim(),
+    );
+    expect(paper).toBe("#161310");
+
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.reload();
+    await waitForFindings(page);
+    expect(await page.locator("html").getAttribute("data-theme")).toBeNull();
+    paper = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--paper").trim(),
+    );
+    expect(paper).toBe("#f3ecdf");
+  });
+
+  test("copies a prompt pack from the keyboard", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await waitForFindings(page);
+    await page.getByLabel("프롬프트 종류").selectOption("table");
+    const copyPrompt = page.getByRole("button", { name: "프롬프트 복사" });
+    await copyPrompt.focus();
+    await expect(copyPrompt).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#live")).toContainText("프롬프트를 클립보드");
+    const clip = await page.evaluate(() => navigator.clipboard.readText());
+    expect(clip).toMatch(/자연스러운 한국어 글쓰기/);
+    expect(clip).toMatch(/KT001:/);
+    expect(clip).toMatch(/표/);
   });
 });

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { BANNED_PHRASES } from "../../../scripts/banned-phrases.mjs";
 import { lint } from "../src/index.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -57,7 +58,10 @@ describe("demo examples stay factual", () => {
     expect(fold).toMatch(/자연스러운 한국어 글쓰기 도구/);
     expect(fold).toMatch(/git clone https:\/\/github.com\/sopo9909\/kotone.git && cd kotone && npm install && npm run build && node packages\/cli\/dist\/bin.js examples\/readme.txt/);
     expect(fold).toMatch(/<!-- demo-pair:start -->/);
-    expect(fold).not.toMatch(/검사기 회피|탐지 우회|탐지기를 속/);
+    expect(fold).toMatch(/무료 프롬프트 팩/);
+    for (const re of BANNED_PHRASES) {
+      expect(fold).not.toMatch(re);
+    }
     expect(md).toMatch(/설명 신호가 없는 번역문에서 「그녀는」이 반복돼도 놓치는 것은 소설 오탐을 피하기 위한 대가/);
     expect(md).toMatch(/# 배포 후 \(아직 없음\)/);
     expect(md).toMatch(/후\(제안을 사람이 반영한 예\)/);

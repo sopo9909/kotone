@@ -3,6 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("kotone-theme");
+          if (t === "dark" || t === "light") {
+            document.documentElement.setAttribute("data-theme", t);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html {
+        background: #f3ecdf;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme="light"]) {
+          background: #161310;
+        }
+      }
+      html[data-theme="dark"] {
+        background: #161310;
+      }
+    </style>
     <title>kotone — 자연스러운 한국어 글쓰기</title>
     <meta
       name="description"
@@ -96,6 +119,17 @@
           </label>
           <button type="button" id="apply-fix">고침 적용</button>
           <button type="button" id="copy-text">복사</button>
+          <label class="prompt-copy">
+            <span class="sr" id="prompt-pack-label">프롬프트 종류</span>
+            <select id="prompt-pack" aria-labelledby="prompt-pack-label">
+              <option value="default">기본 (번역투·생성문 티)</option>
+              <option value="formal">격식체 (보고서·자소서)</option>
+              <option value="blog">블로그·마케팅 톤</option>
+              <option value="table">바꾼 이유 표</option>
+              <option value="light">최소 수정</option>
+            </select>
+          </label>
+          <button type="button" id="copy-prompt">프롬프트 복사</button>
           <button type="button" id="theme-toggle" aria-pressed="false">어두운 화면</button>
         </div>
       </section>
@@ -122,7 +156,7 @@
     <footer>
       <p>규칙 기반 · 완전 클라이언트 · MIT · <a href="https://github.com/sopo9909/kotone">sopo9909/kotone</a></p>
       <p class="fine">
-        kotone은 글을 더 읽기 쉽게 다듬도록 돕습니다. AI 탐지기를 속이거나 우회하는 도구가 아닙니다.
+        kotone은 자연스러운 한국어 글쓰기를 돕습니다. 작성자를 숨기거나 점수를 조작하는 도구가 아닙니다.
       </p>
     </footer>
     <script type="module" src="/src/main.ts"></script>
