@@ -12,7 +12,7 @@ describe("lint engine", () => {
     const result = lint(text);
     const hit = result.findings.find((finding) => finding.ruleId === "KT005");
     expect(hit).toBeDefined();
-    expect(hit?.matchedText).toBe("되어지");
+    expect(hit?.matchedText).toMatch(/^되어지/);
     expect(hit?.line).toBe(1);
     expect(hit?.column).toBe(5);
   });

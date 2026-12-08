@@ -87,6 +87,24 @@ describe("KT005 auto-fix conjugation", () => {
     const fixed = applyFixes(text, lint(text, { only: ["KT005"] }).findings);
     expect(fixed.text).toBe("결정되었다.");
   });
+
+  it("maps 되어질 to 될", () => {
+    const text = "처리되어질 예정이다.";
+    const result = lint(text, { only: ["KT005"] });
+    expect(result.findings).toHaveLength(1);
+    expect(result.findings[0]?.matchedText).toBe("되어질");
+    const fixed = applyFixes(text, result.findings);
+    expect(fixed.text).toBe("처리될 예정이다.");
+  });
+
+  it("maps 되어집니다 to 됩니다", () => {
+    const text = "파일로 저장되어집니다.";
+    const result = lint(text, { only: ["KT005"] });
+    expect(result.findings).toHaveLength(1);
+    expect(result.findings[0]?.matchedText).toBe("되어집니다");
+    const fixed = applyFixes(text, result.findings);
+    expect(fixed.text).toBe("파일로 저장됩니다.");
+  });
 });
 
 describe("toEulSuStem", () => {
