@@ -105,7 +105,7 @@ examples/readme.txt  9 findings
 
 ![terminal demo](assets/cli-demo.gif)
 
-The GIF first frame is the real command; output matches `formatStylish`. Regenerate with `npm run visuals`.
+The GIF shows the same full 9 findings as the block above. The first frame is the real command. Regenerate with `npm run visuals`.
 
 ---
 

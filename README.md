@@ -107,7 +107,7 @@ examples/readme.txt  9 findings
 
 ![터미널 데모](assets/cli-demo.gif)
 
-GIF 첫 화면은 빈 프롬프트가 아니라 실제 명령입니다. 다시 만들려면 `npm run visuals`.
+GIF는 위 블록과 같은 전체 9건입니다. 첫 화면은 빈 프롬프트가 아니라 실제 명령입니다. 다시 만들려면 `npm run visuals`.
 
 ---
 
