@@ -32,4 +32,11 @@ describe("formal style hides official/news collocations", () => {
     expect(formal.findings).toHaveLength(1);
     expect(formal.findings[0]?.severity).toBe("info");
   });
+
+  it("hides 해당 내용에 변동 in formal but still flags 해당 내용 by default", () => {
+    const text = "해당 내용에 변동이 있으면 알려 주세요.";
+    expect(lint(text, { only: ["KT023"] }).findings).toHaveLength(1);
+    expect(lint(text, { only: ["KT023"], style: "formal" }).findings).toEqual([]);
+    expect(lint("해당 내용에 답한다.", { only: ["KT023"], style: "formal" }).findings).toHaveLength(1);
+  });
 });

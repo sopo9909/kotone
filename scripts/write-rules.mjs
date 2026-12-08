@@ -571,6 +571,7 @@ const rules = [
       type: "regex",
       pattern: "해당 (?:기능|문제|프로젝트|서비스|솔루션|콘텐츠|파일|작업|데이터|이슈|항목|내용)",
       flags: "g",
+      skipAroundFormal: "해당 내용에 변동",
     },
     examples: {
       hit: [
