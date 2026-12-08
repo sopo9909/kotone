@@ -111,12 +111,12 @@ function matchConsecutiveEnding(
 }
 
 /**
- * Flags parallel -적인 / -한 adjective triples, not everyday noun lists
+ * Flags parallel -적인 / -한 / -된 adjective triples, not everyday noun lists
  * like 서울, 부산, 대구.
  */
 function matchTripleList(text: string): RawMatch[] {
   const re =
-    /([가-힣]{2,10}(?:적인|한)),\s*([가-힣]{2,10}(?:적인|한)),\s*(?:그리고 |및 )?([가-힣]{2,10}(?:적인|한))/g;
+    /([가-힣]{2,10}(?:적인|한|된)),\s*([가-힣]{2,10}(?:적인|한|된)),\s*(?:그리고 |및 )?([가-힣]{2,10}(?:적인|한|된))/g;
   const hits: RawMatch[] = [];
   let match: RegExpExecArray | null;
   while ((match = re.exec(text)) !== null) {

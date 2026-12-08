@@ -12,6 +12,11 @@ describe("demo examples stay factual", () => {
     expect(lint(text).findings).toEqual([]);
   });
 
+  it("human blog keeps zero findings", () => {
+    const text = readFileSync(join(root, "examples/human-blog.txt"), "utf8");
+    expect(lint(text).findings).toEqual([]);
+  });
+
   it("readme before includes 되어지다 and after does not invent names", () => {
     const before = readFileSync(join(root, "examples/readme.txt"), "utf8");
     const after = readFileSync(join(root, "examples/readme.after.txt"), "utf8");

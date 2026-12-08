@@ -3,7 +3,7 @@
 [![CI](https://github.com/sopo9909/kotone/actions/workflows/ci.yml/badge.svg)](https://github.com/sopo9909/kotone/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-b33a2b)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18.18-3f5d4e)](package.json)
-[![rules](https://img.shields.io/badge/rules-32-1c1714)](packages/core/rules)
+[![rules](https://img.shields.io/badge/rules-35-1c1714)](packages/core/rules)
 
 **번역투와 어색한 문장을 찾아, 읽히는 글로 다듬는 한국어 글쓰기 도구.**
 
@@ -267,7 +267,7 @@ CI는 npm에 올리지 않습니다. 절차는 [docs/releasing.md](docs/releasin
 | KT005 | error | 번역투 | ‘되어지다’ 이중 피동 |
 | KT006 | info | 번역투 | ‘그녀/그들’ 남용 |
 | KT007 | info | 군더더기 | ‘~적인’ 남발 |
-| KT008 | warning | 상투 | ‘다양한/핵심적인/중요한 것은’ |
+| KT008 | warning | 상투 | ‘다양한 측면/핵심적인/혁신적인/중요한 것은’ |
 | KT009 | warning | 상투 | ‘결론적으로/요약하자면’ 문두 |
 | KT010 | info | 번역투 | ‘A뿐만 아니라 B도’ |
 | KT011 | warning | 상투 | ‘할 수 있다/습니다’ 반복 |
@@ -292,6 +292,9 @@ CI는 npm에 올리지 않습니다. 절차는 [docs/releasing.md](docs/releasin
 | KT030 | warning | 상투 | ‘이러한 맥락에서’ |
 | KT031 | info | 상투 | 문두 ‘또한/더불어’ |
 | KT032 | info | 상투 | ‘~습니다/합니다’ 연속 |
+| KT033 | warning | 상투 | ‘~하는 것은 중요합니다’ |
+| KT034 | info | 상투 | ‘것이다/것입니다’ 남발 |
+| KT035 | info | 상투 | ‘다양한’+명사 반복 |
 
 규칙 파일: [`packages/core/rules/`](packages/core/rules/). 스키마: [`schema.json`](packages/core/rules/schema.json).
 

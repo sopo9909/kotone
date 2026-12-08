@@ -3,7 +3,7 @@
 [![CI](https://github.com/sopo9909/kotone/actions/workflows/ci.yml/badge.svg)](https://github.com/sopo9909/kotone/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-b33a2b)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18.18-3f5d4e)](package.json)
-[![rules](https://img.shields.io/badge/rules-32-1c1714)](packages/core/rules)
+[![rules](https://img.shields.io/badge/rules-35-1c1714)](packages/core/rules)
 
 **A Korean writing tool that flags translationese and stiff, machine-like phrasing — then explains the fix.**
 
