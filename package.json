@@ -25,6 +25,7 @@
     "typecheck": "npm run typecheck -w @kotone/core && npm run typecheck -w @kotone/mcp && npm run typecheck -w @kotone/cli",
     "lint": "npm run typecheck && node scripts/check-repo.mjs",
     "demo": "npm run dev -w @kotone/web",
+    "mcp:smoke": "node scripts/mcp-smoke.mjs",
     "kotone": "node packages/cli/dist/bin.js",
     "examples": "npm run build -w @kotone/core && npm run build -w @kotone/cli && node scripts/generate-examples.mjs",
     "visuals": "npm run examples && node scripts/render-visuals.mjs",
