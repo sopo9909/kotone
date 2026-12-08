@@ -718,6 +718,28 @@ const rules = [
       miss: ["다양한 색깔의 꽃이 피었다.", "여러 방법이 있다."],
     },
   },
+  {
+    id: "KT036",
+    name: "jujeohaji",
+    category: "ai-style",
+    severity: "warning",
+    description: "‘주저하지 마시고’ 상투 권유",
+    reason:
+      "생성 글·홍보문이 행동을 미룰 여지를 지우는 상투 구입니다. 필요한 행동만 짧게 적으세요.",
+    suggestions: ["연락해 주세요", "문의는 아래로", "(구문 삭제)"],
+    matcher: {
+      type: "regex",
+      pattern: "주저하지 마(?:시고|세요|십시오)",
+      flags: "g",
+    },
+    examples: {
+      hit: [
+        "주저하지 마시고 연락 주시기 바랍니다.",
+        "주저하지 마세요. 지금 신청하면 됩니다.",
+      ],
+      miss: ["잠시 주저했다.", "망설이다가 전화를 걸었다."],
+    },
+  },
 ];
 
 for (const rule of rules) {
