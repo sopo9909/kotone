@@ -106,7 +106,15 @@
             "type": { "const": "paragraph-density" },
             "pattern": { "type": "string" },
             "flags": { "type": "string", "default": "g" },
-            "min": { "type": "integer", "minimum": 2 }
+            "min": { "type": "integer", "minimum": 2 },
+            "requireAround": {
+              "type": "string",
+              "description": "Keep the paragraph only if this regex matches somewhere in it"
+            },
+            "skipMostlyPast": {
+              "type": "boolean",
+              "description": "Skip paragraphs whose sentences are mostly past narrative (-었다/-았다)"
+            }
           }
         },
         {

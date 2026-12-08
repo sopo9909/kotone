@@ -109,13 +109,35 @@ function matchParagraphDensity(
   matcher: Extract<Matcher, { type: "paragraph-density" }>,
 ): RawMatch[] {
   const hits: RawMatch[] = [];
+  const need = matcher.requireAround ? new RegExp(matcher.requireAround) : null;
   for (const para of splitParagraphs(text)) {
+    if (need && !need.test(para.text)) continue;
+    if (matcher.skipMostlyPast && mostlyPastNarrative(para.text)) continue;
     const found = allMatches(para.text, matcher.pattern, matcher.flags ?? "g");
     if (found.length >= matcher.min) {
       for (const hit of found) hits.push({ text: hit.text, index: para.index + hit.index });
     }
   }
   return hits;
+}
+
+/** 문장의 절반 이상이 과거 서술(-었다/-았다, 받침 ㅆ다)이면 소설 서술로 본다. */
+function mostlyPastNarrative(text: string): boolean {
+  const sentences = splitSentences(text).filter((sentence) => sentence.text.trim().length > 0);
+  if (sentences.length === 0) return false;
+  const past = sentences.filter((sentence) => isPastNarrative(sentence.text));
+  return past.length * 2 >= sentences.length;
+}
+
+function isPastNarrative(sentence: string): boolean {
+  const trimmed = sentence.trim();
+  if (/(?:있|없|같|싶)다[.!?。]?$/.test(trimmed)) return false;
+  if (/(?:았|었|였|했)다[.!?。]?$/.test(trimmed)) return true;
+  const last = trimmed.match(/([가-힣])다[.!?。]?$/);
+  if (!last) return false;
+  const code = last[1]!.charCodeAt(0);
+  if (code < 0xac00 || code > 0xd7a3) return false;
+  return (code - 0xac00) % 28 === 20;
 }
 
 function matchSentenceStart(

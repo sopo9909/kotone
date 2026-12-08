@@ -17,6 +17,8 @@ export type Matcher =
       pattern: string;
       flags?: string;
       min: number;
+      requireAround?: string;
+      skipMostlyPast?: boolean;
     }
   | { type: "sentence-start"; pattern: string; flags?: string }
   | { type: "punctuation"; items: Array<{ char: string; min: number }> }
