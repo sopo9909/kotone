@@ -159,7 +159,7 @@ function matchConsecutiveEnding(
  */
 function matchTripleList(text: string): RawMatch[] {
   const re =
-    /([가-힣]{2,10}(?:적인|한|된)),\s*([가-힣]{2,10}(?:적인|한|된)),\s*(?:그리고 |및 )?([가-힣]{2,10}(?:적인|한|된))/g;
+    /(?:더 )?([가-힣]{2,12}(?:적인|한|된|적으로|하게|게)),\s*(?:더 )?([가-힣]{2,12}(?:적인|한|된|적으로|하게|게)),\s*(?:그리고 |및 )?(?:더 )?([가-힣]{2,12}(?:적인|한|된|적으로|하게|게))/g;
   const hits: RawMatch[] = [];
   let match: RegExpExecArray | null;
   while ((match = re.exec(text)) !== null) {
