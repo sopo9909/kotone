@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "kotone": {
+      "command": "node",
+      "args": ["C:\\Users\\me\\kotone\\packages\\mcp\\dist\\bin.js"]
+    }
+  }
+}

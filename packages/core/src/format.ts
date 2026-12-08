@@ -69,6 +69,23 @@ export function formatJson(result: LintResult, filename?: string): string {
   );
 }
 
+export const JSON_FINDING_KEYS = [
+  "ruleId",
+  "name",
+  "severity",
+  "category",
+  "description",
+  "reason",
+  "suggestions",
+  "matchedText",
+  "index",
+  "length",
+  "line",
+  "column",
+  "endLine",
+  "endColumn",
+] as const;
+
 export function serializeFinding(finding: Finding) {
   return {
     ruleId: finding.ruleId,

@@ -1,5 +1,9 @@
 import type { Location } from "./types.js";
 
+export function stripBom(text: string): string {
+  return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+}
+
 export function indexToLineColumn(
   text: string,
   index: number,
@@ -7,13 +11,25 @@ export function indexToLineColumn(
   let line = 1;
   let column = 1;
   const end = Math.min(index, text.length);
-  for (let i = 0; i < end; i += 1) {
-    if (text[i] === "\n") {
+  for (let i = 0; i < end; ) {
+    const cp = text.codePointAt(i) ?? 0;
+    const size = cp > 0xffff ? 2 : 1;
+    if (cp === 13) {
+      i += 1;
+      if ((text.codePointAt(i) ?? 0) !== 10) {
+        line += 1;
+        column = 1;
+      }
+      continue;
+    }
+    if (cp === 10) {
       line += 1;
       column = 1;
-    } else {
-      column += 1;
+      i += 1;
+      continue;
     }
+    column += 1;
+    i += size;
   }
   return { line, column };
 }

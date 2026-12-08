@@ -15,7 +15,7 @@ export {
   suggestGaneunghada,
   toEulSuStem,
 } from "./fixes.js";
-export { formatJson, formatRuleTable, formatStylish, serializeFinding } from "./format.js";
+export { formatJson, formatRuleTable, formatStylish, JSON_FINDING_KEYS, serializeFinding } from "./format.js";
 export { ruleSources } from "./catalog.js";
 export type {
   ApplyFixesResult,

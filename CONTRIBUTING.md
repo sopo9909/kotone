@@ -43,6 +43,7 @@ npm test
 - `npm test`와 `npm run lint`가 통과해야 합니다.
 - 새 규칙은 hit/miss 테스트가 카탈로그 스위트에 자동으로 붙습니다.
 - 문서·위치 메시지·CLI 출력은 한국어를 기본으로 합니다.
+- 규칙 끄기: `--disable KT0xx`, 작업 폴더 `.kotonerc.json`, 또는 `<!-- kotone-disable-next-line -->`. JSON 출력 키는 `packages/core/json-report.schema.json`을 유지합니다.
 - 비밀 값, 토큰, `.env`는 커밋하지 않습니다.
 
 ## 릴리스

@@ -88,7 +88,9 @@ function matchDensity(
   matcher: Extract<Matcher, { type: "density" }>,
 ): RawMatch[] {
   const hits = allMatches(text, matcher.pattern, matcher.flags ?? "g");
-  return hits.length >= matcher.min ? hits : [];
+  if (hits.length < matcher.min) return [];
+  if (matcher.collapse) return hits.slice(0, 1);
+  return hits;
 }
 
 function splitParagraphs(text: string): Array<{ text: string; index: number }> {

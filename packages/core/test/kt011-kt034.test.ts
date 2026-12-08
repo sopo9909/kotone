@@ -18,8 +18,16 @@ describe("KT011 할 수 있다 반복", () => {
 });
 
 describe("KT034 것이다 남발", () => {
-  it("flags two 것이다/것입니다", () => {
-    expect(lint("핵심인 것이다. 중요한 것이다.", { only: ["KT034"] }).findings.length).toBeGreaterThanOrEqual(2);
+  it("flags two 것이다/것입니다 as one bundled info finding", () => {
+    const result = lint("핵심인 것이다. 중요한 것이다.", { only: ["KT034"] });
+    expect(result.findings).toHaveLength(1);
+    expect(result.findings[0]?.severity).toBe("info");
+  });
+
+  it("keeps short aphoristic 그런 것이다 repeats at info, bundled", () => {
+    const result = lint("인생이란 그런 것이다. 사랑도 그런 것이다.", { only: ["KT034"] });
+    expect(result.findings).toHaveLength(1);
+    expect(result.findings[0]?.severity).toBe("info");
   });
 
   it("lets a single 것이다 pass (false-positive guard)", () => {
