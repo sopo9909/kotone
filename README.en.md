@@ -37,7 +37,7 @@ For students, bloggers, marketers, and application-essay writers. Rule-based: no
 
 ```
 이것은 여러 면에서 핵심 역할을 한다.
-데이터를 보고 분석한다.
+데이터를 바탕으로 분석한다.
 기록이 되는 경우가 있다.
 ```
 

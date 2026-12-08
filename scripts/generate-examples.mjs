@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { formatStylish, lint } from "../packages/core/dist/index.js";
-import { inventedFacts, rewriteDemo } from "./rewrite-demo.mjs";
+import { droppedClaims, inventedFacts, rewriteDemo } from "./rewrite-demo.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const check = process.argv.includes("--check");
@@ -43,6 +43,11 @@ const readmeAfter = rewriteDemo(readmeBefore) + "\n";
 const leaked = inventedFacts(readmeBefore, readmeAfter);
 if (leaked.length) {
   console.error("readme after invented:", leaked);
+  process.exit(1);
+}
+const readmeDropped = droppedClaims(readmeBefore, readmeAfter);
+if (readmeDropped.length) {
+  console.error("readme after dropped claims:", readmeDropped);
   process.exit(1);
 }
 
@@ -99,6 +104,11 @@ for (const [key, sample] of Object.entries(webSamples)) {
   const extra = inventedFacts(sample.text, sample.after);
   if (extra.length) {
     console.error(`${key} after invented:`, extra);
+    process.exit(1);
+  }
+  const missing = droppedClaims(sample.text, sample.after);
+  if (missing.length) {
+    console.error(`${key} after dropped claims:`, missing);
     process.exit(1);
   }
 }
