@@ -222,16 +222,19 @@ CI does not publish. See [docs/releasing.md](docs/releasing.md).
 
 ## Accuracy (small, unpublished)
 
-Numbers change every PR. The rows below were measured on commit `5796567` (PR #3), 2026-12-09. The corpus is unpublished, so **this repo cannot reproduce the figures**. Next time, generate the table with `npm run measure -- <folder>` (`scripts/measure.mjs`).
+Figures come from `npm run measure -- <folder>`. Length is the character count after trimming whitespace (`text.trim().length`). AI vs human split prefers `ai/` and `human/` subfolders; a flat folder uses `A`/`H` filename prefixes (e.g. `A01.txt`, `H03.txt`). Rows below were measured on commit `8b32d43`, 2026-12-09. The corpus is unpublished, so **this repo cannot reproduce the figures**.
 
 | | |
 | --- | --- |
-| Size | 30 pieces (18 generated, 12 human) |
-| Generated | 3.12 findings per 100 characters |
-| Human | 0.11 findings per 100 characters |
-| Human pieces with ≥1 finding | 2/12 |
-| `--style formal`, ignoring info | 0 findings on human pieces |
-| Measured commit | `5796567` (PR #3) |
+| Size | 30 pieces (18 AI, 12 human) |
+| Default · AI | 3.25 findings per 100 characters |
+| Default · human | 0.14 findings per 100 characters |
+| Default · human pieces with findings | 2/12 |
+| `--style formal` · human | 0.00 per 100 characters |
+| `--style formal` · human pieces with findings | 0/12 |
+| formal, ignoring info · AI | 1.28 per 100 characters |
+| formal, ignoring info · human | 0.00 per 100 characters |
+| Measured commit | `8b32d43` |
 | Measured date | 2026-12-09 |
 
 The set is small, unpublished, and skewed by genre. kotone is a readability linter for Korean prose. It does not score whether a writer is a person. Expanding the repo with public samples is a [follow-up](docs/corpus.md).

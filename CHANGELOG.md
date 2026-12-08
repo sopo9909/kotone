@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- README 정확도 표는 `8b32d43` trim 길이 측정. `scripts/measure.mjs`는 `ai/`·`human/` 또는 `A`/`H` 접두사, 기본·formal·info 제외 행
 - README 정확도 표에 측정 커밋·날짜. `scripts/measure.mjs`가 폴더에서 표를 생성 (코퍼스 비공개, 레포 재현 불가)
 - formal에서 공문 용법 ‘해당 내용에 변동이 있으면’은 KT023을 표시하지 않음
 - `--fix`는 안정될 때까지 반복(최대 5회). KT005를 KT004보다 먼저. 웹·MCP 공유. `fix(fix(x))==fix(x)`
