@@ -12,6 +12,39 @@ code=$?
 set -e
 test "$code" -eq 1
 
+set +e
+node packages/cli/dist/bin.js --json examples/readme.txt > /tmp/kotone-readme.json
+json_code=$?
+set -e
+test "$json_code" -eq 1
+node -e "const j=require('/tmp/kotone-readme.json'); if(!j.findings.length) process.exit(1)"
+
+node packages/cli/dist/bin.js --fix examples/readme.txt > /tmp/kotone-fix.txt
+grep -q "되는 경우가 있습니다" /tmp/kotone-fix.txt
+test -f examples/readme.txt
+# 원본을 덮어쓰지 않음
+grep -q "되어지는 경우가 있습니다" examples/readme.txt
+
+set +e
+echo '교육에 있어서 신뢰가 중요하다.' | node packages/cli/dist/bin.js --stdin
+stdin_code=$?
+set -e
+test "$stdin_code" -eq 1
+
+set +e
+node packages/cli/dist/bin.js "examples/**/*.txt" > /tmp/kotone-glob.out
+glob_code=$?
+set -e
+test "$glob_code" -eq 1
+grep -q "examples/nested/sample.txt" /tmp/kotone-glob.out
+
+test -f examples/mcp.json
+grep -q 'packages/mcp/dist/bin.js' examples/mcp.json
+test -f prompts/default.md
+grep -q "한국어 산문 편집자" prompts/default.md
+test -f apps/web/dist/index.html
+npm run mcp:smoke
+
 # README 선택: packages/cli 에서 npm link 후 kotone 명령.
 # prefix가 막히면(로컬 EACCES) 사용자 디렉터리를 쓰고, 명령은 같다.
 prefix="$(npm config get prefix)"

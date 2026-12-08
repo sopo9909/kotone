@@ -35,8 +35,9 @@ export function corpusUnit() {
 
 export function scaleCorpus(targetBytes) {
   const unit = corpusUnit();
-  let text = "";
-  while (Buffer.byteLength(text, "utf8") < targetBytes) text += unit;
+  const unitBytes = Buffer.byteLength(unit, "utf8");
+  const times = Math.max(1, Math.ceil(targetBytes / unitBytes) + 1);
+  const text = unit.repeat(times);
   let buf = Buffer.from(text, "utf8").subarray(0, targetBytes);
   while (buf.length && (buf[buf.length - 1] & 0xc0) === 0x80) {
     buf = buf.subarray(0, buf.length - 1);
@@ -82,10 +83,22 @@ const CI_SIZES = [
   { label: "8KB", bytes: 8 * 1024, lintMaxMs: 2_000 },
   { label: "64KB", bytes: 64 * 1024, lintMaxMs: 8_000 },
   { label: "256KB", bytes: 256 * 1024, lintMaxMs: 20_000 },
+  { label: "1MB", bytes: 1024 * 1024, lintMaxMs: 30_000 },
 ];
 
 function formatRow(row) {
   return `${row.label.padEnd(6)}  ${String(row.bytes).padStart(9)}B  lint ${row.lintMs.toFixed(1).padStart(8)}ms  fix ${row.fixMs.toFixed(1).padStart(8)}ms  heap ${row.heapMb.toFixed(1).padStart(6)}MB  ${row.findings}건`;
+}
+
+function assertScale(small, large, maxTimeOverBytes) {
+  if (!small || !large) return;
+  const byteRatio = large.bytes / small.bytes;
+  const timeRatio = large.lintMs / Math.max(small.lintMs, 1);
+  if (timeRatio > byteRatio * maxTimeOverBytes) {
+    throw new Error(
+      `${small.label}→${large.label} lint ${timeRatio.toFixed(1)}x vs bytes ${byteRatio.toFixed(1)}x (limit ${maxTimeOverBytes}× bytes, e.g. 4× size ≤ 8× time)`,
+    );
+  }
 }
 
 async function loadEngine() {
@@ -111,15 +124,9 @@ async function main() {
     }
   }
   if (ci && rows.length >= 2) {
-    const small = rows[0];
-    const large = rows.at(-1);
-    const byteRatio = large.bytes / small.bytes;
-    const timeRatio = large.lintMs / Math.max(small.lintMs, 0.5);
-    if (timeRatio > byteRatio * 12) {
-      throw new Error(
-        `lint time grew ${timeRatio.toFixed(1)}x while bytes grew ${byteRatio.toFixed(1)}x (expected roughly linear)`,
-      );
-    }
+    const byLabel = Object.fromEntries(rows.map((row) => [row.label, row]));
+    assertScale(byLabel["64KB"], byLabel["256KB"], 2);
+    assertScale(byLabel["256KB"], byLabel["1MB"], 2);
   }
   if (!ci) {
     const env = `${process.platform} ${process.arch} Node ${process.version}`;

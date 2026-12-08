@@ -65,6 +65,7 @@ export function assertMatchersAreSafe(rules, { timeoutMs = 250, size = 100_000 }
     for (const item of patterns) {
       if (staticRedosRisk(item.pattern)) {
         failures.push(`${rule.id} ${item.field} nested quantifier: ${item.pattern}`);
+        continue;
       }
       for (const text of texts) {
         let timed;

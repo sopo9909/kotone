@@ -173,6 +173,8 @@ describe("MCP tools for agents", () => {
     const mcp = await dispatchTool(TOOL_LINT, { text: "가".repeat(MAX_LINT_CHARS + 1) });
     expect(mcp.isError).toBe(true);
     expect(textOf(mcp)).toMatch(/너무 깁니다/);
+    expect(textOf(mcp)).toMatch(/UTF-16/);
+    expect(textOf(mcp)).toMatch(/코드포인트가 아닙니다/);
   });
 
   it("pages findings with limit and offset", async () => {

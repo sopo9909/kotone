@@ -2,11 +2,11 @@
 
 이 저장소는 [Changesets](https://github.com/changesets/changesets)로 버전을 올립니다. **npm 공개는 자동이 아닙니다.**
 
-패키지 이름도 아직 확정하지 않았습니다. 후보는 `@kotone/cli`, `@kotone/core`, `@kotone/mcp`입니다. npm에 `kotone`(unscoped)이 이미 다른 패키지로 있으므로, 배포할 때도 `npx kotone`을 쓰지 마세요.
+패키지 이름도 아직 확정하지 않았습니다. 후보는 `@kotone/cli`, `@kotone/core`, `@kotone/mcp`입니다. npm의 unscoped 패키지 kotone(1.3.0)은 다른 프로젝트이므로 배포할 때도 그 이름을 쓰지 마세요.
 
 ## 지금 쓰는 방법
 
-clone 후 로컬 빌드입니다. `npx kotone`과 `npx -y @kotone/mcp`는 오늘 동작하지 않습니다.
+clone 후 로컬 빌드입니다. npm의 unscoped 패키지 kotone(1.3.0)은 다른 프로젝트이고, `npx -y @kotone/mcp`는 오늘 404입니다.
 
 ```bash
 git clone https://github.com/sopo9909/kotone.git
@@ -40,3 +40,5 @@ CI의 `release` 잡은 `changeset version`으로 Version Packages PR만 만듭�
 3. README의 **배포 후** 절만 갱신한다. 그 전까지 clone + 빌드를 첫 설치 경로로 둔다.
 
 토큰을 저장소에 넣지 마세요.
+
+v0.1을 밖으로 내기 전 사람 확인 항목은 [docs/release-checklist.md](release-checklist.md)입니다. `npm view` 조회 결과(`kotone` unscoped는 다른 패키지, `@kotone/cli`·`core`·`mcp`는 2026-12-08 기준 404)도 거기에 있습니다.

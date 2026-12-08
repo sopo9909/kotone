@@ -29,6 +29,8 @@ Requires Node.js 18.18+ (CI: 18, 20, 22). `npm run lint` typechecks against `@ko
 | `npm run prompts:sync` | Rule JSON → prompt pack |
 | `npm run new-rule -- --name colophon-widget` | Scaffold the next KT JSON |
 | `npm run bench` | lint/--fix time and memory on long docs |
+| `npm run pack:check` | Install packed tarballs locally and run like npx (no publish) |
+| `npm run links` | Local README/docs links and LICENSE copies |
 
 ## Adding a rule
 
@@ -73,7 +75,7 @@ npm run mcp:smoke
 
 ## Release
 
-Versions use [Changesets](https://github.com/changesets/changesets). npm publish is **manual**. See [docs/releasing.md](docs/releasing.md).
+Versions use [Changesets](https://github.com/changesets/changesets). npm publish is **manual**. See [docs/releasing.md](docs/releasing.md). Human-gated v0.1 steps: [docs/release-checklist.md](docs/release-checklist.md).
 
 ## Issues
 

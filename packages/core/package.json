@@ -24,9 +24,18 @@
       "import": "./dist/index.js"
     }
   },
+  "keywords": [
+    "korean",
+    "linter",
+    "writing",
+    "translationese",
+    "prose"
+  ],
   "files": [
     "dist",
-    "rules"
+    "!dist/**/*.map",
+    "rules",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",

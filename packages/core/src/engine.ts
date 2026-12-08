@@ -1,6 +1,6 @@
 import { applyFindingFix, suggestGaneunghada } from "./fixes.js";
 import { loadRuleSources } from "./load-rules.js";
-import { ignoredSpans, spanIsIgnored } from "./ignore.js";
+import { ignoreIndexFor, indexIgnoresSpan } from "./ignore.js";
 import { runMatcher } from "./matchers.js";
 import { locationsForSpans, stripBom } from "./text.js";
 import type {
@@ -49,12 +49,12 @@ function effectiveSeverity(rule: RuleSource, options: LintOptions): Severity {
 
 export function lint(text: string, options: LintOptions = {}): LintResult {
   const source = stripBom(text);
-  const ignored = ignoredSpans(source);
+  const { index: ignored } = ignoreIndexFor(source);
   const hits: Array<{ rule: RuleSource; text: string; index: number }> = [];
   for (const rule of selectedRules(options)) {
     for (const match of runMatcher(source, rule.matcher, { style: options.style })) {
       const end = match.index + match.text.length;
-      if (spanIsIgnored(match.index, end, rule.id, ignored)) continue;
+      if (indexIgnoresSpan(ignored, match.index, end, rule.id)) continue;
       hits.push({ rule, text: match.text, index: match.index });
     }
   }
@@ -122,7 +122,7 @@ export function applyFixes(
   let applied = 0;
   let pending = findings;
   for (let pass = 0; pass < MAX_FIX_PASSES; pass += 1) {
-    const list = pending ?? lint(next, options).findings;
+    const list = pending ?? lint(next, lintOptionsForFixPass(options)).findings;
     pending = undefined;
     const once = applyFixesOnce(next, list);
     if (once.applied === 0 || once.text === next) {
@@ -131,7 +131,7 @@ export function applyFixes(
     next = once.text;
     applied += once.applied;
   }
-  const extra = applyFixesOnce(next, lint(next, options).findings);
+  const extra = applyFixesOnce(next, lint(next, lintOptionsForFixPass(options)).findings);
   if (extra.applied > 0 && extra.text !== next) {
     return finish({
       text: next,
@@ -140,6 +140,12 @@ export function applyFixes(
     });
   }
   return finish({ text: next, applied });
+}
+
+function lintOptionsForFixPass(options: LintOptions): LintOptions {
+  if (options.only?.length) return options;
+  const only = loadRuleSources().filter((rule) => rule.fix).map((rule) => rule.id);
+  return { ...options, only };
 }
 
 function fixRank(ruleId: string): number {

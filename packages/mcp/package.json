@@ -15,8 +15,21 @@
       "import": "./dist/server.js"
     }
   },
+  "keywords": [
+    "korean",
+    "linter",
+    "mcp",
+    "writing",
+    "translationese"
+  ],
+  "bugs": {
+    "url": "https://github.com/sopo9909/kotone/issues"
+  },
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.map",
+    "README.md",
+    "LICENSE"
   ],
   "repository": {
     "type": "git",

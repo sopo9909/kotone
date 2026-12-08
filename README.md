@@ -197,7 +197,7 @@ clone·빌드 후 [`examples/mcp.json`](examples/mcp.json)을 복사하고 `<ABS
 
 ## 설치
 
-**오늘 동작하는 경로**와 **배포 후(아직 없음)** 를 구분해 두었습니다. `npx kotone`은 npm의 다른 패키지입니다. GitHub Pages와 `@kotone/cli`는 아직 404입니다.
+**오늘 동작하는 경로**와 **배포 후(아직 없음)** 를 구분해 두었습니다. npm의 unscoped 패키지 kotone(1.3.0)은 다른 프로젝트입니다. GitHub Pages와 `@kotone/cli`는 아직 404입니다.
 
 ### 오늘 (clone 후 빌드)
 
@@ -222,7 +222,14 @@ kotone examples/readme.txt
 
 표준입력: `echo '교육에 있어서 신뢰가 중요하다.' | node packages/cli/dist/bin.js --stdin`
 
-자주 쓰는 옵션: `--json` / `--format json` · `--style formal` · `--fix` · `--fix --dry-run` · `--disable KT001` · `--max-file-size` · `--max-files` · `--help`
+자주 쓰는 옵션: `--json` / `--format json` · `--style formal` · `--fix` · `--fix --dry-run` · `--disable KT001` · `--max-file-size`(바이트) · `--max-files` · `--help`
+
+```bash
+node packages/cli/dist/bin.js --json examples/readme.txt
+node packages/cli/dist/bin.js --fix examples/readme.txt
+echo '교육에 있어서 신뢰가 중요하다.' | node packages/cli/dist/bin.js --stdin
+node packages/cli/dist/bin.js "examples/**/*.txt"
+```
 
 종료 코드: 고칠 문장이 있으면 `1`. 파일 없음·빈 입력·인코딩·디렉터리·크기 한도·잘못된 옵션·깨진 `.kotonerc.json`·없는 규칙 id는 `2` (다른 파일을 검사한 뒤에도 2). `--fix`는 표준출력만 하고 원본은 그대로 둡니다.
 
@@ -338,24 +345,24 @@ GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run v
 
 ## 성능
 
-숫자는 `npm run bench` 출력입니다. 코퍼스는 한국어 문장·코드 블록·표·긴 한 줄을 목표 바이트까지 반복합니다. CI는 8KB·64KB·256KB와 넓은 상한만 봅니다.
+숫자는 `npm run bench` 출력입니다. 코퍼스는 한국어 문장·코드 블록·표·긴 한 줄을 목표 바이트까지 반복합니다. CI는 8KB·64KB·256KB·1MB와 넓은 상한, 그리고 4배 크기에서 시간 ≤8배(64KB→256KB, 256KB→1MB)를 봅니다.
 
 <!-- bench-table:start -->
 | 크기 | lint | `--fix` | heap | 건수 |
 | --- | --- | --- | --- | --- |
-| 1KB | 5.4ms | 1.1ms | 5.4MB | 21 |
-| 100KB | 14ms | 11ms | 9.7MB | 2,357 |
-| 1MB | 109ms | 113ms | 37MB | 24,115 |
-| 10MB | 9.6s | 9.0s | 293MB | 241,167 |
+| 1KB | 6.0ms | 1.1ms | 5.4MB | 21 |
+| 100KB | 14ms | 1.9ms | 7.6MB | 2,357 |
+| 1MB | 84ms | 10ms | 28MB | 24,115 |
+| 10MB | 807ms | 61ms | 208MB | 241,167 |
 
 | | |
 | --- | --- |
-| 측정 커밋 | `eb0282f` |
+| 측정 커밋 | `f5bd5a2` |
 | 환경 | linux x64, Node v22.23.5 |
 | 측정 날짜 | 2026-12-08 |
 <!-- bench-table:end -->
 
-큰 파일은 CLI `--max-file-size`(기본 약 12MB)와 `--max-files`(기본 4000)에서 종료 코드 2입니다. MCP `lint_korean_text`는 1,500,000자를 넘으면 `isError`이고, findings는 기본 200건(`limit`/`offset`). 웹 데모는 긴 글에 디바운스와 Worker를 씁니다.
+큰 파일은 CLI `--max-file-size`(기본 12,582,912 **바이트**, 파일 `stat` 크기·stdin Buffer 길이, 약 12MB)와 `--max-files`(기본 4000)에서 종료 코드 2입니다. MCP `lint_korean_text`는 **1,500,000 UTF-16 코드 유닛**(JavaScript `String.length`. 유니코드 코드포인트가 아님. 이모지 한 글자는 종종 2)을 넘으면 `isError`이고, findings는 기본 200건(`limit`/`offset`). 웹 데모는 긴 글에 디바운스와 Worker를 씁니다.
 
 ## 규칙 (v0.1)
 

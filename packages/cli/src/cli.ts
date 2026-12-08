@@ -53,6 +53,7 @@ const HELP = `kotone — 자연스러운 한국어 글쓰기 도구
   node packages/cli/dist/bin.js --fix --dry-run examples/readme.txt
   node packages/cli/dist/bin.js --style formal examples/readme.txt
   kotone examples/readme.txt                                 # packages/cli 에서 npm link 한 뒤
+  node packages/cli/dist/bin.js "examples/**/*.txt"          # 중첩 디렉터리 글로브
 
 옵션:
   --json                 JSON 출력 (CI·에디터용)
@@ -383,7 +384,7 @@ export async function runCli(argv: string[], io = process): Promise<number> {
   for (const arg of options.files) {
     const expanded = expandPathPattern(arg);
     if (expanded.error === "directory") {
-      noteError("DIRECTORY", `디렉터리는 검사하지 않습니다: ${arg}\n파일이나 글로브(예: essays/*.txt)를 지정하세요.`);
+      noteError("DIRECTORY", `디렉터리는 검사하지 않습니다: ${arg}\n파일이나 글로브(예: essays/*.txt, essays/**/*.txt)를 지정하세요.`);
       continue;
     }
     if (expanded.error === "empty-glob") {
