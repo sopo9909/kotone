@@ -26,7 +26,8 @@
     "lint": "npm run typecheck && node scripts/check-repo.mjs",
     "demo": "npm run dev -w @kotone/web",
     "kotone": "node packages/cli/dist/bin.js",
-    "visuals": "node scripts/render-visuals.mjs",
+    "examples": "npm run build -w @kotone/core && npm run build -w @kotone/cli && node scripts/generate-examples.mjs",
+    "visuals": "npm run examples && node scripts/render-visuals.mjs",
     "changeset": "changeset",
     "version": "changeset version"
   },
