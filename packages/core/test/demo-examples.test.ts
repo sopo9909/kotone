@@ -32,6 +32,12 @@ describe("demo examples stay factual", () => {
     expect(src).toMatch(/되어지/);
   });
 
+  it("blog after keeps 콘텐츠 and 서비스", () => {
+    const src = readFileSync(join(root, "apps/web/src/samples.ts"), "utf8");
+    expect(src).toMatch(/콘텐츠를 써서 서비스를 연다/);
+    expect(src).not.toMatch(/글을 써서 안내한다/);
+  });
+
   it("cli-demo.txt is full stylish output for readme.txt", () => {
     const dump = readFileSync(join(root, "assets/cli-demo.txt"), "utf8");
     const result = lint(readFileSync(join(root, "examples/readme.txt"), "utf8"));
