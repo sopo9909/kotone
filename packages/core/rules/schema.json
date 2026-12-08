@@ -50,7 +50,11 @@
       "additionalProperties": false,
       "required": ["type"],
       "properties": {
-        "type": { "const": "replace" },
+        "type": {
+          "type": "string",
+          "enum": ["replace", "ganeunghada", "doeeojida"],
+          "description": "replace는 단순 치환. ganeunghada/doeeojida는 활용이 확실할 때만 고친다."
+        },
         "pattern": { "type": "string" },
         "with": { "type": "string" }
       }

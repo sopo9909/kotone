@@ -9,11 +9,10 @@ export type Matcher =
   | { type: "consecutive-ending"; ending: string; min: number }
   | { type: "triple-list" };
 
-export type RuleFix = {
-  type: "replace";
-  pattern: string;
-  with: string;
-};
+export type RuleFix =
+  | { type: "replace"; pattern: string; with: string }
+  | { type: "ganeunghada" }
+  | { type: "doeeojida" };
 
 export interface RuleSource {
   id: string;

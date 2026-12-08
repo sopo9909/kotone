@@ -12,9 +12,7 @@
     "되고 있다"
   ],
   "fix": {
-    "type": "replace",
-    "pattern": "되어지",
-    "with": "되"
+    "type": "doeeojida"
   },
   "matcher": {
     "type": "regex",

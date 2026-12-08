@@ -85,15 +85,20 @@ const rules = [
     description: "‘하는 것이 가능하다’ 우회 가능 표현",
     reason:
       "it is possible to의 직역입니다. 한국어는 ‘할 수 있다’가 짧고 분명합니다.",
-    suggestions: ["신청할 수 있다", "바꿀 수 있습니다"],
-    fix: { type: "replace", pattern: "는 것이 가능하", with: " 수 있" },
+    suggestions: ["신청할 수 있다", "바꿀 수 있습니다", "향상시킬 수 있다"],
+    fix: { type: "ganeunghada" },
     matcher: {
       type: "regex",
-      pattern: "(?:는 것이|하는 것이|할 수 있는 것이) 가능(?:하|합|해)",
+      pattern: "(?:는 것이|하는 것이|할 수 있는 것이) 가능(?:하였습니다|했습니다|합니다|하였다|했다|하다|해요|해)",
       flags: "g",
     },
     examples: {
-      hit: ["신청하는 것이 가능하다.", "변경하는 것이 가능합니다."],
+      hit: [
+        "신청하는 것이 가능하다.",
+        "변경하는 것이 가능합니다.",
+        "향상시키는 것이 가능하다.",
+        "개선하는 것이 가능했습니다.",
+      ],
       miss: ["가능한 빨리 오세요.", "가능성만으로 판단하지 말자."],
     },
   },
@@ -106,7 +111,7 @@ const rules = [
     reason:
       "‘되다’ 자체가 피동인데 ‘-어지다’를 겹치면 이중 피동입니다. ‘되다/된다/되었다’로 줄이세요.",
     suggestions: ["된다", "되었다", "되고 있다"],
-    fix: { type: "replace", pattern: "되어지", with: "되" },
+    fix: { type: "doeeojida" },
     matcher: {
       type: "regex",
       pattern: "되어진|되어지|되어져|되어졌",

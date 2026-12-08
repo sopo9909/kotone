@@ -1,4 +1,5 @@
 import { ruleSources } from "./catalog.js";
+import { applyFindingFix } from "./fixes.js";
 import { runMatcher } from "./matchers.js";
 import { spanToLocation } from "./text.js";
 import type {
@@ -78,13 +79,9 @@ export function applyFixes(text: string, findings: Finding[]): { text: string; a
   let next = text;
   let applied = 0;
   for (const finding of ordered) {
-    const fix = finding.fix;
-    if (!fix) continue;
-    const slice = next.slice(finding.index, finding.index + finding.length);
-    if (slice !== finding.matchedText) continue;
-    const replaced = slice.replace(new RegExp(fix.pattern), fix.with);
-    if (replaced === slice) continue;
-    next = next.slice(0, finding.index) + replaced + next.slice(finding.index + finding.length);
+    const change = applyFindingFix(next, finding);
+    if (!change) continue;
+    next = next.slice(0, change.start) + change.replacement + next.slice(change.end);
     applied += 1;
   }
   return { text: next, applied };
