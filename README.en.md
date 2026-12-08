@@ -240,7 +240,7 @@ See the table in [README.md](README.md#규칙-v01). Sources live in [`packages/c
 
 ### Auto-fix (`--fix`)
 
-CLI `--fix` and the web before/after view rewrite only these rules. Uncertain conjugations stay as suggestions.
+CLI `--fix`, the web before/after view, and MCP `fix=true` rewrite only these rules, with KT005 before KT004, repeating until stable (max 5). Uncertain conjugations stay as suggestions.
 
 | id | Rewrites | Suggestion only |
 | --- | --- | --- |

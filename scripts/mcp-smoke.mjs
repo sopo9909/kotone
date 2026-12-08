@@ -54,5 +54,14 @@ if (formalPayload.findings?.[0]?.severity !== "info") {
   throw new Error(`style=formal should lower KT014 to info, got ${formalPayload.findings?.[0]?.severity}`);
 }
 
+const fixed = await client.callTool({
+  name: "lint_korean_text",
+  arguments: { text: "되어지는 것이 가능하다.", fix: true },
+});
+const fixedPayload = JSON.parse(fixed.content?.[0]?.text ?? "");
+if (fixedPayload.fixedText !== "될 수 있다.") {
+  throw new Error(`fix=true should yield 될 수 있다, got ${JSON.stringify(fixedPayload.fixedText)}`);
+}
+
 await client.close();
 console.log(`mcp smoke ok — ${payload.findings.length} findings, ${listedPayload.count} rules, tools: ${names.join(", ")}`);

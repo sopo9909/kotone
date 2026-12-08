@@ -97,6 +97,14 @@ describe("runCli", () => {
     expect(read().stdout).toBe("신청할 수 있다.\n듣는 것이 가능하다.\n");
   });
 
+  it("repeats --fix until overlapping KT005 and KT004 are stable", async () => {
+    const { io, read } = mockIo("되어지는 것이 가능하다.\n");
+    const code = await runCli(["node", "kotone", "--fix", "--stdin"], io);
+    expect(code).toBe(0);
+    expect(read().stdout).toBe("될 수 있다.\n");
+    expect(read().stderr).not.toMatch(/warning:/);
+  });
+
   it("lists rules", async () => {
     const { io, read } = mockIo();
     const code = await runCli(["node", "kotone", "--list-rules"], io);

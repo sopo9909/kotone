@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyFixes, lint, listRules } from "../src/index.js";
+import { applyFixes, FIX_ORDER, lint, listRules, MAX_FIX_PASSES } from "../src/index.js";
 
 /** 자동 치환이 남기면 안 되는 비문 조각. */
 const UNGRAMMATICAL = /시키 수|다르할|만드할|듣할|되어지/;
@@ -17,6 +17,9 @@ const GOLDEN: Array<{ text: string; after: string }> = [
   { text: "결정되어졌다.", after: "결정되었다." },
   { text: "처리되어질 예정이다.", after: "처리될 예정이다." },
   { text: "파일로 저장되어집니다.", after: "파일로 저장됩니다." },
+  { text: "되어지는 것이 가능하다.", after: "될 수 있다." },
+  { text: "기록이 되어지는 것이 가능합니다.", after: "기록이 될 수 있습니다." },
+  { text: "문제가 되어지고 개선하는 것이 가능하다.", after: "문제가 되고 개선할 수 있다." },
 ];
 
 const SUGGESTION_ONLY: string[] = [
@@ -57,4 +60,33 @@ describe("auto-fix golden (no ungrammatical output)", () => {
       expect(fixed.text).toBe(text);
     });
   }
+});
+
+describe("auto-fix idempotency", () => {
+  it("applies KT005 before KT004", () => {
+    expect(FIX_ORDER[0]).toBe("KT005");
+    expect(FIX_ORDER[1]).toBe("KT004");
+    expect(MAX_FIX_PASSES).toBe(5);
+  });
+
+  it("is stable: fix(fix(x)) == fix(x)", () => {
+    for (const row of GOLDEN) {
+      const once = applyFixes(row.text);
+      const twice = applyFixes(once.text);
+      expect(twice.text, row.text).toBe(once.text);
+      expect(once.text).toBe(row.after);
+      expect(once.warning).toBeUndefined();
+    }
+  });
+
+  it("does not leave 비문 when overlapping KT005 and KT004 fire", () => {
+    const overlapping = GOLDEN.filter((row) => row.text.includes("되어지") && row.text.includes("가능"));
+    expect(overlapping.length).toBeGreaterThanOrEqual(2);
+    for (const row of overlapping) {
+      const fixed = applyFixes(row.text);
+      expect(fixed.text).not.toMatch(UNGRAMMATICAL);
+      expect(fixed.text).toBe(row.after);
+      expect(fixed.text).not.toMatch(/되어질/);
+    }
+  });
 });

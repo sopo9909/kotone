@@ -27,4 +27,11 @@ describe("MCP lint payload", () => {
     expect(TOOL_LINT).toBe("lint_korean_text");
     expect(TOOL_LIST).toBe("list_korean_rules");
   });
+
+  it("applies the same idempotent fix loop as CLI --fix", () => {
+    const payload = lintPayload("되어지는 것이 가능하다.", undefined, undefined, undefined, true);
+    expect(payload.fixedText).toBe("될 수 있다.");
+    expect(payload.applied).toBeGreaterThan(0);
+    expect(payload.fixWarning).toBeUndefined();
+  });
 });

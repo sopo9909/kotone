@@ -6,6 +6,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import {
   VERSION,
+  applyFixes,
   lint,
   listRules,
   serializeFinding,
@@ -16,12 +17,32 @@ import {
 export const TOOL_LINT = "lint_korean_text";
 export const TOOL_LIST = "list_korean_rules";
 
-function lintPayload(text: string, disable?: string[], only?: string[], style?: LintStyle) {
-  const result: LintResult = lint(text, { disable, only, style });
-  return {
+function lintPayload(
+  text: string,
+  disable?: string[],
+  only?: string[],
+  style?: LintStyle,
+  fix = false,
+) {
+  const options = { disable, only, style };
+  const result: LintResult = lint(text, options);
+  const payload: {
+    stats: LintResult["stats"];
+    findings: ReturnType<typeof serializeFinding>[];
+    fixedText?: string;
+    applied?: number;
+    fixWarning?: string;
+  } = {
     stats: result.stats,
     findings: result.findings.map(serializeFinding),
   };
+  if (fix) {
+    const fixed = applyFixes(text, result.findings, options);
+    payload.fixedText = fixed.text;
+    payload.applied = fixed.applied;
+    if (fixed.warning) payload.fixWarning = fixed.warning;
+  }
+  return payload;
 }
 
 export function createKotoneServer(): Server {
@@ -57,6 +78,11 @@ export function createKotoneServer(): Server {
               enum: ["default", "formal"],
               description:
                 "formal: legal/official/news register. Lowers KT001, KT002, KT014, KT015, KT016, KT018 to info. Hides official headers and news-cause collocations. Default is general prose. No automatic genre detection.",
+            },
+            fix: {
+              type: "boolean",
+              description:
+                "If true, also return fixedText from the same applyFixes loop as CLI --fix and the web demo (KT005 before KT004, repeat until stable, max 5).",
             },
           },
         },
@@ -107,7 +133,7 @@ export function createKotoneServer(): Server {
       const styleArg = args.style;
       const style: LintStyle | undefined =
         styleArg === "formal" || styleArg === "default" ? styleArg : undefined;
-      const payload = lintPayload(text, disable, only, style);
+      const payload = lintPayload(text, disable, only, style, args.fix === true);
       return {
         content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       };

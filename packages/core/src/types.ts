@@ -90,6 +90,12 @@ export interface LintResult {
   text: string;
 }
 
+export interface ApplyFixesResult {
+  text: string;
+  applied: number;
+  warning?: string;
+}
+
 export const SEVERITY_RANK: Record<Severity, number> = {
   error: 2,
   warning: 1,

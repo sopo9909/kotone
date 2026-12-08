@@ -116,11 +116,14 @@ function renderMarks(result: LintResult) {
 
 function renderDiff(result: LintResult) {
   const canned = samples[sampleKey]?.after;
-  const after = canned ?? applyFixes(result.text, result.findings).text;
-  const note =
-    !canned && result.findings.length > 0
-      ? `<p class="hint">자동 치환이 있는 규칙만 고쳤습니다. 나머지는 제안 카드의 대안을 참고하세요.</p>`
-      : "";
+  const fixed = canned ? null : applyFixes(result.text, result.findings, { style: currentStyle() });
+  const after = canned ?? fixed?.text ?? result.text;
+  const noteParts: string[] = [];
+  if (!canned && result.findings.length > 0) {
+    noteParts.push("자동 치환이 있는 규칙만 고쳤습니다. 나머지는 제안 카드의 대안을 참고하세요.");
+  }
+  if (fixed?.warning) noteParts.push(fixed.warning);
+  const note = noteParts.length ? `<p class="hint">${noteParts.join(" ")}</p>` : "";
   diff.replaceChildren();
   diff.insertAdjacentHTML(
     "afterbegin",
