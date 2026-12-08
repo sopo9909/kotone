@@ -37,6 +37,11 @@ describe("parseArgs", () => {
     expect(options.files).toEqual(["a.txt"]);
   });
 
+  it("parses --style formal", () => {
+    const options = parseArgs(["node", "kotone", "--style", "formal", "a.txt"]);
+    expect(options.style).toBe("formal");
+  });
+
   it("rejects unknown flags", () => {
     expect(() => parseArgs(["node", "kotone", "--nope"])).toThrow(UsageError);
   });

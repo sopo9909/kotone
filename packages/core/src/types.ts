@@ -2,8 +2,21 @@ export type Severity = "error" | "warning" | "info";
 export type Category = "translationese" | "ai-style" | "redundancy";
 
 export type Matcher =
-  | { type: "regex"; pattern: string; flags?: string; skipIf?: string }
+  | {
+      type: "regex";
+      pattern: string;
+      flags?: string;
+      skipIf?: string;
+      skipAround?: string;
+      requireAround?: string;
+    }
   | { type: "density"; pattern: string; flags?: string; min: number }
+  | {
+      type: "paragraph-density";
+      pattern: string;
+      flags?: string;
+      min: number;
+    }
   | { type: "sentence-start"; pattern: string; flags?: string }
   | { type: "punctuation"; items: Array<{ char: string; min: number }> }
   | { type: "consecutive-ending"; ending: string; min: number }
@@ -51,9 +64,13 @@ export interface Finding extends Location {
   fix?: RuleFix;
 }
 
+export type LintStyle = "default" | "formal";
+
 export interface LintOptions {
   disable?: string[];
   only?: string[];
+  /** formal: 법률·공문·기사. KT001·002·014·015·016·018을 info로 낮춘다. 장르 자동 감지 없음. */
+  style?: LintStyle;
 }
 
 export interface LintStats {

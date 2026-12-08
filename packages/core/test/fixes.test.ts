@@ -31,28 +31,32 @@ describe("KT004 auto-fix conjugation", () => {
     expect(fixed.text).toBe("개선할 수 있었습니다.");
   });
 
-  it("does not auto-replace ㄷ-irregular 듣다", () => {
+  it("does not auto-replace ㄷ-irregular 듣다 and suggests 들을 수 있다", () => {
     const text = "듣는 것이 가능하다.";
     const result = lint(text, { only: ["KT004"] });
     expect(result.findings).toHaveLength(1);
-    expect(result.findings[0]?.suggestions).toContain("신청할 수 있다");
+    expect(result.findings[0]?.suggestions).toEqual(["들을 수 있다"]);
+    expect(result.findings[0]?.suggestions.join(" ")).not.toMatch(/신청할 수 있다/);
     const fixed = applyFixes(text, result.findings);
     expect(fixed.applied).toBe(0);
     expect(fixed.text).toBe(text);
   });
 
-  it("does not auto-replace 르-irregular 자르다", () => {
+  it("does not auto-replace 르-irregular 자르다 and suggests 자를 수 있다", () => {
     const text = "자르는 것이 가능하다.";
     const result = lint(text, { only: ["KT004"] });
     expect(result.findings).toHaveLength(1);
+    expect(result.findings[0]?.suggestions).toEqual(["자를 수 있다"]);
     const fixed = applyFixes(text, result.findings);
     expect(fixed.applied).toBe(0);
     expect(fixed.text).toBe(text);
   });
 
-  it("does not auto-replace ㅂ-irregular 굽다", () => {
+  it("does not auto-replace ㅂ-irregular 굽다 and suggests 구울 수 있다", () => {
     const text = "빵을 굽는 것이 가능하다.";
-    const fixed = applyFixes(text, lint(text, { only: ["KT004"] }).findings);
+    const result = lint(text, { only: ["KT004"] });
+    expect(result.findings[0]?.suggestions).toEqual(["구울 수 있다"]);
+    const fixed = applyFixes(text, result.findings);
     expect(fixed.applied).toBe(0);
     expect(fixed.text).toBe(text);
   });
@@ -91,6 +95,19 @@ describe("KT004 auto-fix conjugation", () => {
     const result = lint("추출하는 것이 가능하며 저장한다.", { only: ["KT004"] });
     expect(result.findings[0]?.suggestions[0]).toBe("추출할 수 있으며");
     expect(result.findings[0]?.suggestions.join(" ")).not.toMatch(/신청할 수 있다/);
+  });
+
+  it("flags and conjugates 가능하지만/하면/하도록", () => {
+    const but = lint("개선하는 것이 가능하지만 늦다.", { only: ["KT004"] });
+    expect(but.findings).toHaveLength(1);
+    expect(but.findings[0]?.suggestions).toEqual(["개선할 수 있지만"]);
+    expect(applyFixes("개선하는 것이 가능하지만 늦다.", but.findings).text).toBe(
+      "개선할 수 있지만 늦다.",
+    );
+    const ifOk = lint("신청하는 것이 가능하면 오늘 한다.", { only: ["KT004"] });
+    expect(ifOk.findings[0]?.suggestions).toEqual(["신청할 수 있으면"]);
+    const so = lint("저장하는 것이 가능하도록 연다.", { only: ["KT004"] });
+    expect(so.findings[0]?.suggestions).toEqual(["저장할 수 있도록"]);
   });
 });
 

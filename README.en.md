@@ -3,7 +3,7 @@
 [![CI](https://github.com/sopo9909/kotone/actions/workflows/ci.yml/badge.svg)](https://github.com/sopo9909/kotone/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-b33a2b)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18.18-3f5d4e)](package.json)
-[![rules](https://img.shields.io/badge/rules-35-1c1714)](packages/core/rules)
+[![rules](https://img.shields.io/badge/rules-38-1c1714)](packages/core/rules)
 
 **A Korean writing tool that flags translationese and stiff, machine-like phrasing — then explains the fix.**
 
@@ -79,10 +79,10 @@ examples/readme.txt  9 findings
            세 문장 이상이 모두 ‘~습니다/합니다’로 끝나면 안내문·생성문 리듬이 납니다. 평서(다), 명사 종결, 짧은 문장을 섞으세요.
            제안: 확인했다. 저장한 뒤 끝냈다. · 종결을 섞기
 
-  2:1      warning KT028  ‘이 글에서는/본 문서는’ 안내 문두
+  2:1      warning KT028  ‘이 글에서는/살펴보겠습니다’ 안내 문두
            “이 글에서는”
-           블로그·보고서 생성 글이 본문을 메타 설명으로 시작하는 버릇입니다. 독자는 이미 글을 읽고 있으니 본론부터 쓰세요.
-           제안: (삭제하고 본론) · 설치 방법은 이렇다
+           블로그·보고서 생성 글이 본문을 메타 설명으로 시작하거나 ‘살펴보겠습니다’로 단락을 닫는 버릇입니다. 독자는 이미 글을 읽고 있으니 본론부터 쓰세요. 초록의 ‘본 연구는’은 건드리지 않습니다.
+           제안: (삭제하고 본론) · 설치 방법은 이렇다 · 이제 결과를 본다
 
   2:11     info    KT017  ‘을 기반으로/에 기반하여’
            “를 기반으로”
@@ -163,9 +163,10 @@ node packages/cli/dist/bin.js examples/ai-sounding.txt
 ```bash
 echo '교육에 있어서 신뢰가 중요하다.' | npm run kotone
 npm run kotone -- --json --disable KT001 essay.txt
+npm run kotone -- --style formal essay.txt
 ```
 
-Exit `1` if findings meet `--fail-on` (default `warning`).
+Exit `1` if findings meet `--fail-on` (default `warning`). For legal, official, or news copy, `--style formal` lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info. Default is general prose; there is no automatic genre detection.
 
 </details>
 
@@ -213,7 +214,7 @@ CI does not publish. See [docs/releasing.md](docs/releasing.md).
 
 ## Features
 
-- ~32 data-driven rules with Korean reasons and alternatives
+- 38 data-driven rules with Korean reasons and alternatives
 - Same engine in CLI, static web demo, and MCP
 - Per-rule positive/negative examples as tests
 - `--json` and CI exit codes
@@ -224,7 +225,7 @@ See the table in [README.md](README.md#규칙-v01). Sources live in [`packages/c
 
 ## False positives
 
-Info-level calques (`에 대해`, `를 통해`) are often fine in speech. Fiction may want `--disable KT006`. Place-name lists are ignored; only parallel `-적인` triples fire KT013. Report misses with the false-positive template.
+For legal, official, or news copy, `--style formal` (web toggle, MCP `style`) lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info. Default is general prose; genre is not detected automatically. Info-level calques (`에 대해`, `를 통해`) are often fine in speech. KT006 flags expository 그녀/그들 only; novel narration is skipped. Place-name lists are ignored; parallel `-적인` and adverb triples fire KT013. Report misses with the false-positive template.
 
 ## Contributing
 

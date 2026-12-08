@@ -72,6 +72,14 @@
             "skipIf": {
               "type": "string",
               "description": "If this regex matches the same slice (or the whole match), drop it"
+            },
+            "skipAround": {
+              "type": "string",
+              "description": "If this regex matches a window around the hit, drop it"
+            },
+            "requireAround": {
+              "type": "string",
+              "description": "Keep the hit only if this regex matches a window around it"
             }
           }
         },
@@ -81,6 +89,17 @@
           "required": ["type", "pattern", "min"],
           "properties": {
             "type": { "const": "density" },
+            "pattern": { "type": "string" },
+            "flags": { "type": "string", "default": "g" },
+            "min": { "type": "integer", "minimum": 2 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "pattern", "min"],
+          "properties": {
+            "type": { "const": "paragraph-density" },
             "pattern": { "type": "string" },
             "flags": { "type": "string", "default": "g" },
             "min": { "type": "integer", "minimum": 2 }

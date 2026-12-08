@@ -7,6 +7,7 @@ import {
   formatStylish,
   lint,
   listRules,
+  type LintStyle,
   type Severity,
 } from "@kotone/core";
 
@@ -17,6 +18,7 @@ export interface CliOptions {
   disable: string[];
   only: string[];
   failOn: Severity | "never";
+  style: LintStyle;
   listRules: boolean;
   help: boolean;
   version: boolean;
@@ -37,6 +39,7 @@ Options:
   --disable <id,id>      끌 규칙 id 또는 name (쉼표/반복)
   --only <id,id>         이 규칙만 실행
   --fail-on <level>      CI 실패 기준: error | warning | info | never  (기본: warning)
+  --style <mode>         default | formal  (formal은 법률·공문·기사: KT001·002·014·015·016·018을 info)
   --list-rules           규칙 목록
   --no-color             색 끄기
   --stdin                표준입력 (파일명 stdin)
@@ -57,6 +60,7 @@ export function parseArgs(argv: string[]): CliOptions {
     disable: [],
     only: [],
     failOn: "warning",
+    style: "default",
     listRules: false,
     help: false,
     version: false,
@@ -95,6 +99,10 @@ export function parseArgs(argv: string[]): CliOptions {
       options.failOn = parseFailOn(needValue(args, ++i, arg));
     } else if (arg.startsWith("--fail-on=")) {
       options.failOn = parseFailOn(arg.slice("--fail-on=".length));
+    } else if (arg === "--style") {
+      options.style = parseStyle(needValue(args, ++i, arg));
+    } else if (arg.startsWith("--style=")) {
+      options.style = parseStyle(arg.slice("--style=".length));
     } else if (arg.startsWith("-")) {
       throw new UsageError(`unknown option: ${arg}`);
     } else {
@@ -115,6 +123,11 @@ function needValue(args: string[], index: number, flag: string): string {
   const value = args[index];
   if (!value || value.startsWith("-")) throw new UsageError(`${flag} needs a value`);
   return value;
+}
+
+function parseStyle(value: string): LintStyle {
+  if (value === "default" || value === "formal") return value;
+  throw new UsageError(`--style must be default|formal (got ${value})`);
 }
 
 function parseFailOn(value: string): Severity | "never" {
@@ -182,6 +195,7 @@ export async function runCli(argv: string[], io = process): Promise<number> {
   const lintOpts = {
     disable: options.disable,
     only: options.only,
+    style: options.style,
   };
 
   if (useStdin) {
@@ -217,7 +231,7 @@ function report(
   text: string,
   options: CliOptions,
   io: NodeJS.Process,
-  lintOpts: { disable: string[]; only: string[] },
+  lintOpts: { disable: string[]; only: string[]; style: LintStyle },
 ): number {
   const result = lint(text, lintOpts);
   if (options.json) {

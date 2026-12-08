@@ -16,6 +16,13 @@ describe("MCP lint payload", () => {
     expect(payload.findings.every((finding) => finding.ruleId !== "KT004")).toBe(true);
   });
 
+  it("lowers KT014 to info with style formal", () => {
+    const casual = lintPayload("위원회에 의하여 결정되었다.");
+    expect(casual.findings.find((finding) => finding.ruleId === "KT014")?.severity).toBe("warning");
+    const formal = lintPayload("위원회에 의하여 결정되었다.", undefined, ["KT014"], "formal");
+    expect(formal.findings[0]?.severity).toBe("info");
+  });
+
   it("exports tool names used in docs", () => {
     expect(TOOL_LINT).toBe("lint_korean_text");
     expect(TOOL_LIST).toBe("list_korean_rules");

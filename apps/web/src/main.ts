@@ -1,4 +1,4 @@
-import { applyFixes, lint, SEVERITY_RANK, type Finding, type LintResult } from "@kotone/core";
+import { applyFixes, lint, SEVERITY_RANK, type Finding, type LintResult, type LintStyle } from "@kotone/core";
 import { samples } from "./samples.js";
 
 const editor = document.querySelector<HTMLTextAreaElement>("#editor")!;
@@ -7,14 +7,19 @@ const diff = document.querySelector<HTMLElement>("#diff")!;
 const list = document.querySelector<HTMLElement>("#list")!;
 const counts = document.querySelector<HTMLElement>("#counts")!;
 const status = document.querySelector<HTMLElement>("#status")!;
+const styleFormal = document.querySelector<HTMLInputElement>("#style-formal")!;
 
 let view: "edit" | "marks" | "diff" = "edit";
 let sampleKey = "ai";
 let activeIndex: number | null = null;
 let timer = 0;
 
+function currentStyle(): LintStyle {
+  return styleFormal.checked ? "formal" : "default";
+}
+
 function current(): LintResult {
-  return lint(editor.value);
+  return lint(editor.value, { style: currentStyle() });
 }
 
 function render() {
@@ -190,6 +195,10 @@ document.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((button) => 
     view = (button.dataset.view as typeof view) ?? "edit";
     syncView();
   });
+});
+
+styleFormal.addEventListener("change", () => {
+  render();
 });
 
 editor.addEventListener("input", () => {

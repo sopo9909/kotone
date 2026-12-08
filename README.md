@@ -3,7 +3,7 @@
 [![CI](https://github.com/sopo9909/kotone/actions/workflows/ci.yml/badge.svg)](https://github.com/sopo9909/kotone/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-b33a2b)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18.18-3f5d4e)](package.json)
-[![rules](https://img.shields.io/badge/rules-35-1c1714)](packages/core/rules)
+[![rules](https://img.shields.io/badge/rules-38-1c1714)](packages/core/rules)
 
 **번역투와 어색한 문장을 찾아, 읽히는 글로 다듬는 한국어 글쓰기 도구.**
 
@@ -81,10 +81,10 @@ examples/readme.txt  9 findings
            세 문장 이상이 모두 ‘~습니다/합니다’로 끝나면 안내문·생성문 리듬이 납니다. 평서(다), 명사 종결, 짧은 문장을 섞으세요.
            제안: 확인했다. 저장한 뒤 끝냈다. · 종결을 섞기
 
-  2:1      warning KT028  ‘이 글에서는/본 문서는’ 안내 문두
+  2:1      warning KT028  ‘이 글에서는/살펴보겠습니다’ 안내 문두
            “이 글에서는”
-           블로그·보고서 생성 글이 본문을 메타 설명으로 시작하는 버릇입니다. 독자는 이미 글을 읽고 있으니 본론부터 쓰세요.
-           제안: (삭제하고 본론) · 설치 방법은 이렇다
+           블로그·보고서 생성 글이 본문을 메타 설명으로 시작하거나 ‘살펴보겠습니다’로 단락을 닫는 버릇입니다. 독자는 이미 글을 읽고 있으니 본론부터 쓰세요. 초록의 ‘본 연구는’은 건드리지 않습니다.
+           제안: (삭제하고 본론) · 설치 방법은 이렇다 · 이제 결과를 본다
 
   2:11     info    KT017  ‘을 기반으로/에 기반하여’
            “를 기반으로”
@@ -195,6 +195,7 @@ npm run kotone -- --json essay.txt
 npm run kotone -- --disable KT001,KT002 essay.txt
 npm run kotone -- --only KT005 essay.txt
 npm run kotone -- --fail-on error essay.txt    # CI: warning은 통과
+npm run kotone -- --style formal essay.txt     # 법률·공문·기사: 격식체 규칙을 info로
 npm run kotone -- --list-rules
 ```
 
@@ -260,34 +261,34 @@ CI는 npm에 올리지 않습니다. 절차는 [docs/releasing.md](docs/releasin
 
 | id | 심각도 | 구분 | 설명 |
 | --- | --- | --- | --- |
-| KT001 | info | 번역투 | ‘에 대해/대한/대하여’ |
+| KT001 | info | 번역투 | ‘에 대해/대하여’ |
 | KT002 | info | 번역투 | ‘을/를 통해’ |
 | KT003 | warning | 번역투 | ‘에 있어서’ |
 | KT004 | error | 번역투 | ‘하는 것이 가능하다’ |
 | KT005 | error | 번역투 | ‘되어지다’ 이중 피동 |
-| KT006 | info | 번역투 | ‘그녀/그들’ 남용 |
+| KT006 | info | 번역투 | ‘그녀/그들’ 설명문 |
 | KT007 | info | 군더더기 | ‘~적인’ 남발 |
 | KT008 | warning | 상투 | ‘다양한 측면/핵심적인/혁신적인/중요한 것은’ |
 | KT009 | warning | 상투 | ‘결론적으로/요약하자면’ 문두 |
 | KT010 | info | 번역투 | ‘A뿐만 아니라 B도’ |
 | KT011 | warning | 상투 | ‘할 수 있다/습니다’ 반복 |
 | KT012 | info | 상투 | 엠대시·콜론 남발 |
-| KT013 | info | 상투 | 형용사 세 개 나열 |
-| KT014 | warning | 번역투 | ‘에 의해’ |
-| KT015 | warning | 번역투 | ‘의 경우’ |
+| KT013 | info | 상투 | 형용사·부사 세 개 나열 |
+| KT014 | warning | 번역투 | ‘에 의해’ 피동 |
+| KT015 | info | 번역투 | ‘의 경우’ |
 | KT016 | info | 번역투 | ‘로 인해/인하여’ |
 | KT017 | info | 번역투 | ‘을 기반으로/에 기반하여’ |
 | KT018 | info | 번역투 | ‘와 관련하여/에 관하여’ |
 | KT019 | warning | 번역투 | ‘분석을 수행하다’류 |
-| KT020 | info | 상투 | ‘서비스/콘텐츠/기능을 제공하다’ |
+| KT020 | info | 상투 | ‘서비스/솔루션/인사이트 제공, 시너지 창출’ |
 | KT021 | warning | 군더더기 | ‘라고 할 수 있다’ |
-| KT022 | warning | 번역투 | ‘것으로 간주되다’ |
+| KT022 | warning | 번역투 | ‘것으로 간주되다/간주된다’ |
 | KT023 | info | 번역투 | 지시어 ‘해당 기능/문제’ (뉴스 ‘해당 구간’ 제외) |
 | KT024 | info | 번역투 | ‘에 초점을 맞추다’ |
 | KT025 | warning | 번역투 | ‘필요성이 있다’ |
 | KT026 | info | 번역투 | ‘을 의미한다’ |
 | KT027 | info | 상투 | ‘을 활용하다’ |
-| KT028 | warning | 상투 | ‘이 글에서는/본 문서는’ |
+| KT028 | warning | 상투 | ‘이 글에서는/살펴보겠습니다’ |
 | KT029 | info | 상투 | ‘다음과 같은’ |
 | KT030 | warning | 상투 | ‘이러한 맥락에서’ |
 | KT031 | info | 상투 | 문두 ‘또한/더불어’ |
@@ -295,6 +296,9 @@ CI는 npm에 올리지 않습니다. 절차는 [docs/releasing.md](docs/releasin
 | KT033 | warning | 상투 | ‘~하는 것은 중요합니다’ |
 | KT034 | info | 상투 | ‘것이다/것입니다’ 남발 |
 | KT035 | info | 상투 | ‘다양한’+명사 반복 |
+| KT036 | warning | 상투 | ‘주저하지 마시고’ |
+| KT037 | info | 상투 | 한 문단 ‘그것은/이것은’ 반복 |
+| KT038 | warning | 상투 | ‘상기한 바와 같이/사료됩니다’ |
 
 규칙 파일: [`packages/core/rules/`](packages/core/rules/). 스키마: [`schema.json`](packages/core/rules/schema.json).
 
@@ -302,9 +306,10 @@ CI는 npm에 올리지 않습니다. 절차는 [docs/releasing.md](docs/releasin
 
 규칙 린터는 문맥을 깊게 보지 않습니다.
 
+- 법률·공문·기사에는 `--style formal`(웹 토글·MCP `style`)을 쓰면 KT001·002·014·015·016·018이 **info**로 내려갑니다. 기본은 일반 모드이며 장르는 자동으로 감지하지 않습니다.
 - ‘에 대해’, ‘를 통해’는 구어에서 자연스러울 수 있어 **info**입니다.
-- ‘그녀’ 한 번은 통과하고, 두 번부터 잡습니다. 소설 대명사는 꺼 주세요 (`--disable KT006`).
-- 지명·과일 나열(`서울, 부산, 대구`)은 잡지 않고, `~적인` 세 개 나열만 잡습니다.
+- ‘그녀/그들’은 설명·홍보문 맥락만 잡습니다. 소설 서술(「그녀는 계단을 오르다 말고」)은 통과합니다.
+- 지명·과일 나열(`서울, 부산, 대구`)은 잡지 않고, `~적인`·부사 세 개 나열만 잡습니다.
 - ‘임무를 수행하다’는 관용이라 제외했습니다.
 - 학술 문체의 ‘-적’은 밀도 규칙(KT007)만 봅니다.
 

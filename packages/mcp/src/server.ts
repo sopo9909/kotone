@@ -10,13 +10,14 @@ import {
   listRules,
   serializeFinding,
   type LintResult,
+  type LintStyle,
 } from "@kotone/core";
 
 export const TOOL_LINT = "lint_korean_text";
 export const TOOL_LIST = "list_korean_rules";
 
-function lintPayload(text: string, disable?: string[], only?: string[]) {
-  const result: LintResult = lint(text, { disable, only });
+function lintPayload(text: string, disable?: string[], only?: string[], style?: LintStyle) {
+  const result: LintResult = lint(text, { disable, only, style });
   return {
     stats: result.stats,
     findings: result.findings.map(serializeFinding),
@@ -50,6 +51,12 @@ export function createKotoneServer(): Server {
               type: "array",
               items: { type: "string" },
               description: "If set, run only these rule ids or names",
+            },
+            style: {
+              type: "string",
+              enum: ["default", "formal"],
+              description:
+                "formal: legal/official/news register. Lowers KT001, KT002, KT014, KT015, KT016, KT018 to info. Default is general prose. No automatic genre detection.",
             },
           },
         },
@@ -97,7 +104,10 @@ export function createKotoneServer(): Server {
       const only = Array.isArray(args.only)
         ? args.only.filter((item): item is string => typeof item === "string")
         : undefined;
-      const payload = lintPayload(text, disable, only);
+      const styleArg = args.style;
+      const style: LintStyle | undefined =
+        styleArg === "formal" || styleArg === "default" ? styleArg : undefined;
+      const payload = lintPayload(text, disable, only, style);
       return {
         content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       };
