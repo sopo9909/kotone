@@ -19,14 +19,16 @@ const GANEUNG_ENDINGS: Array<[string, string]> = [
 const GANEUNG_ENDING_RE =
   /가능(?:하였습니다|했습니다|합니다|하였다|했다|하지만|하면|하도록|하다|해요|하며|하고|해)$/;
 
-/** ㄷ·ㅂ·ㅅ·르 불규칙: 을/ㄹ 수 활용. 자동 치환은 하지 않고 제안에만 쓴다. */
+/** ㄷ·ㅂ·ㅅ·르·ㅎ 불규칙: 을/ㄹ 수 활용. 자동 치환은 하지 않고 제안에만 쓴다. */
 const IRREGULAR_EUL_SU: Record<string, string> = {
   듣: "들을",
   걷: "걸을",
   묻: "물을",
   싣: "실을",
+  깨닫: "깨달을",
   돕: "도울",
   굽: "구울",
+  눕: "누울",
   짓: "지을",
   잇: "이을",
   낫: "나을",
@@ -39,6 +41,25 @@ const IRREGULAR_EUL_SU: Record<string, string> = {
   고르: "고를",
   누르: "누를",
   기르: "기를",
+  다르: "다를",
+  빠르: "빠를",
+  바르: "바를",
+  푸르: "푸를",
+  좋: "좋을",
+};
+
+/** 관형사형(다른/좋은) → 어간. ‘그런 것’은 지시어라 넣지 않는다. */
+const ADNOMINAL_STEM: Record<string, string> = {
+  다른: "다르",
+  빠른: "빠르",
+  고른: "고르",
+  부른: "부르",
+  흐른: "흐르",
+  모른: "모르",
+  자른: "자르",
+  바른: "바르",
+  오른: "오르",
+  좋은: "좋",
 };
 
 const HANGUL_BASE = 0xac00;
@@ -102,6 +123,21 @@ function parseGaneunghada(text: string, finding: Finding): GaneungParse | null {
     };
   }
 
+  const adnominal = Object.keys(ADNOMINAL_STEM).find((form) => match.startsWith(`${form} 것이 가능`));
+  if (adnominal) {
+    const stem = ADNOMINAL_STEM[adnominal] ?? "";
+    return {
+      start: finding.index,
+      end: finding.index + match.length,
+      su,
+      prefix: adnominal,
+      stem,
+      haType: false,
+      regular: toEulSuStem(stem),
+      irregular: irregularEulSu(stem),
+    };
+  }
+
   const haType = /^하는 것이 가능/.test(match);
   const neunType = /^는 것이 가능/.test(match);
   if (!haType && !neunType) return null;
@@ -118,8 +154,19 @@ function parseGaneunghada(text: string, finding: Finding): GaneungParse | null {
     stem,
     haType,
     regular: toEulSuStem(stem),
-    irregular: IRREGULAR_EUL_SU[stem] ?? null,
+    irregular: irregularEulSu(stem),
   };
+}
+
+function irregularEulSu(stem: string): string | null {
+  return IRREGULAR_EUL_SU[stem] ?? reuToReul(stem);
+}
+
+/** 르 불규칙 ㄹ/을 수: 다르 → 다를. 표에 없어도 르로 끝나면 할 수 있다로 떨어지지 않게. */
+function reuToReul(stem: string): string | null {
+  const last = stem.at(-1);
+  if (!last || !isReu(last)) return null;
+  return stem.slice(0, -1) + compose(5, 18, JONG_RIEUL);
 }
 
 /**
@@ -143,7 +190,7 @@ export function suggestGaneunghada(text: string, finding: Finding): string | nul
   if (parsed.regular) return parsed.regular + parsed.su;
   if (parsed.irregular) return parsed.irregular + parsed.su;
   if (parsed.haType && parsed.prefix) return `${parsed.prefix}할${parsed.su}`;
-  if (parsed.stem) return `${parsed.stem}할${parsed.su}`;
+  if (parsed.stem && !isReu(parsed.stem.at(-1) ?? "")) return `${parsed.stem}할${parsed.su}`;
   return `할${parsed.su}`;
 }
 
