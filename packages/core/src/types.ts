@@ -20,7 +20,8 @@ export type Matcher =
   | { type: "sentence-start"; pattern: string; flags?: string }
   | { type: "punctuation"; items: Array<{ char: string; min: number }> }
   | { type: "consecutive-ending"; ending: string; min: number }
-  | { type: "triple-list" };
+  | { type: "triple-list" }
+  | { type: "any"; matchers: Matcher[] };
 
 export type RuleFix =
   | { type: "replace"; pattern: string; with: string }

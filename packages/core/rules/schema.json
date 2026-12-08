@@ -151,6 +151,19 @@
           "properties": {
             "type": { "const": "triple-list" }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "matchers"],
+          "properties": {
+            "type": { "const": "any" },
+            "matchers": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "object" }
+            }
+          }
         }
       ]
     },

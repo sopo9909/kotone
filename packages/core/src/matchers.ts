@@ -22,11 +22,28 @@ export function runMatcher(text: string, matcher: Matcher): RawMatch[] {
       return matchConsecutiveEnding(text, matcher);
     case "triple-list":
       return matchTripleList(text);
+    case "any":
+      return matchAny(text, matcher);
     default: {
       const _never: never = matcher;
       return _never;
     }
   }
+}
+
+function matchAny(text: string, matcher: Extract<Matcher, { type: "any" }>): RawMatch[] {
+  const seen = new Set<string>();
+  const hits: RawMatch[] = [];
+  for (const inner of matcher.matchers) {
+    for (const hit of runMatcher(text, inner)) {
+      const key = `${hit.index}:${hit.text}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      hits.push(hit);
+    }
+  }
+  hits.sort((a, b) => a.index - b.index);
+  return hits;
 }
 
 function aroundSlice(text: string, index: number, length: number, radius = 48): string {
