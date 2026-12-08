@@ -479,12 +479,14 @@ export const ruleSources: RuleSource[] = [
       "type": "regex",
       "pattern": "의 경우(?:에는|에)?",
       "flags": "g",
-      "skipAround": "(?:직원|학생|회원|환자|이용자)의 경우"
+      "skipAround": "(?:직원|학생|회원|환자|이용자)의 경우",
+      "skipAroundFormal": "시설의 경우"
     },
     "examples": {
       "hit": [
         "오류의 경우에는 로그를 남긴다.",
-        "실패의 경우 재시도한다."
+        "실패의 경우 재시도한다.",
+        "해당 시설의 경우 출입을 제한한다."
       ],
       "miss": [
         "경우의 수가 많다.",
@@ -508,7 +510,8 @@ export const ruleSources: RuleSource[] = [
       "type": "regex",
       "pattern": "(?:으)?로 인하여|(?:으)?로 인해",
       "flags": "g",
-      "skipAround": "(?:사고|지각|질병)(?:으)?로 인해"
+      "skipAround": "(?:사고|지각|질병)(?:으)?로 인해",
+      "skipAroundFormal": "(?:폭우|호우)(?:으)?로 인해"
     },
     "examples": {
       "hit": [
@@ -566,12 +569,14 @@ export const ruleSources: RuleSource[] = [
       "type": "regex",
       "pattern": "(?:와|과) 관련하여|(?:와|과) 관련해|에 관하여|에 관해(?![가-힣])",
       "flags": "g",
-      "skipAround": "(?:법령|규정)과 관련"
+      "skipAround": "(?:법령|규정)과 관련",
+      "skipAroundFormal": "건과 관련"
     },
     "examples": {
       "hit": [
         "예산과 관련하여 회의를 연다.",
-        "이 문제에 관하여 의견을 말하겠다."
+        "이 문제에 관하여 의견을 말하겠다.",
+        "이 건과 관련하여 회신합니다."
       ],
       "miss": [
         "관련 부서에 문의했다.",

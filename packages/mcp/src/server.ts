@@ -56,7 +56,7 @@ export function createKotoneServer(): Server {
               type: "string",
               enum: ["default", "formal"],
               description:
-                "formal: legal/official/news register. Lowers KT001, KT002, KT014, KT015, KT016, KT018 to info. Default is general prose. No automatic genre detection.",
+                "formal: legal/official/news register. Lowers KT001, KT002, KT014, KT015, KT016, KT018 to info. Hides official headers and news-cause collocations. Default is general prose. No automatic genre detection.",
             },
           },
         },

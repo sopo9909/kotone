@@ -77,6 +77,10 @@
               "type": "string",
               "description": "If this regex matches a window around the hit, drop it"
             },
+            "skipAroundFormal": {
+              "type": "string",
+              "description": "Like skipAround, but only when lint style is formal (hides official/news collocations even as info)"
+            },
             "requireAround": {
               "type": "string",
               "description": "Keep the hit only if this regex matches a window around it"

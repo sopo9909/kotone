@@ -50,7 +50,7 @@ function effectiveSeverity(rule: RuleSource, options: LintOptions): Severity {
 export function lint(text: string, options: LintOptions = {}): LintResult {
   const findings: Finding[] = [];
   for (const rule of selectedRules(options)) {
-    for (const match of runMatcher(text, rule.matcher)) {
+    for (const match of runMatcher(text, rule.matcher, { style: options.style })) {
       const finding: Finding = {
         ruleId: rule.id,
         name: rule.name,

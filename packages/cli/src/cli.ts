@@ -39,7 +39,7 @@ Options:
   --disable <id,id>      끌 규칙 id 또는 name (쉼표/반복)
   --only <id,id>         이 규칙만 실행
   --fail-on <level>      CI 실패 기준: error | warning | info | never  (기본: warning)
-  --style <mode>         default | formal  (formal은 법률·공문·기사: KT001·002·014·015·016·018을 info)
+  --style <mode>         default | formal  (formal은 격식체 규칙을 info로, 공문·신문 관용구는 숨김)
   --list-rules           규칙 목록
   --no-color             색 끄기
   --stdin                표준입력 (파일명 stdin)

@@ -166,7 +166,7 @@ npm run kotone -- --json --disable KT001 essay.txt
 npm run kotone -- --style formal essay.txt
 ```
 
-Exit `1` if findings meet `--fail-on` (default `warning`). For legal, official, or news copy, `--style formal` lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info. Default is general prose; there is no automatic genre detection.
+Exit `1` if findings meet `--fail-on` (default `warning`). For legal, official, or news copy, `--style formal` lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info and hides official/news collocations. Default is general prose; there is no automatic genre detection.
 
 </details>
 
@@ -225,7 +225,7 @@ See the table in [README.md](README.md#규칙-v01). Sources live in [`packages/c
 
 ## False positives
 
-For legal, official, or news copy, `--style formal` (web toggle, MCP `style`) lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info. Default is general prose; genre is not detected automatically. Info-level calques (`에 대해`, `를 통해`) are often fine in speech. KT006 flags expository 그녀/그들 only; novel narration is skipped. Place-name lists are ignored; parallel `-적인` and adverb triples fire KT013. Report misses with the false-positive template.
+For legal, official, or news copy, `--style formal` (web toggle, MCP `style`) lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info. Official headers (`건과 관련하여`, `시설의 경우`) and news causes (`폭우로 인해`) are hidden in formal, not shown as info. Default is general prose; genre is not detected automatically. Info-level calques (`에 대해`, `를 통해`) are often fine in speech. KT006 flags expository 그녀/그들 only; novel narration is skipped. Place-name lists are ignored; parallel `-적인` and adverb triples fire KT013. Report misses with the false-positive template.
 
 ## Contributing
 

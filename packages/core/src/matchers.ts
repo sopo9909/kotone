@@ -1,15 +1,19 @@
 import { allMatches, sentenceStartOffsets, splitSentences } from "./text.js";
-import type { Matcher } from "./types.js";
+import type { LintStyle, Matcher } from "./types.js";
+
+export interface MatchOptions {
+  style?: LintStyle;
+}
 
 export interface RawMatch {
   text: string;
   index: number;
 }
 
-export function runMatcher(text: string, matcher: Matcher): RawMatch[] {
+export function runMatcher(text: string, matcher: Matcher, options: MatchOptions = {}): RawMatch[] {
   switch (matcher.type) {
     case "regex":
-      return matchRegex(text, matcher);
+      return matchRegex(text, matcher, options);
     case "density":
       return matchDensity(text, matcher);
     case "paragraph-density":
@@ -23,7 +27,7 @@ export function runMatcher(text: string, matcher: Matcher): RawMatch[] {
     case "triple-list":
       return matchTripleList(text);
     case "any":
-      return matchAny(text, matcher);
+      return matchAny(text, matcher, options);
     default: {
       const _never: never = matcher;
       return _never;
@@ -31,11 +35,15 @@ export function runMatcher(text: string, matcher: Matcher): RawMatch[] {
   }
 }
 
-function matchAny(text: string, matcher: Extract<Matcher, { type: "any" }>): RawMatch[] {
+function matchAny(
+  text: string,
+  matcher: Extract<Matcher, { type: "any" }>,
+  options: MatchOptions = {},
+): RawMatch[] {
   const seen = new Set<string>();
   const hits: RawMatch[] = [];
   for (const inner of matcher.matchers) {
-    for (const hit of runMatcher(text, inner)) {
+    for (const hit of runMatcher(text, inner, options)) {
       const key = `${hit.index}:${hit.text}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -53,6 +61,7 @@ function aroundSlice(text: string, index: number, length: number, radius = 48): 
 function matchRegex(
   text: string,
   matcher: Extract<Matcher, { type: "regex" }>,
+  options: MatchOptions = {},
 ): RawMatch[] {
   let hits = allMatches(text, matcher.pattern, matcher.flags ?? "g");
   if (matcher.skipIf) {
@@ -61,6 +70,10 @@ function matchRegex(
   }
   if (matcher.skipAround) {
     const skip = new RegExp(matcher.skipAround);
+    hits = hits.filter((hit) => !skip.test(aroundSlice(text, hit.index, hit.text.length)));
+  }
+  if (options.style === "formal" && matcher.skipAroundFormal) {
+    const skip = new RegExp(matcher.skipAroundFormal);
     hits = hits.filter((hit) => !skip.test(aroundSlice(text, hit.index, hit.text.length)));
   }
   if (matcher.requireAround) {

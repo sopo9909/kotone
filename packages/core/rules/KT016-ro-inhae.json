@@ -14,7 +14,8 @@
     "type": "regex",
     "pattern": "(?:으)?로 인하여|(?:으)?로 인해",
     "flags": "g",
-    "skipAround": "(?:사고|지각|질병)(?:으)?로 인해"
+    "skipAround": "(?:사고|지각|질병)(?:으)?로 인해",
+    "skipAroundFormal": "(?:폭우|호우)(?:으)?로 인해"
   },
   "examples": {
     "hit": [
