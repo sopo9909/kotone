@@ -11,9 +11,9 @@ git clone https://github.com/sopo9909/kotone.git
 cd kotone
 npm install
 npm run build
-npm run kotone -- essay.txt
+npm run kotone -- examples/readme.txt
 # 또는
-node packages/cli/dist/bin.js essay.txt
+node packages/cli/dist/bin.js examples/readme.txt
 ```
 
 문서: [github.com/sopo9909/kotone](https://github.com/sopo9909/kotone)

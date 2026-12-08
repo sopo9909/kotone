@@ -34,9 +34,35 @@ export function indexToLineColumn(
   return { line, column };
 }
 
+/** 1-based column counted in UTF-16 code units (`String.length` units). */
+export function indexToLineColumnUtf16(
+  text: string,
+  index: number,
+): { line: number; column: number } {
+  let line = 1;
+  let column = 1;
+  const end = Math.min(index, text.length);
+  for (let i = 0; i < end; i += 1) {
+    if (text[i] === "\n") {
+      line += 1;
+      column = 1;
+    } else if (text[i] === "\r") {
+      if (text[i + 1] !== "\n") {
+        line += 1;
+        column = 1;
+      }
+    } else {
+      column += 1;
+    }
+  }
+  return { line, column };
+}
+
 export function spanToLocation(text: string, index: number, length: number): Location {
   const start = indexToLineColumn(text, index);
   const end = indexToLineColumn(text, index + length);
+  const start16 = indexToLineColumnUtf16(text, index);
+  const end16 = indexToLineColumnUtf16(text, index + length);
   return {
     index,
     length,
@@ -44,6 +70,8 @@ export function spanToLocation(text: string, index: number, length: number): Loc
     column: start.column,
     endLine: end.line,
     endColumn: end.column,
+    columnUtf16: start16.column,
+    endColumnUtf16: end16.column,
   };
 }
 

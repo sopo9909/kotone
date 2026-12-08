@@ -28,6 +28,17 @@ describe("locations and report schema", () => {
     expect(result.findings[0]?.column).toBe(7);
   });
 
+  it("exposes UTF-16 columns for editors while column stays in code points", () => {
+    const parsed = JSON.parse(formatJson(lint("👍 문제가 되어지고 있다.", { only: ["KT005"] }), "emo.txt")) as {
+      findings: Array<{ column: number; columnUtf16: number; endColumn: number; endColumnUtf16: number; index: number }>;
+    };
+    const hit = parsed.findings[0];
+    expect(hit?.column).toBe(7);
+    expect(hit?.columnUtf16).toBe(8);
+    expect(hit?.endColumnUtf16).toBeGreaterThan(hit?.columnUtf16 ?? 0);
+    expect(hit?.index).toBeGreaterThan(0);
+  });
+
   it("handles tabs and a very long line without dropping the hit", () => {
     const long = `${"가".repeat(4000)}되어지는 경우`;
     const tabbed = lint("\t문제가 되어지고 있다.", { only: ["KT005"] });
@@ -48,8 +59,19 @@ describe("locations and report schema", () => {
 
   it("keeps json-report.schema.json in sync with serializeFinding keys", () => {
     const schema = JSON.parse(readFileSync(join(coreRoot, "json-report.schema.json"), "utf8")) as {
-      properties: { findings: { items: { required: string[] } } };
+      description: string;
+      oneOf: Array<{
+        properties?: {
+          findings?: { items: { required: string[] } };
+          error?: { required: string[]; properties: { code: unknown; message: unknown } };
+        };
+      }>;
     };
-    expect(schema.properties.findings.items.required.sort()).toEqual([...JSON_FINDING_KEYS].sort());
+    expect(schema.description).toMatch(/code points/i);
+    expect(schema.description).toMatch(/UTF-16/);
+    const success = schema.oneOf.find((entry) => entry.properties?.findings);
+    expect(success?.properties?.findings?.items.required.sort()).toEqual([...JSON_FINDING_KEYS].sort());
+    const error = schema.oneOf.find((entry) => entry.properties?.error);
+    expect(error?.properties?.error?.required).toEqual(["code", "message"]);
   });
 });

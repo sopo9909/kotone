@@ -115,7 +115,72 @@ clone·빌드 후 [`examples/mcp.json`](examples/mcp.json)을 복사하고 `<ABS
 }
 ```
 
-동작 확인: `npm run mcp:smoke`. Windows 경로는 [`examples/mcp.windows.json`](examples/mcp.windows.json) (역슬래시 이스케이프). 설명은 [docs/mcp.md](docs/mcp.md).
+동작 확인: `npm run mcp:smoke`. Windows 경로는 [`examples/mcp.windows.json`](examples/mcp.windows.json) (역슬래시 이스케이프). 설명은 [docs/mcp.md](docs/mcp.md). 프롬프트는 [`prompts/mcp.md`](prompts/mcp.md)의 **kotone으로 다듬기**.
+
+도구: `lint_korean_text`, `list_korean_rules`(기존 이름 유지), `apply_fixes`, `explain_rule`. 응답은 `summary` 건수·심각도와 위치·대안입니다. 빈 입력·잘못된 인자는 `isError`와 한국어 이유입니다.
+
+### 실제 대화 (Cursor · Claude Desktop)
+
+요청:
+
+> 이 문장을 kotone으로 다듬기: 신청하는 것이 가능하다.
+
+도구 호출:
+
+```json
+{
+  "name": "lint_korean_text",
+  "arguments": {
+    "text": "신청하는 것이 가능하다.",
+    "fix": true
+  }
+}
+```
+
+도구 응답 (아래 JSON은 [`examples/mcp-session.json`](examples/mcp-session.json)과 같고, 테스트가 실제 도구 출력과 비교합니다):
+
+<!-- mcp-session:start -->
+```json
+{
+  "summary": "1건 (error 1, warning 0, info 0)",
+  "stats": {
+    "error": 1,
+    "warning": 0,
+    "info": 0,
+    "total": 1
+  },
+  "findings": [
+    {
+      "ruleId": "KT004",
+      "name": "ganeunghada",
+      "severity": "error",
+      "category": "translationese",
+      "description": "‘하는 것이 가능하다’ 우회 가능 표현",
+      "reason": "it is possible to의 직역입니다. 한국어는 ‘할 수 있다’가 짧고 분명합니다.",
+      "suggestions": [
+        "신청할 수 있다"
+      ],
+      "matchedText": "하는 것이 가능하다",
+      "index": 2,
+      "length": 10,
+      "line": 1,
+      "column": 3,
+      "endLine": 1,
+      "endColumn": 13,
+      "columnUtf16": 3,
+      "endColumnUtf16": 13
+    }
+  ],
+  "fixedText": "신청할 수 있다.",
+  "applied": 1
+}
+```
+<!-- mcp-session:end -->
+
+수정 결과: 요약의 건수·심각도를 인용한 뒤 `fixedText`를 제안합니다. 원본 파일을 덮어쓰지 않습니다.
+
+- 요약: `1건 (error 1, warning 0, info 0)`
+- `신청하는 것이 가능하다.` → `신청할 수 있다.` (KT004, 1:1)
 
 ## 설치
 
@@ -139,9 +204,13 @@ node packages/cli/dist/bin.js examples/readme.txt
 
 자주 쓰는 옵션: `--json` / `--format json` · `--style formal` · `--fix` · `--fix --dry-run` · `--disable KT001` · `--help`
 
-종료 코드: 고칠 문장이 있으면 `1`. 파일 없음·빈 입력·인코딩·디렉터리·잘못된 옵션은 `2` (다른 파일을 검사한 뒤에도 2). `--fix`는 표준출력만 하고 원본은 그대로 둡니다.
+종료 코드: 고칠 문장이 있으면 `1`. 파일 없음·빈 입력·인코딩·디렉터리·잘못된 옵션·깨진 `.kotonerc.json`·없는 규칙 id는 `2` (다른 파일을 검사한 뒤에도 2). `--fix`는 표준출력만 하고 원본은 그대로 둡니다.
 
-규칙 끄기: `--disable KT004` 또는 작업 디렉터리의 `.kotonerc.json` (`{ "disable": ["KT004"] }`). 다음 한 줄을 건너뛰려면 `<!-- kotone-disable-next-line -->` 또는 `<!-- kotone-disable-next-line KT004 -->`. 마크다운 코드블록·인라인 코드·URL·인용문(`>`) 안은 검사하지 않습니다. JSON 키는 [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json)에 고정돼 있습니다.
+`--format json`에서 위 오류는 종료 코드 2를 유지하고 stdout에 `{"error":{"code":"...","message":"한국어 설명"}}`을 냅니다. 성공 리포트와 오류 봉투는 [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json) `oneOf`입니다.
+
+열 번호 `column`은 유니코드 코드포인트(1부터, 이모지 하나 = 1열)입니다. JSON에는 에디터 연동용 `columnUtf16`/`endColumnUtf16`(UTF-16 코드 유닛)과 `index`/`length`(UTF-16)도 있습니다.
+
+규칙 끄기: `--disable KT004` 또는 작업 디렉터리의 `.kotonerc.json` (`{ "disable": ["KT004"] }`). 없는 규칙 id(예: `KT999`)는 비슷한 id를 제안하고 종료 2입니다. 알 수 없는 rc 키는 경고만 내고 검사를 이어 갑니다. 깨진 `.kotonerc.json`은 파일 경로와 줄·열을 한국어로 알리고 종료 2입니다. 다음 한 줄을 건너뛰려면 `<!-- kotone-disable-next-line -->` 또는 `<!-- kotone-disable-next-line KT004 -->`. 마크다운 코드블록·인라인 코드·URL·인용문(`>`) 안은 검사하지 않습니다.
 
 ### 배포 후 (아직 동작하지 않음)
 

@@ -26,8 +26,9 @@ await client.connect(transport);
 
 const listed = await client.listTools();
 const names = listed.tools.map((tool) => tool.name).sort();
-if (!names.includes("lint_korean_text") || !names.includes("list_korean_rules")) {
-  throw new Error(`unexpected tools: ${names.join(", ")}`);
+const required = ["lint_korean_text", "list_korean_rules", "apply_fixes", "explain_rule"];
+for (const name of required) {
+  if (!names.includes(name)) throw new Error(`missing tool ${name}: ${names.join(", ")}`);
 }
 
 const listedRules = await client.callTool({
@@ -70,6 +71,44 @@ const fixed = await client.callTool({
 const fixedPayload = JSON.parse(fixed.content?.[0]?.text ?? "");
 if (fixedPayload.fixedText !== "될 수 있다.") {
   throw new Error(`fix=true should yield 될 수 있다, got ${JSON.stringify(fixedPayload.fixedText)}`);
+}
+if (typeof payload.summary !== "string" || !payload.summary.includes("건")) {
+  throw new Error(`lint_korean_text should include a Korean summary, got ${JSON.stringify(payload.summary)}`);
+}
+
+const applied = await client.callTool({
+  name: "apply_fixes",
+  arguments: { text: "되어지는 것이 가능하다." },
+});
+const appliedPayload = JSON.parse(applied.content?.[0]?.text ?? "");
+if (appliedPayload.fixedText !== "될 수 있다.") {
+  throw new Error(`apply_fixes should yield 될 수 있다, got ${JSON.stringify(appliedPayload.fixedText)}`);
+}
+
+const explained = await client.callTool({
+  name: "explain_rule",
+  arguments: { id: "KT004" },
+});
+const explainedPayload = JSON.parse(explained.content?.[0]?.text ?? "");
+if (explainedPayload.id !== "KT004") {
+  throw new Error(`explain_rule KT004 failed: ${explained.content?.[0]?.text}`);
+}
+
+const empty = await client.callTool({
+  name: "lint_korean_text",
+  arguments: { text: "  " },
+});
+if (!empty.isError) throw new Error("empty text should be isError");
+
+const prompts = await client.listPrompts();
+const promptNames = prompts.prompts.map((prompt) => prompt.name);
+if (!promptNames.includes("kotone으로 다듬기")) {
+  throw new Error(`missing prompt kotone으로 다듬기: ${promptNames.join(", ")}`);
+}
+const prompt = await client.getPrompt({ name: "kotone으로 다듬기", arguments: { text: "신청하는 것이 가능하다." } });
+const promptText = prompt.messages?.[0]?.content?.text ?? "";
+if (!String(promptText).includes("lint_korean_text")) {
+  throw new Error("prompt should mention lint_korean_text");
 }
 
 await client.close();

@@ -17,5 +17,6 @@
 | [gemini.md](./gemini.md) | Gemini |
 | [claude.md](./claude.md) | Claude |
 | [shared.md](./shared.md) | 모델 이름 없는 공통본 |
+| [mcp.md](./mcp.md) | Cursor·Claude Desktop MCP (`kotone으로 다듬기`) |
 
 CLI나 웹 데모를 쓸 수 있으면, 먼저 kotone으로 finding을 받은 뒤 이 프롬프트에 붙여 넣는 편이 정확합니다.

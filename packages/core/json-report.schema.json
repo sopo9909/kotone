@@ -2,61 +2,94 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/sopo9909/kotone/packages/core/json-report.schema.json",
   "title": "KotoneJsonReport",
-  "description": "CLI --json / --format json payload. Keys are stable for v0.1.",
-  "type": "object",
-  "additionalProperties": false,
-  "required": ["filename", "stats", "findings"],
-  "properties": {
-    "filename": { "type": "string" },
-    "stats": {
+  "description": "CLI --json / --format json payload. Success or error. column is Unicode code points (1-based). columnUtf16 / endColumnUtf16 / index / length are UTF-16 code units for editors.",
+  "oneOf": [
+    {
       "type": "object",
       "additionalProperties": false,
-      "required": ["error", "warning", "info", "total"],
+      "required": ["filename", "stats", "findings"],
       "properties": {
-        "error": { "type": "integer" },
-        "warning": { "type": "integer" },
-        "info": { "type": "integer" },
-        "total": { "type": "integer" }
+        "filename": { "type": "string" },
+        "stats": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["error", "warning", "info", "total"],
+          "properties": {
+            "error": { "type": "integer" },
+            "warning": { "type": "integer" },
+            "info": { "type": "integer" },
+            "total": { "type": "integer" }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ruleId",
+              "name",
+              "severity",
+              "category",
+              "description",
+              "reason",
+              "suggestions",
+              "matchedText",
+              "index",
+              "length",
+              "line",
+              "column",
+              "endLine",
+              "endColumn",
+              "columnUtf16",
+              "endColumnUtf16"
+            ],
+            "properties": {
+              "ruleId": { "type": "string" },
+              "name": { "type": "string" },
+              "severity": { "enum": ["error", "warning", "info"] },
+              "category": { "type": "string" },
+              "description": { "type": "string" },
+              "reason": { "type": "string" },
+              "suggestions": { "type": "array", "items": { "type": "string" } },
+              "matchedText": { "type": "string" },
+              "index": { "type": "integer", "description": "UTF-16 start offset in the string" },
+              "length": { "type": "integer", "description": "UTF-16 length" },
+              "line": { "type": "integer", "description": "1-based line" },
+              "column": {
+                "type": "integer",
+                "description": "1-based column in Unicode code points (one emoji = 1)"
+              },
+              "endLine": { "type": "integer" },
+              "endColumn": { "type": "integer", "description": "1-based Unicode code-point column" },
+              "columnUtf16": {
+                "type": "integer",
+                "description": "1-based column in UTF-16 code units (editor ranges)"
+              },
+              "endColumnUtf16": { "type": "integer" }
+            }
+          }
+        }
       }
     },
-    "findings": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "ruleId",
-          "name",
-          "severity",
-          "category",
-          "description",
-          "reason",
-          "suggestions",
-          "matchedText",
-          "index",
-          "length",
-          "line",
-          "column",
-          "endLine",
-          "endColumn"
-        ],
-        "properties": {
-          "ruleId": { "type": "string" },
-          "name": { "type": "string" },
-          "severity": { "enum": ["error", "warning", "info"] },
-          "category": { "type": "string" },
-          "description": { "type": "string" },
-          "reason": { "type": "string" },
-          "suggestions": { "type": "array", "items": { "type": "string" } },
-          "matchedText": { "type": "string" },
-          "index": { "type": "integer" },
-          "length": { "type": "integer" },
-          "line": { "type": "integer" },
-          "column": { "type": "integer" },
-          "endLine": { "type": "integer" },
-          "endColumn": { "type": "integer" }
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error"],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "USAGE | CONFIG_INVALID | UNKNOWN_RULE | FILE_NOT_FOUND | EMPTY_INPUT | ENCODING | DIRECTORY | EMPTY_GLOB | IO"
+            },
+            "message": { "type": "string", "description": "Korean explanation" }
+          }
         }
       }
     }
-  }
+  ]
 }

@@ -2,22 +2,75 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
   CallToolRequestSchema,
+  GetPromptRequestSchema,
+  ListPromptsRequestSchema,
   ListToolsRequestSchema,
+  type CallToolResult,
 } from "@modelcontextprotocol/sdk/types.js";
 import {
   VERSION,
   applyFixes,
+  firstUnknownRule,
+  getRule,
   lint,
   listRules,
   serializeFinding,
+  unknownRuleMessage,
   type LintResult,
   type LintStyle,
 } from "@kotone/core";
 
 export const TOOL_LINT = "lint_korean_text";
 export const TOOL_LIST = "list_korean_rules";
+export const TOOL_APPLY = "apply_fixes";
+export const TOOL_EXPLAIN = "explain_rule";
+export const PROMPT_POLISH = "kotone으로 다듬기";
 
-function lintPayload(
+export const POLISH_INSTRUCTIONS = `당신은 한국어 산문 편집자입니다. 번역투와 상투적인 문장을 줄여, 소리 내어 읽어도 자연스러운 글로 다듬습니다.
+
+도구:
+- lint_korean_text: 원고를 검사합니다. 응답의 summary(건수와 심각도)와 findings(line/column=코드포인트, columnUtf16=에디터, 규칙 id, 이유, 제안)를 인용하세요. 글을 바로 덮어쓰지 마세요.
+- apply_fixes: CLI --fix 와 같은 안전한 치환만 적용합니다. fixedText 를 제안하세요.
+- explain_rule / list_korean_rules: 규칙 이유와 예문.
+
+style=formal 은 법률·공문·기사일 때만. disable 은 건너뛸 규칙 id 배열입니다. 뜻을 바꾸거나 새 사실을 넣지 마세요.
+
+출력: (1) 고친 글 (2) [원문] → [고친 구절] — 규칙 id와 이유 (3) 손대지 않은 문장`;
+
+export interface ToolResult {
+  isError?: boolean;
+  content: Array<{ type: "text"; text: string }>;
+}
+
+function ok(payload: unknown): ToolResult {
+  return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }] };
+}
+
+function fail(message: string): ToolResult {
+  return { isError: true, content: [{ type: "text", text: message }] };
+}
+
+function toolText(result: ToolResult): string {
+  return result.content[0]?.text ?? "{}";
+}
+
+function summarize(stats: LintResult["stats"]): string {
+  return `${stats.total}건 (error ${stats.error}, warning ${stats.warning}, info ${stats.info})`;
+}
+
+function parseStyle(value: unknown): LintStyle | undefined | "bad" {
+  if (value === undefined) return undefined;
+  if (value === "formal" || value === "default") return value;
+  return "bad";
+}
+
+function parseIdList(value: unknown): string[] | undefined | "bad" {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) return "bad";
+  return value as string[];
+}
+
+export function lintPayload(
   text: string,
   disable?: string[],
   only?: string[],
@@ -27,12 +80,14 @@ function lintPayload(
   const options = { disable, only, style };
   const result: LintResult = lint(text, options);
   const payload: {
+    summary: string;
     stats: LintResult["stats"];
     findings: ReturnType<typeof serializeFinding>[];
     fixedText?: string;
     applied?: number;
     fixWarning?: string;
   } = {
+    summary: summarize(result.stats),
     stats: result.stats,
     findings: result.findings.map(serializeFinding),
   };
@@ -45,10 +100,92 @@ function lintPayload(
   return payload;
 }
 
+function lintFromArgs(args: Record<string, unknown>, withFix: boolean | "arg"): ToolResult {
+  const text = args.text;
+  if (typeof text !== "string") {
+    return fail("text 인자가 필요합니다. 한국어 원고 문자열을 넣으세요.");
+  }
+  if (text.trim() === "") {
+    return fail("입력이 비어 있습니다. 검사할 한국어 글을 text 에 넣으세요.");
+  }
+  const disable = parseIdList(args.disable);
+  if (disable === "bad") return fail("disable 은 규칙 id 문자열 배열이어야 합니다. 예: [\"KT001\"]");
+  const only = parseIdList(args.only);
+  if (only === "bad") return fail("only 는 규칙 id 문자열 배열이어야 합니다. 예: [\"KT004\"]");
+  const style = parseStyle(args.style);
+  if (style === "bad") {
+    return fail("style 은 default 또는 formal 이어야 합니다. formal 은 법률·공문·기사입니다.");
+  }
+  const unknown = firstUnknownRule([...(disable ?? []), ...(only ?? [])]);
+  if (unknown) return fail(unknownRuleMessage(unknown));
+  const fix = withFix === "arg" ? args.fix === true : withFix;
+  return ok(lintPayload(text, disable, only, style, fix));
+}
+
+export async function dispatchTool(name: string, args: Record<string, unknown> = {}): Promise<ToolResult> {
+  if (name === TOOL_LIST) {
+    const rules = listRules().map((rule) => ({
+      id: rule.id,
+      name: rule.name,
+      severity: rule.severity,
+      category: rule.category,
+      description: rule.description,
+      reason: rule.reason,
+      suggestions: rule.suggestions,
+    }));
+    return ok({
+      summary: `규칙 ${rules.length}개`,
+      count: rules.length,
+      rules,
+    });
+  }
+  if (name === TOOL_EXPLAIN) {
+    const id = args.id ?? args.ruleId;
+    if (typeof id !== "string" || !id.trim()) {
+      return fail("id 인자가 필요합니다. 예: KT004. 목록은 list_korean_rules 로 보세요.");
+    }
+    const rule = getRule(id);
+    if (!rule) return fail(unknownRuleMessage(id));
+    return ok({
+      summary: `${rule.id} ${rule.severity} — ${rule.description}`,
+      id: rule.id,
+      name: rule.name,
+      severity: rule.severity,
+      category: rule.category,
+      description: rule.description,
+      reason: rule.reason,
+      suggestions: rule.suggestions,
+      examples: rule.examples,
+      fix: rule.fix ?? null,
+    });
+  }
+  if (name === TOOL_LINT) return lintFromArgs(args, "arg");
+  if (name === TOOL_APPLY) {
+    const result = lintFromArgs(args, true);
+    if (result.isError) return result;
+    const payload = JSON.parse(toolText(result)) as {
+      summary: string;
+      applied?: number;
+      fixedText?: string;
+    };
+    payload.summary = `안전한 치환 ${payload.applied ?? 0}회. 원문을 덮어쓰지 말고 fixedText 를 제안하세요.`;
+    return ok(payload);
+  }
+  return fail(`알 수 없는 도구입니다: ${name}. lint_korean_text, list_korean_rules, apply_fixes, explain_rule 만 있습니다.`);
+}
+
+export function polishPromptMessages(text = ""): Array<{ role: "user"; content: { type: "text"; text: string } }> {
+  const draft = text.trim();
+  const body = draft
+    ? `다음 한국어 원고를 kotone으로 다듬어 주세요.\n\n${draft}`
+    : "사용자가 한국어 원고를 주면 lint_korean_text 로 검사한 뒤 다듬어 주세요.";
+  return [{ role: "user", content: { type: "text", text: `${POLISH_INSTRUCTIONS}\n\n${body}` } }];
+}
+
 export function createKotoneServer(): Server {
   const server = new Server(
     { name: "kotone", version: VERSION },
-    { capabilities: { tools: {} } },
+    { capabilities: { tools: {}, prompts: {} } },
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
@@ -56,44 +193,81 @@ export function createKotoneServer(): Server {
       {
         name: TOOL_LINT,
         description:
-          "Lint Korean prose for translationese (번역투) and stiff, machine-like phrasing. Returns findings with location, rule id, Korean reason, and suggested alternatives. Use this before rewriting so edits stay natural and readable.",
+          "한국어 초고를 검사합니다. 번역투·상투 구를 찾아 위치(line, column=유니코드 코드포인트, columnUtf16=에디터 UTF-16), 규칙 id, 한국어 이유, 대안을 반환합니다. 글을 바로 고치지 말고 이 결과를 인용한 뒤 제안하세요. style=formal 은 법률·공문·기사. disable 은 건너뛸 규칙 id 배열. fix=true 이면 CLI --fix 와 같은 안전한 치환만 fixedText 로 붙입니다(KT005→KT004, 최대 5회). 빈 문자열은 오류입니다.",
         inputSchema: {
           type: "object",
           additionalProperties: false,
           required: ["text"],
           properties: {
-            text: { type: "string", description: "Korean text to lint" },
+            text: { type: "string", description: "검사할 한국어 본문. 비우면 안 됩니다." },
             disable: {
               type: "array",
               items: { type: "string" },
-              description: "Rule ids or names to skip, e.g. [\"KT001\"]",
+              description: "건너뛸 규칙 id 또는 이름. 예: [\"KT001\",\"KT002\"]",
             },
             only: {
               type: "array",
               items: { type: "string" },
-              description: "If set, run only these rule ids or names",
+              description: "이 규칙만 실행. 예: [\"KT004\"]",
             },
             style: {
               type: "string",
               enum: ["default", "formal"],
               description:
-                "formal: legal/official/news register. Lowers KT001, KT002, KT014, KT015, KT016, KT018 to info. Hides official headers and news-cause collocations. Default is general prose. No automatic genre detection.",
+                "default: 일반 산문. formal: 법률·공문·기사. KT001, KT002, KT014, KT015, KT016, KT018을 info로 낮추고 공문 머리·신문 원인 관용구는 숨깁니다. 장르를 추측하지 않습니다.",
             },
             fix: {
               type: "boolean",
               description:
-                "If true, also return fixedText from the same applyFixes loop as CLI --fix and the web demo (KT005 before KT004, repeat until stable, max 5).",
+                "true면 안전한 치환만 적용한 fixedText 를 붙입니다. 원문을 덮어쓰지 마세요. 전용 도구는 apply_fixes.",
             },
           },
         },
       },
       {
         name: TOOL_LIST,
-        description: "List kotone v0.1 lint rules (id, severity, category, Korean description).",
+        description:
+          "kotone v0.1 규칙 목록(id, 심각도, 한국어 설명). 특정 규칙의 이유·예문은 explain_rule 을 쓰세요.",
         inputSchema: {
           type: "object",
           additionalProperties: false,
           properties: {},
+        },
+      },
+      {
+        name: TOOL_APPLY,
+        description:
+          "CLI --fix 와 같은 안전한 치환만 적용합니다(KT005→KT004, 안정될 때까지 최대 5회). 응답의 fixedText 를 제안하고 원본 파일을 직접 덮어쓰지 마세요. 나머지 어색한 문장은 lint_korean_text 결과로 사람이 고칩니다.",
+        inputSchema: {
+          type: "object",
+          additionalProperties: false,
+          required: ["text"],
+          properties: {
+            text: { type: "string", description: "치환할 한국어 본문" },
+            disable: {
+              type: "array",
+              items: { type: "string" },
+              description: "건너뛸 규칙 id",
+            },
+            style: {
+              type: "string",
+              enum: ["default", "formal"],
+              description: "lint_korean_text 와 같은 style",
+            },
+          },
+        },
+      },
+      {
+        name: TOOL_EXPLAIN,
+        description:
+          "규칙 하나(KT004 등)의 한국어 이유, 제안, hit/miss 예문을 반환합니다. 없는 id 는 비슷한 규칙을 알려 줍니다.",
+        inputSchema: {
+          type: "object",
+          additionalProperties: false,
+          required: ["id"],
+          properties: {
+            id: { type: "string", description: "규칙 id 또는 이름. 예: KT004" },
+          },
         },
       },
     ],
@@ -102,45 +276,28 @@ export function createKotoneServer(): Server {
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const name = request.params.name;
     const args = (request.params.arguments ?? {}) as Record<string, unknown>;
-    if (name === TOOL_LIST) {
-      const rules = listRules().map((rule) => ({
-        id: rule.id,
-        name: rule.name,
-        severity: rule.severity,
-        category: rule.category,
-        description: rule.description,
-        reason: rule.reason,
-        suggestions: rule.suggestions,
-      }));
-      return {
-        content: [{ type: "text", text: JSON.stringify({ count: rules.length, rules }, null, 2) }],
-      };
-    }
-    if (name === TOOL_LINT) {
-      const text = args.text;
-      if (typeof text !== "string") {
-        return {
-          isError: true,
-          content: [{ type: "text", text: "text must be a string" }],
-        };
-      }
-      const disable = Array.isArray(args.disable)
-        ? args.disable.filter((item): item is string => typeof item === "string")
-        : undefined;
-      const only = Array.isArray(args.only)
-        ? args.only.filter((item): item is string => typeof item === "string")
-        : undefined;
-      const styleArg = args.style;
-      const style: LintStyle | undefined =
-        styleArg === "formal" || styleArg === "default" ? styleArg : undefined;
-      const payload = lintPayload(text, disable, only, style, args.fix === true);
-      return {
-        content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
-      };
+    return dispatchTool(name, args) as Promise<CallToolResult>;
+  });
+
+  server.setRequestHandler(ListPromptsRequestSchema, async () => ({
+    prompts: [
+      {
+        name: PROMPT_POLISH,
+        title: PROMPT_POLISH,
+        description: "한국어 초고를 kotone 도구로 검사한 뒤 읽히는 글로 다듬습니다.",
+        arguments: [{ name: "text", description: "다듬을 한국어 원고", required: true }],
+      },
+    ],
+  }));
+
+  server.setRequestHandler(GetPromptRequestSchema, async (request) => {
+    const name = request.params.name;
+    if (name !== PROMPT_POLISH) {
+      throw new Error(`알 수 없는 프롬프트입니다: ${name}. '${PROMPT_POLISH}' 만 있습니다.`);
     }
     return {
-      isError: true,
-      content: [{ type: "text", text: `unknown tool: ${name}` }],
+      description: "한국어 초고를 kotone으로 다듬기",
+      messages: polishPromptMessages(request.params.arguments?.text ?? ""),
     };
   });
 
@@ -152,5 +309,3 @@ export async function startMcpServer(): Promise<void> {
   const transport = new StdioServerTransport();
   await server.connect(transport);
 }
-
-export { lintPayload };

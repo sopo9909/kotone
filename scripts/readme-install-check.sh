@@ -5,7 +5,7 @@ set -eu
 npm install
 npm run build
 node packages/cli/dist/bin.js --version
-node packages/cli/dist/bin.js --help | grep -q "kotone essay.txt"
+node packages/cli/dist/bin.js --help | grep -q "kotone examples/readme.txt"
 set +e
 node packages/cli/dist/bin.js examples/readme.txt
 code=$?
