@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyFixes, FIX_ORDER, lint, listRules, MAX_FIX_PASSES } from "../src/index.js";
+import { applyFixes, fixHunks, FIX_ORDER, lint, listRules, MAX_FIX_PASSES } from "../src/index.js";
 
 /** 자동 치환이 남기면 안 되는 비문 조각. */
 const UNGRAMMATICAL = /시키 수|다르할|만드할|듣할|되어지/;
@@ -88,5 +88,34 @@ describe("auto-fix idempotency", () => {
       expect(fixed.text).toBe(row.after);
       expect(fixed.text).not.toMatch(/되어질/);
     }
+  });
+});
+
+describe("trailing newline preservation", () => {
+  it("keeps a final newline when the source has one", () => {
+    const text = "신청하는 것이 가능하다.\n";
+    expect(applyFixes(text).text).toBe("신청할 수 있다.\n");
+  });
+
+  it("does not add a final newline when the source has none", () => {
+    const text = "신청하는 것이 가능하다.";
+    expect(applyFixes(text).text).toBe("신청할 수 있다.");
+    expect(applyFixes(text).text.endsWith("\n")).toBe(false);
+  });
+
+  it("keeps CRLF when the source uses it", () => {
+    const text = "신청하는 것이 가능하다.\r\n";
+    expect(applyFixes(text).text).toBe("신청할 수 있다.\r\n");
+  });
+});
+
+describe("fix hunks", () => {
+  it("returns only the changed span with a line number", () => {
+    const before = "오늘은 맑다.\n신청하는 것이 가능하다.\n끝.\n";
+    const after = applyFixes(before).text;
+    const hunks = fixHunks(before, after);
+    expect(hunks).toEqual([
+      { line: 2, before: "신청하는 것이 가능하다.", after: "신청할 수 있다." },
+    ]);
   });
 });

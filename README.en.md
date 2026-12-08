@@ -94,7 +94,7 @@ npm install
 npm run demo
 ```
 
-Paste in the browser. The draft never leaves the machine.
+Paste in the browser. The draft never leaves the machine. Formal toggle, apply-fix, and copy work from the keyboard. The Pages workflow is [disabled](docs/pages.md) while the repo is private.
 
 ### MCP (Cursor · Claude Desktop)
 
@@ -129,7 +129,14 @@ npm run build
 node packages/cli/dist/bin.js examples/readme.txt
 ```
 
-To install a global `kotone` command, run `npm link` after that if your npm prefix is writable. Otherwise keep using `node packages/cli/dist/bin.js`.
+Optional global command (writable npm prefix):
+
+```bash
+cd packages/cli && npm link
+kotone examples/readme.txt
+```
+
+Otherwise keep using `node packages/cli/dist/bin.js examples/readme.txt`.
 
 Exit `1` when there is something to fix. Exit `2` for a missing file, empty input, broken encoding, a directory, a bad option, a broken `.kotonerc.json`, or an unknown rule id (even after other files were linted). `--fix` prints to stdout and never overwrites. `--format json` is `--json`; on those errors stdout is `{"error":{"code","message"}}` (exit 2). `column` is 1-based Unicode code points (one emoji = 1); JSON also has `columnUtf16`/`endColumnUtf16` for editors. Disable with `--disable KT004` or `.kotonerc.json`. Unknown rc keys warn and continue; unknown rule ids suggest nearby ids and exit 2. Skip the next line with `<!-- kotone-disable-next-line -->`. Fenced/inline code, URLs, and `>` quotes are not linted. JSON keys: [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json). `--help` uses `examples/readme.txt`.
 

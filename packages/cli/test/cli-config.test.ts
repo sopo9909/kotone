@@ -71,6 +71,25 @@ describe("broken .kotonerc.json", () => {
 });
 
 describe("unknown rule ids", () => {
+  it("accepts --disable kt004 case-insensitively", async () => {
+    const { io, read } = mockIo("신청하는 것이 가능하다.\n");
+    const code = await runCli(["node", "kotone", "--json", "--disable", "kt004", "--stdin"], io);
+    expect(code).toBe(0);
+    expect(read().stdout).not.toMatch(/KT004/);
+  });
+
+  it("accepts lowercase ids in .kotonerc.json", async () => {
+    const dir = tempDir();
+    const file = join(dir, "ok.txt");
+    writeFileSync(file, "신청하는 것이 가능하다.\n");
+    writeFileSync(join(dir, ".kotonerc.json"), `${JSON.stringify({ disable: ["kt004"] })}\n`);
+    process.chdir(dir);
+    const { io, read } = mockIo();
+    const code = await runCli(["node", "kotone", "--json", file], io);
+    expect(code).toBe(0);
+    expect(read().stdout).not.toMatch(/KT004/);
+  });
+
   it("rejects --disable KT999 with similar ids and exit 2", async () => {
     const { io, read } = mockIo();
     const code = await runCli(["node", "kotone", "--disable", "KT999", "examples/readme.txt"], io);

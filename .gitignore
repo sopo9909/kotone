@@ -13,4 +13,5 @@ coverage/
 .vscode/
 playwright-report/
 test-results/
+/artifacts/
 assets/.frames/

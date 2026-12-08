@@ -1,4 +1,15 @@
-import { applyFixes, lint, SEVERITY_RANK, type Finding, type LintResult, type LintStyle } from "@kotone/core";
+import { applyFixes } from "@kotone/core";
+import {
+  applyDraftFixes,
+  clusterFindings,
+  countsLabel,
+  LINT_DEBOUNCE_MS,
+  lintDraft,
+  lintTrigger,
+  liveAnnouncement,
+  prefersReducedMotion,
+  severityLabel,
+} from "./demo.js";
 import { samples } from "./samples.js";
 
 const editor = document.querySelector<HTMLTextAreaElement>("#editor")!;
@@ -7,41 +18,36 @@ const diff = document.querySelector<HTMLElement>("#diff")!;
 const list = document.querySelector<HTMLElement>("#list")!;
 const counts = document.querySelector<HTMLElement>("#counts")!;
 const status = document.querySelector<HTMLElement>("#status")!;
+const live = document.querySelector<HTMLElement>("#live")!;
 const styleFormal = document.querySelector<HTMLInputElement>("#style-formal")!;
+const applyBtn = document.querySelector<HTMLButtonElement>("#apply-fix")!;
+const copyBtn = document.querySelector<HTMLButtonElement>("#copy-text")!;
+const themeBtn = document.querySelector<HTMLButtonElement>("#theme-toggle")!;
 
 let view: "edit" | "marks" | "diff" = "edit";
 let sampleKey = "ai";
 let activeIndex: number | null = null;
 let timer = 0;
+let composing = false;
 
-function currentStyle(): LintStyle {
-  return styleFormal.checked ? "formal" : "default";
-}
-
-function current(): LintResult {
-  return lint(editor.value, { style: currentStyle() });
+function formal(): boolean {
+  return styleFormal.checked;
 }
 
 function render() {
-  const result = current();
+  const result = lintDraft(editor.value, formal());
   renderList(result);
   renderMarks(result);
   renderDiff(result);
-  const groups = clusterFindings(result.findings);
-  const { stats } = result;
-  counts.textContent =
-    stats.total === 0
-      ? "0"
-      : groups.length < stats.total
-        ? `${groups.length}개 표시 · 규칙 ${stats.total}건 (겹침 합침) · error ${stats.error} · warning ${stats.warning} · info ${stats.info}`
-        : `${stats.total} · error ${stats.error} · warning ${stats.warning} · info ${stats.info}`;
+  counts.textContent = countsLabel(result);
   status.textContent =
-    stats.total === 0
+    result.stats.total === 0
       ? "걸리는 구문이 없습니다. 규칙이 놓치는 어색함은 이슈로 알려 주세요."
-      : "표시를 누르면 본문 위치로 이동합니다. 제안은 참고용입니다.";
+      : "찾기 항목을 누르면 본문 위치로 이동합니다. 제안은 참고용입니다.";
+  live.textContent = liveAnnouncement(result);
 }
 
-function renderList(result: LintResult) {
+function renderList(result: ReturnType<typeof lintDraft>) {
   list.replaceChildren();
   const groups = clusterFindings(result.findings);
   if (groups.length === 0) {
@@ -55,32 +61,40 @@ function renderList(result: LintResult) {
     const finding = group[0];
     if (!finding) return;
     const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "finding-card";
+    button.setAttribute("aria-current", groupIndex === activeIndex ? "true" : "false");
     if (groupIndex === activeIndex) item.classList.add("active");
-    item.innerHTML = `
+    button.innerHTML = `
       <div class="meta">
-        <span class="sev ${finding.severity}">${finding.severity}</span>
+        <span class="sev ${finding.severity}"><span class="sev-mark" aria-hidden="true"></span>${severityLabel(finding.severity)}</span>
         <span>${escapeHtml(group.map((entry) => entry.ruleId).join(" · "))}</span>
-        <span>${finding.line}:${finding.column}</span>
+        <span>${finding.line}줄 ${finding.column}열</span>
       </div>
       <h3>${escapeHtml(finding.description)}</h3>
       <p>${escapeHtml(finding.matchedText)}</p>
       <p>${escapeHtml(finding.reason)}</p>
       <p>제안: ${finding.suggestions.map(escapeHtml).join(" · ")}</p>
     `;
-    item.addEventListener("click", () => {
-      activeIndex = groupIndex;
-      editor.focus();
-      editor.setSelectionRange(finding.index, finding.index + finding.length);
-      view = "marks";
-      syncView();
-      render();
-      document.getElementById(`m-${groupIndex}`)?.scrollIntoView({ block: "center" });
-    });
+    button.addEventListener("click", () => jumpTo(groupIndex, finding.index, finding.length));
+    item.append(button);
     list.append(item);
   });
 }
 
-function renderMarks(result: LintResult) {
+function jumpTo(groupIndex: number, index: number, length: number) {
+  activeIndex = groupIndex;
+  editor.focus();
+  editor.setSelectionRange(index, index + length);
+  view = "marks";
+  syncView();
+  render();
+  const mark = document.getElementById(`m-${groupIndex}`);
+  mark?.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+}
+
+function renderMarks(result: ReturnType<typeof lintDraft>) {
   marks.replaceChildren();
   const text = result.text;
   if (result.findings.length === 0) {
@@ -95,17 +109,27 @@ function renderMarks(result: LintResult) {
     if (!finding) return;
     const start = Math.min(...group.map((entry) => entry.index));
     const end = Math.max(...group.map((entry) => entry.index + entry.length));
-    if (start > cursor) {
-      frag.append(text.slice(cursor, start));
-    }
+    if (start > cursor) frag.append(text.slice(cursor, start));
     const mark = document.createElement("mark");
     mark.className = finding.severity;
     mark.id = `m-${groupIndex}`;
+    mark.tabIndex = 0;
+    mark.setAttribute(
+      "aria-label",
+      `${severityLabel(finding.severity)} ${group.map((entry) => entry.ruleId).join(", ")}`,
+    );
     mark.title = group.map((entry) => `${entry.ruleId}: ${entry.description}`).join(" · ");
     mark.textContent = text.slice(start, end);
-    mark.addEventListener("click", () => {
+    const activate = () => {
       activeIndex = groupIndex;
       render();
+    };
+    mark.addEventListener("click", activate);
+    mark.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        activate();
+      }
     });
     frag.append(mark);
     cursor = end;
@@ -114,9 +138,9 @@ function renderMarks(result: LintResult) {
   marks.append(frag);
 }
 
-function renderDiff(result: LintResult) {
+function renderDiff(result: ReturnType<typeof lintDraft>) {
   const canned = samples[sampleKey]?.after;
-  const fixed = canned ? null : applyFixes(result.text, result.findings, { style: currentStyle() });
+  const fixed = canned ? null : applyFixes(result.text, result.findings, { style: formal() ? "formal" : "default" });
   const after = canned ?? fixed?.text ?? result.text;
   const noteParts: string[] = [];
   if (!canned && result.findings.length > 0) {
@@ -129,11 +153,11 @@ function renderDiff(result: LintResult) {
     "afterbegin",
     `<div class="diff-grid">
       <div class="diff-col">
-        <h3>before</h3>
+        <h3>고치기 전</h3>
         <div class="before${result.findings.length ? " dirty" : ""}">${escapeHtml(result.text)}</div>
       </div>
       <div class="diff-col">
-        <h3>after</h3>
+        <h3>고친 뒤</h3>
         <div class="after">${escapeHtml(after)}</div>
         ${note}
       </div>
@@ -141,34 +165,8 @@ function renderDiff(result: LintResult) {
   );
 }
 
-function clusterFindings(findings: Finding[]): Finding[][] {
-  const sorted = [...findings].sort(
-    (a, b) => a.index - b.index || SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity],
-  );
-  const groups: Finding[][] = [];
-  for (const finding of sorted) {
-    const hit = groups.find((group) => group.some((other) => nestedOverlap(other, finding)));
-    if (hit) {
-      if (!hit.some((other) => other.ruleId === finding.ruleId)) hit.push(finding);
-    } else groups.push([finding]);
-  }
-  return groups;
-}
-
-/** Merge when the shorter span sits inside the longer one (same phrase, not a whole paragraph). */
-function nestedOverlap(a: Finding, b: Finding): boolean {
-  const start = Math.max(a.index, b.index);
-  const end = Math.min(a.index + a.length, b.index + b.length);
-  const overlapLen = Math.max(0, end - start);
-  const shorter = Math.min(a.length, b.length);
-  return shorter > 0 && overlapLen >= shorter;
-}
-
 function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
 
 function syncView() {
@@ -178,7 +176,18 @@ function syncView() {
   document.querySelectorAll<HTMLButtonElement>(".modes button").forEach((button) => {
     button.classList.toggle("on", button.dataset.view === view);
     button.setAttribute("aria-selected", String(button.dataset.view === view));
+    button.tabIndex = button.dataset.view === view ? 0 : -1;
   });
+}
+
+function scheduleLint(kind: ReturnType<typeof lintTrigger>) {
+  if (kind === "skip") return;
+  window.clearTimeout(timer);
+  if (kind === "now") {
+    render();
+    return;
+  }
+  timer = window.setTimeout(render, LINT_DEBOUNCE_MS);
 }
 
 document.querySelectorAll<HTMLButtonElement>("[data-sample]").forEach((button) => {
@@ -187,30 +196,86 @@ document.querySelectorAll<HTMLButtonElement>("[data-sample]").forEach((button) =
     const sample = samples[sampleKey];
     if (!sample) return;
     editor.value = sample.text;
-    document.querySelectorAll("[data-sample]").forEach((node) => node.classList.toggle("on", node === button));
+    document.querySelectorAll<HTMLButtonElement>("[data-sample]").forEach((node) => {
+      node.classList.toggle("on", node === button);
+      node.setAttribute("aria-pressed", String(node === button));
+    });
     activeIndex = null;
     render();
   });
 });
 
-document.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((button) => {
+const modeButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-view]")];
+modeButtons.forEach((button) => {
   button.addEventListener("click", () => {
     view = (button.dataset.view as typeof view) ?? "edit";
     syncView();
   });
+  button.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    const index = modeButtons.indexOf(button);
+    const next = event.key === "ArrowRight" ? (index + 1) % modeButtons.length : (index - 1 + modeButtons.length) % modeButtons.length;
+    const target = modeButtons[next];
+    if (!target) return;
+    view = (target.dataset.view as typeof view) ?? "edit";
+    syncView();
+    target.focus();
+  });
 });
 
 styleFormal.addEventListener("change", () => {
+  styleFormal.setAttribute("aria-checked", String(styleFormal.checked));
   render();
 });
 
-editor.addEventListener("input", () => {
+applyBtn.addEventListener("click", () => {
+  const fixed = applyDraftFixes(editor.value, formal());
+  editor.value = fixed.text;
   sampleKey = "custom";
-  document.querySelectorAll("[data-sample]").forEach((node) => node.classList.remove("on"));
-  window.clearTimeout(timer);
-  timer = window.setTimeout(render, 80);
+  clearSample();
+  live.textContent = `안전한 치환 ${fixed.applied}회를 편집기에 넣었습니다. 원본 파일은 바뀌지 않습니다.`;
+  render();
 });
+
+copyBtn.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(editor.value);
+    live.textContent = "현재 글을 클립보드에 복사했습니다.";
+  } catch {
+    live.textContent = "복사에 실패했습니다. 텍스트를 직접 선택해 복사하세요.";
+  }
+});
+
+themeBtn.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  themeBtn.setAttribute("aria-pressed", String(next === "dark"));
+  themeBtn.textContent = next === "dark" ? "밝은 화면" : "어두운 화면";
+});
+
+editor.addEventListener("compositionstart", () => {
+  composing = true;
+});
+editor.addEventListener("compositionend", () => {
+  composing = false;
+  scheduleLint(lintTrigger({ type: "compositionend" }, false));
+});
+editor.addEventListener("input", (event) => {
+  sampleKey = "custom";
+  clearSample();
+  const composingNow = event instanceof InputEvent ? event.isComposing : composing;
+  scheduleLint(lintTrigger({ type: "input", isComposing: composingNow }, composing || composingNow));
+});
+
+function clearSample() {
+  document.querySelectorAll<HTMLButtonElement>("[data-sample]").forEach((node) => {
+    node.classList.remove("on");
+    node.setAttribute("aria-pressed", "false");
+  });
+}
 
 editor.value = samples.ai?.text ?? "";
 syncView();
+styleFormal.setAttribute("aria-checked", String(styleFormal.checked));
 render();

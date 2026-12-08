@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- `--help` 첫 예시는 `node packages/cli/dist/bin.js examples/readme.txt`. README 선택 `cd packages/cli && npm link` 후 `kotone` 명령을 CI가 검증
+- 규칙 id는 대소문자 무시 (`kt004`=`KT004`). `--disable`·rc·`explain_rule`
+- CLI `--fix`와 MCP `apply_fixes`가 원본 끝 개행을 같게 보존
+- `apply_fixes`에 `return: text|diff`(기본 text). 긴 문서는 diff(줄 번호·전후만)
+- 웹 데모: 360px~데스크톱, 44px 터치, 키보드·포커스·aria-live, 심각도 텍스트+도형, 다크 모드, reduced-motion, IME compositionend, 디바운스, 서버 미전송 안내, 격식체·고침 적용·복사. Playwright+axe CI. Pages 워크플로는 비활성
 - 깨진 `.kotonerc.json`은 경로·줄·열 한국어 오류와 종료 2. 없는 규칙 id(`--disable`·rc)는 비슷한 id 제안과 종료 2. 알 수 없는 rc 키는 경고
 - `--format json` 오류는 stdout에 `{"error":{"code","message"}}` (종료 2). `json-report.schema.json` oneOf
 - JSON `column`은 유니코드 코드포인트(1부터). 에디터용 `columnUtf16`/`endColumnUtf16`. 이모지 테스트

@@ -36,18 +36,18 @@ export interface CliOptions {
 const HELP = `kotone — 자연스러운 한국어 글쓰기 도구
 
 사용법:
-  kotone examples/readme.txt
   node packages/cli/dist/bin.js examples/readme.txt
-  kotone --json examples/readme.txt
-  echo '교육에 있어서 신뢰가 중요하다.' | kotone
-  kotone mcp
+  kotone examples/readme.txt
+  node packages/cli/dist/bin.js --json examples/readme.txt
+  echo '교육에 있어서 신뢰가 중요하다.' | node packages/cli/dist/bin.js --stdin
+  node packages/cli/dist/bin.js mcp
 
 예시:
-  kotone examples/readme.txt                 # 파일을 검사합니다
-  kotone --fix examples/readme.txt           # 안전한 자동 치환만 표준출력 (원본은 그대로)
-  kotone --fix --dry-run examples/readme.txt # 미리보기. 원본 파일은 바꾸지 않습니다
-  kotone --style formal examples/readme.txt  # 공문·기사 모드
-  kotone --help                              # 이 도움말
+  node packages/cli/dist/bin.js examples/readme.txt           # 파일을 검사합니다
+  node packages/cli/dist/bin.js --fix examples/readme.txt     # 안전한 자동 치환만 표준출력 (원본은 그대로)
+  node packages/cli/dist/bin.js --fix --dry-run examples/readme.txt
+  node packages/cli/dist/bin.js --style formal examples/readme.txt
+  kotone examples/readme.txt                                 # packages/cli 에서 npm link 한 뒤
 
 옵션:
   --json                 JSON 출력 (CI·에디터용)
@@ -394,7 +394,7 @@ function report(
     const fixed = applyFixes(text, result.findings, lintOpts);
     if (options.dryRun) io.stderr.write("dry-run: 원본 파일은 바꾸지 않습니다.\n");
     if (fixed.warning) io.stderr.write(`warning: ${fixed.warning}\n`);
-    io.stdout.write(fixed.text.endsWith("\n") || text.length === 0 ? fixed.text : `${fixed.text}\n`);
+    io.stdout.write(fixed.text);
     return 0;
   }
   if (options.json) {

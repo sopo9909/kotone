@@ -1,8 +1,8 @@
-name: GitHub Pages
+# GitHub Pages 초안. 저장소가 private이라 자동 배포는 켜지 않습니다.
+# 공개·비용은 호영님 확인 후에만 workflow_dispatch 의 if 를 제거하세요.
+name: GitHub Pages (disabled)
 
 on:
-  push:
-    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   build:
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +35,7 @@ jobs:
           path: apps/web/dist
 
   deploy:
+    if: false
     needs: build
     runs-on: ubuntu-latest
     environment:

@@ -5,7 +5,7 @@ export interface IgnoredSpan {
 }
 
 const DISABLE_NEXT =
-  /<!--\s*kotone-disable-next-line(?:\s+([A-Z0-9,.\-\s]+))?\s*-->/g;
+  /<!--\s*kotone-disable-next-line(?:\s+([A-Za-z0-9,.\-\s]+))?\s*-->/g;
 
 export function ignoredSpans(text: string): IgnoredSpan[] {
   const spans: IgnoredSpan[] = [];
@@ -54,7 +54,7 @@ function addDisableNextLine(spans: IgnoredSpan[], text: string): void {
     spans.push({
       start: nextStart,
       end: nextEnd,
-      rules: ids.length === 0 ? "all" : new Set(ids),
+      rules: ids.length === 0 ? "all" : new Set(ids.map((id) => id.toLowerCase())),
     });
   }
 }
@@ -67,7 +67,7 @@ export function spanIsIgnored(start: number, end: number, ruleId: string, spans:
   for (const span of spans) {
     if (end <= span.start || start >= span.end) continue;
     if (span.rules === "all") return true;
-    if (span.rules.has(ruleId)) return true;
+    if (span.rules.has(ruleId.toLowerCase())) return true;
   }
   return false;
 }
