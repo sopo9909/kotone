@@ -1,0 +1,28 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT025",
+  "name": "pilyoseong",
+  "category": "translationese",
+  "severity": "warning",
+  "description": "‘필요성이 있다’",
+  "reason": "there is a need to의 직역입니다. ‘해야 한다’, ‘필요하다’가 짧습니다.",
+  "suggestions": [
+    "개선해야 한다",
+    "바꿀 필요가 있다"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "필요성이 있|에 대한 필요성|[가-힣]+의 필요성",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "개선의 필요성이 있다.",
+      "변경할 필요성이 있습니다."
+    ],
+    "miss": [
+      "필요하면 연락해.",
+      "필요한 물건만 가져가."
+    ]
+  }
+}

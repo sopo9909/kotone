@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kotone 프롬프트 팩</title>
+    <meta
+      name="description"
+      content="설치 없이 ChatGPT, Gemini, Claude에 붙여 넣는 한국어 문장 교정 프롬프트"
+    />
+    <style>
+      body {
+        margin: 0 auto;
+        max-width: 44rem;
+        padding: 2rem 1.25rem 4rem;
+        font-family: Pretendard, "Apple SD Gothic Neo", sans-serif;
+        background: #f3ecdf;
+        color: #1c1714;
+        line-height: 1.65;
+      }
+      a { color: #b33a2b; }
+      pre {
+        background: #1c1714;
+        color: #f3ecdf;
+        padding: 1rem;
+        overflow: auto;
+        white-space: pre-wrap;
+      }
+      h1 { font-family: "Noto Serif KR", serif; }
+    </style>
+  </head>
+  <body>
+    <p><a href="./">← 데모</a></p>
+    <h1>프롬프트 팩</h1>
+    <p>저장소 <a href="https://github.com/sopo9909/kotone/tree/master/prompts">prompts/</a>와 같은 내용입니다. 블록 전체를 복사하세요.</p>
+    <h2>공통</h2>
+    <pre id="p">당신은 한국어 산문 편집자입니다. 목표는 번역투와 상투적인 문장을 줄여, 사람이 소리 내어 읽어도 자연스러운 글로 다듬는 것입니다.
+
+하지 말 것:
+- 뜻을 부풀리거나 새로운 사실을 넣지 않습니다.
+- 영어 구조(about, through, in terms of, not only but also, there is a need)를 직역한 투를 남기지 않습니다.
+- ‘결론적으로’, ‘요약하자면’, ‘이 글에서는’, ‘다음과 같은’, ‘다양한 측면’, ‘핵심적인’, ‘라고 할 수 있습니다’로 습관처럼 시작하거나 끝내지 않습니다.
+- 대명사 ‘그녀/그들’을 영어처럼 반복하지 않습니다.
+- 이중 피동(되어지다), ‘하는 것이 가능하다’, ‘필요성이 있다’, ‘에 있어서’, ‘의 경우’를 쓰지 않습니다.
+- AI 탐지기, 점수, 우회, 숨김을 언급하지 않습니다.
+
+할 것:
+- 행위자를 주어로 올리고, 명사+하다 남용을 동사로 바꿉니다.
+- 한 문장에 정보 하나를 남기고, 수식어는 가장 센 것만 둡니다.
+- 고친 이유와 대안을 짧게 한국어로 밝힙니다.
+
+출력 형식:
+1) 고친 글
+2) 항목 목록: [원문 구절] → [고친 구절] — 이유
+3) 손대지 않은 문장과 그 이유 (이미 자연스러운 경우)
+
+사용자가 글을 주면 위 형식으로만 답하세요.</pre>
+  </body>
+</html>

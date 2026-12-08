@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kotone — 자연스러운 한국어 글쓰기</title>
+    <meta
+      name="description"
+      content="번역투와 어색한 문장을 찾아 이유를 설명합니다. 규칙 기반, 설치 없이 브라우저에서 바로."
+    />
+    <meta name="theme-color" content="#f3ecdf" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="kotone — 자연스러운 한국어 글쓰기" />
+    <meta
+      property="og:description"
+      content="번역투와 어색한 문장을 찾아 고칩니다. 규칙 기반 린터 · 웹 데모 · MCP."
+    />
+    <meta property="og:image" content="https://sopo9909.github.io/kotone/og.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:site_name" content="kotone" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="kotone — 자연스러운 한국어 글쓰기" />
+    <meta
+      name="twitter:description"
+      content="번역투와 어색한 문장을 찾아 이유를 설명합니다."
+    />
+    <meta name="twitter:image" content="https://sopo9909.github.io/kotone/og.png" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#editor">본문으로</a>
+    <header class="top">
+      <div class="brand">
+        <span class="seal" aria-hidden="true">고</span>
+        <div>
+          <p class="wordmark">kotone</p>
+          <p class="tag">자연스러운 한국어 글쓰기 도구</p>
+        </div>
+      </div>
+      <nav>
+        <a href="https://github.com/sopo9909/kotone">GitHub</a>
+        <a href="https://github.com/sopo9909/kotone#설치">설치</a>
+        <a href="./prompts.html">프롬프트</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>번역투를 찾아, <em>읽히는 글</em>로.</h1>
+        <p>
+          학생, 블로거, 마케터, 자소서 작성자를 위한 규칙 기반 린터입니다. 네트워크도
+          모델도 필요 없습니다. 문장을 붙이면 위치, 이유, 대안이 바로 나옵니다.
+        </p>
+      </section>
+
+      <section class="toolbar">
+        <div class="samples" role="group" aria-label="예시 글">
+          <button type="button" data-sample="ai" class="on">생성문 예시</button>
+          <button type="button" data-sample="cover">자소서</button>
+          <button type="button" data-sample="blog">블로그</button>
+          <button type="button" data-sample="natural">자연스러운 글</button>
+        </div>
+        <div class="modes" role="tablist" aria-label="보기">
+          <button type="button" role="tab" data-view="edit" class="on" aria-selected="true">편집</button>
+          <button type="button" role="tab" data-view="marks" aria-selected="false">하이라이트</button>
+          <button type="button" role="tab" data-view="diff" aria-selected="false">교정 전후</button>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="pane write">
+          <label class="sr" for="editor">한국어 원고</label>
+          <textarea id="editor" spellcheck="false"></textarea>
+          <div id="marks" class="marks" hidden></div>
+          <div id="diff" class="diff" hidden></div>
+          <p class="hint" id="status"></p>
+        </div>
+        <aside class="pane findings" aria-live="polite">
+          <header>
+            <h2>찾기</h2>
+            <p id="counts"></p>
+          </header>
+          <ol id="list"></ol>
+        </aside>
+      </section>
+    </main>
+
+    <footer>
+      <p>규칙 기반 · 완전 클라이언트 · MIT · <a href="https://github.com/sopo9909/kotone">sopo9909/kotone</a></p>
+      <p class="fine">
+        kotone은 글을 더 읽기 쉽게 다듬도록 돕습니다. AI 탐지기를 속이거나 우회하는 도구가 아닙니다.
+      </p>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

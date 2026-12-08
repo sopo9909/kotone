@@ -1,0 +1,28 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT024",
+  "name": "chogjeom",
+  "category": "translationese",
+  "severity": "info",
+  "description": "‘에 초점을 맞추다’",
+  "reason": "focus on의 직역입니다. ‘를 살피다’, ‘를 중심에 두다’, 주어를 그 대상으로 올리세요.",
+  "suggestions": [
+    "사용자를 살폈다",
+    "품질을 중심에 둔다"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "에 초점을 맞|에 중점을 둔?",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "사용자에 초점을 맞추었다.",
+      "품질에 중점을 둔다."
+    ],
+    "miss": [
+      "초점이 흐리다.",
+      "중점 학교로 지정됐다."
+    ]
+  }
+}

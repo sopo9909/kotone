@@ -1,0 +1,28 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT014",
+  "name": "e-uihae",
+  "category": "translationese",
+  "severity": "warning",
+  "description": "‘에 의해’ 피동 번역투",
+  "reason": "영어 by의 직역입니다. 행위자를 주어로 올리거나 ‘때문에/으로’로 바꾸면 능동이 됩니다. ‘에 의하면’(according to)은 제외합니다.",
+  "suggestions": [
+    "위원회가 결정했다",
+    "법으로 처벌된다"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "에 의하여|에 의해(?!면)",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "법에 의해 처벌된다.",
+      "위원회에 의하여 결정되었다."
+    ],
+    "miss": [
+      "뉴스에 의하면 내일 비가 온다.",
+      "덕분에 살았다."
+    ]
+  }
+}

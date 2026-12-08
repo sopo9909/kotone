@@ -1,0 +1,30 @@
+name: 새 규칙 제안
+description: 번역투·상투 표현을 규칙으로 추가하고 싶습니다
+title: "[rule] "
+labels: ["rule-proposal"]
+body:
+  - type: input
+    id: pattern
+    attributes:
+      label: 잡고 싶은 구문
+      placeholder: "~함에 따라"
+    validations:
+      required: true
+  - type: textarea
+    id: hits
+    attributes:
+      label: 걸려야 하는 예 (2개 이상)
+    validations:
+      required: true
+  - type: textarea
+    id: misses
+    attributes:
+      label: 걸리면 안 되는 예 (2개 이상)
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: 한국어로 된 짧은 이유와 대안
+    validations:
+      required: true

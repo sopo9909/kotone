@@ -1,0 +1,77 @@
+export type Severity = "error" | "warning" | "info";
+export type Category = "translationese" | "ai-style" | "redundancy";
+
+export type Matcher =
+  | { type: "regex"; pattern: string; flags?: string; skipIf?: string }
+  | { type: "density"; pattern: string; flags?: string; min: number }
+  | { type: "sentence-start"; pattern: string; flags?: string }
+  | { type: "punctuation"; items: Array<{ char: string; min: number }> }
+  | { type: "consecutive-ending"; ending: string; min: number }
+  | { type: "triple-list" };
+
+export type RuleFix = {
+  type: "replace";
+  pattern: string;
+  with: string;
+};
+
+export interface RuleSource {
+  id: string;
+  name: string;
+  category: Category;
+  severity: Severity;
+  description: string;
+  reason: string;
+  suggestions: string[];
+  matcher: Matcher;
+  fix?: RuleFix;
+  examples: {
+    hit: string[];
+    miss: string[];
+  };
+}
+
+export interface Location {
+  index: number;
+  length: number;
+  line: number;
+  column: number;
+  endLine: number;
+  endColumn: number;
+}
+
+export interface Finding extends Location {
+  ruleId: string;
+  name: string;
+  category: Category;
+  severity: Severity;
+  description: string;
+  reason: string;
+  suggestions: string[];
+  matchedText: string;
+  fix?: RuleFix;
+}
+
+export interface LintOptions {
+  disable?: string[];
+  only?: string[];
+}
+
+export interface LintStats {
+  error: number;
+  warning: number;
+  info: number;
+  total: number;
+}
+
+export interface LintResult {
+  findings: Finding[];
+  stats: LintStats;
+  text: string;
+}
+
+export const SEVERITY_RANK: Record<Severity, number> = {
+  error: 2,
+  warning: 1,
+  info: 0,
+};

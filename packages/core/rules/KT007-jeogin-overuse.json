@@ -1,0 +1,30 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT007",
+  "name": "jeogin-overuse",
+  "category": "redundancy",
+  "severity": "info",
+  "description": "‘~적인’ 남발",
+  "reason": "‘-적’ 파생 형용사가 한 문단에 반복되면 논문체·번역투로 굳습니다. 한두 개만 남기고 나머지는 풀어 쓰세요.",
+  "suggestions": [
+    "핵심만",
+    "효과 나는 방법",
+    "꾸준히"
+  ],
+  "matcher": {
+    "type": "density",
+    "pattern": "[가-힣]{1,8}적인",
+    "flags": "g",
+    "min": 3
+  },
+  "examples": {
+    "hit": [
+      "핵심적인 부분에서 효과적인 방법으로 지속적인 개선을 이룬다.",
+      "본질적인 문제와 부가적인 요소, 추가적인 부담이 겹쳤다."
+    ],
+    "miss": [
+      "전체적인 인상은 좋았다.",
+      "순간적인 실수였다."
+    ]
+  }
+}

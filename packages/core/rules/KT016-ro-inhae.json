@@ -1,0 +1,28 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT016",
+  "name": "ro-inhae",
+  "category": "translationese",
+  "severity": "info",
+  "description": "‘로 인해/인하여’ 번역투",
+  "reason": "due to/owing to의 직역 투가 많습니다. ‘때문에’, ‘바람에’, 원인 주어가 더 한국어답습니다.",
+  "suggestions": [
+    "폭우 때문에",
+    "실수로 데이터가 지워졌다"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "(?:으)?로 인하여|(?:으)?로 인해",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "폭우로 인해 경기가 취소됐다.",
+      "실수로 인하여 데이터가 지워졌다."
+    ],
+    "miss": [
+      "인과 관계를 따지자.",
+      "인혜 씨가 왔다."
+    ]
+  }
+}

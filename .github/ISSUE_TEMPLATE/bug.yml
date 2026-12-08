@@ -1,0 +1,33 @@
+name: 버그
+description: CLI, 웹 데모, MCP가 기대한 대로 동작하지 않습니다
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: 로그에 토큰·쿠키·비밀을 붙이지 마세요. 원고는 재현에 필요한 만큼만.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: 어디서
+      options: [CLI, 웹 데모, MCP, 규칙 엔진, 문서]
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 재현 방법
+      description: 입력 문장과 실행한 명령
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 / 실제
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 버전 또는 커밋
+      placeholder: 0.1.0

@@ -1,0 +1,30 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT006",
+  "name": "geunyeo-geudeul",
+  "category": "translationese",
+  "severity": "info",
+  "description": "‘그녀/그들’ 대명사 남용",
+  "reason": "한국어는 대명사를 자주 반복하지 않습니다. she/they를 옮기며 ‘그녀/그들’이 쌓이면 번역투로 읽힙니다. 이름·직위·생략이 더 자연스럽습니다.",
+  "suggestions": [
+    "이름이나 직위로 받기",
+    "주어 생략",
+    "그 사람들"
+  ],
+  "matcher": {
+    "type": "density",
+    "pattern": "그녀|그들",
+    "flags": "g",
+    "min": 2
+  },
+  "examples": {
+    "hit": [
+      "그녀는 말했다. 그녀는 곧 자리를 떴다.",
+      "그들은 동의했다. 그들은 다음 날 다시 모였다."
+    ],
+    "miss": [
+      "그녀는 창밖을 보았다.",
+      "그 사람은 자리를 떴다."
+    ]
+  }
+}

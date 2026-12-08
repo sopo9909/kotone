@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 문서와 규칙 목록
+    url: https://github.com/sopo9909/kotone/blob/master/README.md
+    about: 사용법, 규칙 표, 설치 경로
+  - name: 규칙 추가 방법
+    url: https://github.com/sopo9909/kotone/blob/master/CONTRIBUTING.md
+    about: JSON 규칙 파일 작성 안내

@@ -1,0 +1,29 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT020",
+  "name": "jegong",
+  "category": "ai-style",
+  "severity": "info",
+  "description": "‘서비스를 제공하다’ 상투 동사",
+  "reason": "provide a service의 직역·홍보 문장에서 흔합니다. ‘연다’, ‘보내다’, ‘돕다’, 대상이 받는 말로 바꾸면 구체적입니다.",
+  "suggestions": [
+    "안내한다",
+    "기능을 갖추었다",
+    "기회를 준다"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "(?:서비스|정보|기능|경험|기회|솔루션|콘텐츠|가치)[을를] 제공",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "서비스를 제공합니다.",
+      "정보를 제공하였다."
+    ],
+    "miss": [
+      "자료를 건넸다.",
+      "밥을 차렸다."
+    ]
+  }
+}

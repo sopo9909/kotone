@@ -1,0 +1,41 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT012",
+  "name": "emdash-colon",
+  "category": "ai-style",
+  "severity": "info",
+  "description": "엠대시(—)와 콜론(:) 남발",
+  "reason": "한국어 산문에서 엠대시는 거의 쓰지 않으며, 콜론도 영어식 소개 투로 겹치면 어색합니다. 쉼표·마침표·줄바꿈으로 나누세요.",
+  "suggestions": [
+    "쉼표로 나누기",
+    "문장을 둘로 쪼개기",
+    "괄호"
+  ],
+  "matcher": {
+    "type": "punctuation",
+    "items": [
+      {
+        "char": "—",
+        "min": 1
+      },
+      {
+        "char": "–",
+        "min": 1
+      },
+      {
+        "char": ":",
+        "min": 3
+      }
+    ]
+  },
+  "examples": {
+    "hit": [
+      "요약하면 — 결과는 이렇다.",
+      "포인트: 하나: 둘: 셋."
+    ],
+    "miss": [
+      "12:30에 만나자.",
+      "제목: 서론"
+    ]
+  }
+}

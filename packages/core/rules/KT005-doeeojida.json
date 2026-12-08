@@ -1,0 +1,35 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT005",
+  "name": "doeeojida",
+  "category": "translationese",
+  "severity": "error",
+  "description": "‘되어지다’ 이중 피동",
+  "reason": "‘되다’ 자체가 피동인데 ‘-어지다’를 겹치면 이중 피동입니다. ‘되다/된다/되었다’로 줄이세요.",
+  "suggestions": [
+    "된다",
+    "되었다",
+    "되고 있다"
+  ],
+  "fix": {
+    "type": "replace",
+    "pattern": "되어지",
+    "with": "되"
+  },
+  "matcher": {
+    "type": "regex",
+    "pattern": "되어진|되어지|되어져|되어졌",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "기록이 되어진다.",
+      "문제가 되어지고 있다.",
+      "결정되어졌다."
+    ],
+    "miss": [
+      "문제가 되었다.",
+      "기록이 된다."
+    ]
+  }
+}
