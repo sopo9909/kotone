@@ -6,12 +6,40 @@ const GANEUNG_ENDINGS: Array<[string, string]> = [
   ["가능합니다", " 수 있습니다"],
   ["가능하였다", " 수 있었다"],
   ["가능했다", " 수 있었다"],
+  ["가능하지만", " 수 있지만"],
+  ["가능하면", " 수 있으면"],
+  ["가능하도록", " 수 있도록"],
   ["가능하다", " 수 있다"],
   ["가능해요", " 수 있어요"],
   ["가능하며", " 수 있으며"],
   ["가능하고", " 수 있고"],
   ["가능해", " 수 있어"],
 ];
+
+const GANEUNG_ENDING_RE =
+  /가능(?:하였습니다|했습니다|합니다|하였다|했다|하지만|하면|하도록|하다|해요|하며|하고|해)$/;
+
+/** ㄷ·ㅂ·ㅅ·르 불규칙: 을/ㄹ 수 활용. 자동 치환은 하지 않고 제안에만 쓴다. */
+const IRREGULAR_EUL_SU: Record<string, string> = {
+  듣: "들을",
+  걷: "걸을",
+  묻: "물을",
+  싣: "실을",
+  돕: "도울",
+  굽: "구울",
+  짓: "지을",
+  잇: "이을",
+  낫: "나을",
+  붓: "부을",
+  부르: "부를",
+  자르: "자를",
+  모르: "모를",
+  오르: "오를",
+  흐르: "흐를",
+  고르: "고를",
+  누르: "누를",
+  기르: "기를",
+};
 
 const HANGUL_BASE = 0xac00;
 const HANGUL_LAST = 0xd7a3;
@@ -44,14 +72,20 @@ function applyReplace(slice: string, finding: Finding, fix: Extract<RuleFix, { t
   return { start: finding.index, end: finding.index + finding.length, replacement: replaced };
 }
 
-/**
- * ‘V는 것이 가능하다’ → ‘Vㄹ/을 수 있다’.
- * ㄷ·ㅂ·ㅅ·ㅎ 불규칙, 르 불규칙은 자동 치환하지 않고 제안만 남긴다.
- */
-export function conjugateGaneunghada(text: string, finding: Finding): AppliedFix | null {
+interface GaneungParse {
+  start: number;
+  end: number;
+  su: string;
+  prefix: string;
+  stem: string;
+  haType: boolean;
+  regular: string | null;
+  irregular: string | null;
+}
+
+function parseGaneunghada(text: string, finding: Finding): GaneungParse | null {
   const match = finding.matchedText;
-  const ending = match.match(/가능(?:하였습니다|했습니다|합니다|하였다|했다|하다|해요|하며|하고|해)$/);
-  if (!ending) return null;
+  if (!GANEUNG_ENDING_RE.test(match)) return null;
   const su = GANEUNG_ENDINGS.find(([from]) => match.endsWith(from))?.[1];
   if (!su) return null;
 
@@ -59,7 +93,12 @@ export function conjugateGaneunghada(text: string, finding: Finding): AppliedFix
     return {
       start: finding.index,
       end: finding.index + match.length,
-      replacement: `할${su}`,
+      su,
+      prefix: "",
+      stem: "하",
+      haType: true,
+      regular: "할",
+      irregular: null,
     };
   }
 
@@ -69,16 +108,43 @@ export function conjugateGaneunghada(text: string, finding: Finding): AppliedFix
 
   const before = text.slice(0, finding.index);
   const prefix = before.match(/([가-힣]*)$/)?.[1] ?? "";
-  // ‘신청하는 것’은 매치가 ‘하는 것이’부터라 어간은 prefix+하.
   const stem = haType ? `${prefix}하` : prefix;
   if (!stem) return null;
-  const conjugated = toEulSuStem(stem);
-  if (!conjugated) return null;
   return {
     start: finding.index - prefix.length,
     end: finding.index + match.length,
-    replacement: conjugated + su,
+    su,
+    prefix,
+    stem,
+    haType,
+    regular: toEulSuStem(stem),
+    irregular: IRREGULAR_EUL_SU[stem] ?? null,
   };
+}
+
+/**
+ * ‘V는 것이 가능하다’ → ‘Vㄹ/을 수 있다’.
+ * 규칙 활용만 자동 치환한다. 불규칙은 제안에만 활용표를 쓴다.
+ */
+export function conjugateGaneunghada(text: string, finding: Finding): AppliedFix | null {
+  const parsed = parseGaneunghada(text, finding);
+  if (!parsed?.regular) return null;
+  return {
+    start: parsed.start,
+    end: parsed.end,
+    replacement: parsed.regular + parsed.su,
+  };
+}
+
+/** 카드·CLI 제안. 일반 예문 ‘신청할 수 있다’로 대체하지 않는다. */
+export function suggestGaneunghada(text: string, finding: Finding): string | null {
+  const parsed = parseGaneunghada(text, finding);
+  if (!parsed) return null;
+  if (parsed.regular) return parsed.regular + parsed.su;
+  if (parsed.irregular) return parsed.irregular + parsed.su;
+  if (parsed.haType && parsed.prefix) return `${parsed.prefix}할${parsed.su}`;
+  if (parsed.stem) return `${parsed.stem}할${parsed.su}`;
+  return `할${parsed.su}`;
 }
 
 export function toEulSuStem(stem: string): string | null {

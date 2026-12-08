@@ -1,5 +1,5 @@
 import { ruleSources } from "./catalog.js";
-import { applyFindingFix } from "./fixes.js";
+import { applyFindingFix, suggestGaneunghada } from "./fixes.js";
 import { runMatcher } from "./matchers.js";
 import { spanToLocation } from "./text.js";
 import type {
@@ -56,7 +56,8 @@ export function lint(text: string, options: LintOptions = {}): LintResult {
       };
       if (rule.fix?.type === "ganeunghada") {
         const change = applyFindingFix(text, finding);
-        if (change) finding.suggestions = [change.replacement];
+        const suggestion = change?.replacement ?? suggestGaneunghada(text, finding);
+        if (suggestion) finding.suggestions = [suggestion];
       }
       findings.push(finding);
     }
