@@ -67,6 +67,22 @@ describe("KT004 auto-fix conjugation", () => {
     const fixed = applyFixes(text, lint(text, { only: ["KT004"] }).findings);
     expect(fixed.text).toBe("할 수 있다.");
   });
+
+  it("flags and fixes connective 가능하며", () => {
+    const text = "추출하는 것이 가능하며 저장한다.";
+    const result = lint(text, { only: ["KT004"] });
+    expect(result.findings).toHaveLength(1);
+    const fixed = applyFixes(text, result.findings);
+    expect(fixed.text).toBe("추출할 수 있으며 저장한다.");
+  });
+
+  it("flags and fixes connective 가능하고", () => {
+    const text = "변경하는 것이 가능하고 되돌린다.";
+    const result = lint(text, { only: ["KT004"] });
+    expect(result.findings).toHaveLength(1);
+    const fixed = applyFixes(text, result.findings);
+    expect(fixed.text).toBe("변경할 수 있고 되돌린다.");
+  });
 });
 
 describe("KT005 auto-fix conjugation", () => {

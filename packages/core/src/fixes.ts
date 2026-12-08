@@ -8,6 +8,8 @@ const GANEUNG_ENDINGS: Array<[string, string]> = [
   ["가능했다", " 수 있었다"],
   ["가능하다", " 수 있다"],
   ["가능해요", " 수 있어요"],
+  ["가능하며", " 수 있으며"],
+  ["가능하고", " 수 있고"],
   ["가능해", " 수 있어"],
 ];
 
@@ -48,7 +50,7 @@ function applyReplace(slice: string, finding: Finding, fix: Extract<RuleFix, { t
  */
 export function conjugateGaneunghada(text: string, finding: Finding): AppliedFix | null {
   const match = finding.matchedText;
-  const ending = match.match(/가능(?:하였습니다|했습니다|합니다|하였다|했다|하다|해요|해)$/);
+  const ending = match.match(/가능(?:하였습니다|했습니다|합니다|하였다|했다|하다|해요|하며|하고|해)$/);
   if (!ending) return null;
   const su = GANEUNG_ENDINGS.find(([from]) => match.endsWith(from))?.[1];
   if (!su) return null;
