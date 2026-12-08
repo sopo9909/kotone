@@ -36,8 +36,8 @@ Cursor / Claude Desktop에 그대로 붙일 JSON은 [`examples/mcp.json`](../exa
 | --- | --- | --- |
 | `lint_korean_text` | `text` (string), `disable` (string[], 선택), `only` (string[], 선택), `style` (`default`\|`formal`, 선택), `fix` (boolean, 선택) | 텍스트를 검사합니다. `summary`(예: `1건 (error 1, warning 0, info 0)`)와 findings(위치, 규칙 id, 한국어 이유, 대안)를 반환합니다. 글을 바로 고치지 말고 이 결과를 인용한 뒤 제안하세요. `column`은 유니코드 코드포인트, `columnUtf16`은 에디터 UTF-16입니다. `style=formal`은 법률·공문·기사에서 KT001·002·014·015·016·018을 info로 낮추고, 공문 머리·신문 원인 관용구는 숨깁니다. `disable`은 건너뛸 규칙 id 배열입니다. `fix=true`면 CLI `--fix`와 같은 `applyFixes` 루프(KT005→KT004, 안정될 때까지 최대 5회)로 `fixedText`를 붙입니다. 빈 문자열·잘못된 인자는 `isError`와 한국어 이유입니다. |
 | `list_korean_rules` | 없음 | 규칙 목록(id, 심각도, 설명)을 반환합니다. |
-| `apply_fixes` | `text` (string), `disable` (string[], 선택), `style` (선택) | CLI `--fix`와 같은 안전한 치환만 적용합니다. `fixedText`를 제안하고 원본 파일을 덮어쓰지 마세요. |
-| `explain_rule` | `id` (string) | 규칙 하나의 한국어 이유, 제안, hit/miss 예문. 없는 id는 비슷한 규칙을 알려 줍니다. |
+| `apply_fixes` | `text` (string), `disable` (string[], 선택), `style` (선택), `return` (`text`\|`diff`, 기본 `text`) | CLI `--fix`와 같은 안전한 치환만 적용합니다. 기본은 `fixedText`. 긴 문서는 `return=diff`로 바뀐 구간의 줄 번호와 전후 문자열만 받으세요. 원본 파일을 덮어쓰지 마세요. |
+| `explain_rule` | `id` (string) | 규칙 하나의 한국어 이유, 제안, hit/miss 예문. id는 대소문자를 가리지 않습니다 (`kt004`=`KT004`). 없는 id는 비슷한 규칙을 알려 줍니다. |
 
 프롬프트: `kotone으로 다듬기` (`text` 인자). 안내문은 [`prompts/mcp.md`](../prompts/mcp.md). 실제 도구 출력은 [`examples/mcp-session.json`](../examples/mcp-session.json)이며 README 대화 예시와 테스트가 같습니다.
 

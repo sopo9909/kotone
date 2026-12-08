@@ -22,6 +22,7 @@
     "build:packages": "npm run build -w @kotone/core && npm run build -w @kotone/mcp && npm run build -w @kotone/cli",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:web": "playwright test",
     "typecheck": "npm run typecheck -w @kotone/core && npm run typecheck -w @kotone/mcp && npm run typecheck -w @kotone/cli",
     "lint": "npm run typecheck && node scripts/check-repo.mjs",
     "demo": "npm run dev -w @kotone/web",
@@ -37,7 +38,9 @@
     "node": ">=18.18"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@changesets/cli": "^2.29.0",
+    "@playwright/test": "^1.65.2",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^22.10.0",
     "tsup": "^8.4.0",

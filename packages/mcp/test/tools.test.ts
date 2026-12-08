@@ -71,6 +71,34 @@ describe("MCP tools for agents", () => {
     expect(payload.summary).toMatch(/치환/);
   });
 
+  it("apply_fixes preserves a missing trailing newline", async () => {
+    const mcp = await dispatchTool(TOOL_APPLY, { text: "신청하는 것이 가능하다." });
+    const payload = JSON.parse(textOf(mcp)) as { fixedText: string };
+    expect(payload.fixedText).toBe("신청할 수 있다.");
+  });
+
+  it("apply_fixes return=diff yields line hunks without the full text", async () => {
+    const mcp = await dispatchTool(TOOL_APPLY, {
+      text: "오늘은 맑다.\n신청하는 것이 가능하다.\n",
+      return: "diff",
+    });
+    expect(mcp.isError).toBeFalsy();
+    const payload = JSON.parse(textOf(mcp)) as {
+      return: string;
+      hunks: Array<{ line: number; before: string; after: string }>;
+      fixedText?: string;
+    };
+    expect(payload.return).toBe("diff");
+    expect(payload.fixedText).toBeUndefined();
+    expect(payload.hunks).toEqual([{ line: 2, before: "신청하는 것이 가능하다.", after: "신청할 수 있다." }]);
+  });
+
+  it("explain_rule accepts kt004", async () => {
+    const mcp = await dispatchTool(TOOL_EXPLAIN, { id: "kt004" });
+    expect(mcp.isError).toBeFalsy();
+    expect(JSON.parse(textOf(mcp)).id).toBe("KT004");
+  });
+
   it("explain_rule returns Korean reason and examples for KT004", async () => {
     const mcp = await dispatchTool(TOOL_EXPLAIN, { id: "KT004" });
     expect(mcp.isError).toBeFalsy();

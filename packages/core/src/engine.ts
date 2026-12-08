@@ -21,23 +21,21 @@ export function listRules(): RuleSource[] {
 }
 
 export function getRule(id: string): RuleSource | undefined {
-  return ruleSources.find((rule) => rule.id === id || rule.name === id);
+  const key = id.trim().toLowerCase();
+  if (!key) return undefined;
+  return ruleSources.find((rule) => rule.id.toLowerCase() === key || rule.name.toLowerCase() === key);
 }
 
 function selectedRules(options: LintOptions = {}): RuleSource[] {
-  const disable = new Set((options.disable ?? []).map(normalizeId));
-  const only = options.only?.map(normalizeId);
+  const disable = new Set((options.disable ?? []).map((value) => value.trim().toLowerCase()));
+  const only = options.only?.map((value) => value.trim().toLowerCase());
   return ruleSources.filter((rule) => {
-    if (disable.has(rule.id) || disable.has(rule.name)) return false;
-    if (only && only.length > 0) {
-      return only.includes(rule.id) || only.includes(rule.name);
-    }
+    const id = rule.id.toLowerCase();
+    const name = rule.name.toLowerCase();
+    if (disable.has(id) || disable.has(name)) return false;
+    if (only && only.length > 0) return only.includes(id) || only.includes(name);
     return true;
   });
-}
-
-function normalizeId(value: string): string {
-  return value.trim();
 }
 
 const FORMAL_INFO_RULES = new Set(["KT001", "KT002", "KT014", "KT015", "KT016", "KT018"]);
@@ -97,12 +95,23 @@ export function findingsAtOrAbove(findings: Finding[], min: Severity | "never"):
 export const FIX_ORDER = ["KT005", "KT004"] as const;
 export const MAX_FIX_PASSES = 5;
 
+function preserveEnding(original: string, next: string): string {
+  const suffix = original.endsWith("\r\n") ? "\r\n" : original.endsWith("\n") ? "\n" : "";
+  const body = next.endsWith("\r\n") ? next.slice(0, -2) : next.endsWith("\n") ? next.slice(0, -1) : next;
+  return `${body}${suffix}`;
+}
+
 export function applyFixes(
   text: string,
   findings?: Finding[],
   options: LintOptions = {},
 ): ApplyFixesResult {
-  let next = stripBom(text);
+  const source = stripBom(text);
+  const finish = (result: ApplyFixesResult): ApplyFixesResult => ({
+    ...result,
+    text: preserveEnding(source, result.text),
+  });
+  let next = source;
   let applied = 0;
   let pending = findings;
   for (let pass = 0; pass < MAX_FIX_PASSES; pass += 1) {
@@ -110,20 +119,20 @@ export function applyFixes(
     pending = undefined;
     const once = applyFixesOnce(next, list);
     if (once.applied === 0 || once.text === next) {
-      return { text: next, applied };
+      return finish({ text: next, applied });
     }
     next = once.text;
     applied += once.applied;
   }
   const extra = applyFixesOnce(next, lint(next, options).findings);
   if (extra.applied > 0 && extra.text !== next) {
-    return {
+    return finish({
       text: next,
       applied,
       warning: `자동 수정을 ${MAX_FIX_PASSES}회 적용했지만 아직 바뀌는 부분이 있어 멈췄습니다.`,
-    };
+    });
   }
-  return { text: next, applied };
+  return finish({ text: next, applied });
 }
 
 function fixRank(ruleId: string): number {

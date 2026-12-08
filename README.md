@@ -98,7 +98,7 @@ npm install
 npm run demo
 ```
 
-브라우저에서 글을 붙이면 하이라이트가 나옵니다. 원고는 서버로 가지 않습니다.
+브라우저에서 글을 붙이면 하이라이트가 나옵니다. **입력은 서버로 가지 않습니다.** 격식체 토글, 고침 적용, 복사를 키보드만으로 쓸 수 있습니다. GitHub Pages 워크플로는 저장소가 private이라 [비활성](docs/pages.md)입니다.
 
 ### MCP (Cursor · Claude Desktop)
 
@@ -198,7 +198,14 @@ npm run build
 node packages/cli/dist/bin.js examples/readme.txt
 ```
 
-전역 `kotone` 명령을 쓰려면, npm prefix에 쓰기 권한이 있을 때 `npm link`를 이어서 실행합니다. 권한이 없으면 위 `node packages/cli/dist/bin.js`를 쓰면 됩니다.
+전역 `kotone` 명령을 쓰려면 (선택, npm prefix 쓰기 권한이 있을 때):
+
+```bash
+cd packages/cli && npm link
+kotone examples/readme.txt
+```
+
+권한이 없으면 `node packages/cli/dist/bin.js examples/readme.txt`를 그대로 쓰면 됩니다.
 
 표준입력: `echo '교육에 있어서 신뢰가 중요하다.' | node packages/cli/dist/bin.js --stdin`
 

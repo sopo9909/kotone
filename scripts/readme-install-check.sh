@@ -5,10 +5,25 @@ set -eu
 npm install
 npm run build
 node packages/cli/dist/bin.js --version
-node packages/cli/dist/bin.js --help | grep -q "kotone examples/readme.txt"
+node packages/cli/dist/bin.js --help | grep -q "node packages/cli/dist/bin.js examples/readme.txt"
 set +e
 node packages/cli/dist/bin.js examples/readme.txt
 code=$?
 set -e
 test "$code" -eq 1
+
+# README 선택: packages/cli 에서 npm link 후 kotone 명령.
+# prefix가 막히면(로컬 EACCES) 사용자 디렉터리를 쓰고, 명령은 같다.
+prefix="$(npm config get prefix)"
+if [ ! -w "$prefix" ]; then
+  mkdir -p "$HOME/.kotone-prefix"
+  npm config set prefix "$HOME/.kotone-prefix"
+  export PATH="$HOME/.kotone-prefix/bin:$PATH"
+fi
+( cd packages/cli && npm link )
+set +e
+kotone examples/readme.txt
+link_code=$?
+set -e
+test "$link_code" -eq 1
 echo "readme install check ok"

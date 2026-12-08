@@ -129,8 +129,20 @@ describe("runCli", () => {
     const code = await runCli(["node", "kotone", "--help"], io);
     expect(code).toBe(0);
     expect(read().stdout).toMatch(/자연스러운 한국어 글쓰기/);
-    expect(read().stdout).toMatch(/kotone examples\/readme\.txt/);
+    const usage = read().stdout.split("사용법:")[1]?.split("예시:")[0] ?? "";
+    const first = usage
+      .split("\n")
+      .map((line) => line.trim())
+      .find((line) => line.includes("examples/readme.txt"));
+    expect(first).toBe("node packages/cli/dist/bin.js examples/readme.txt");
     expect(read().stdout).toMatch(/종료 코드/);
+  });
+
+  it("preserves a missing trailing newline on --fix", async () => {
+    const { io, read } = mockIo("신청하는 것이 가능하다.");
+    const code = await runCli(["node", "kotone", "--fix", "--stdin"], io);
+    expect(code).toBe(0);
+    expect(read().stdout).toBe("신청할 수 있다.");
   });
 
   it("explains a missing file in Korean and exits 2", async () => {

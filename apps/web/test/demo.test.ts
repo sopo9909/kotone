@@ -1,0 +1,76 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Readable, Writable } from "node:stream";
+import { describe, expect, it } from "vitest";
+import { formatJson, lint } from "@kotone/core";
+import { runCli } from "../../../packages/cli/src/cli.js";
+import { applyDraftFixes, countsLabel, lintDraft, lintTrigger, severityLabel } from "../src/demo.js";
+import { samples } from "../src/samples.js";
+
+function mockIo(input = "") {
+  let stdout = "";
+  const io = {
+    stdin: Readable.from([input]) as unknown as NodeJS.ReadStream,
+    stdout: new Writable({
+      write(chunk: string, _enc: unknown, cb: () => void) {
+        stdout += String(chunk);
+        cb();
+      },
+    }) as unknown as NodeJS.WriteStream,
+    stderr: new Writable({
+      write(_chunk: string, _enc: unknown, cb: () => void) {
+        cb();
+      },
+    }) as unknown as NodeJS.WriteStream,
+  };
+  (io.stdin as unknown as { isTTY?: boolean }).isTTY = false;
+  (io.stdout as unknown as { isTTY?: boolean }).isTTY = false;
+  return { io: io as unknown as NodeJS.Process, read: () => stdout };
+}
+
+describe("web demo engine", () => {
+  it("matches CLI JSON findings on the AI sample", async () => {
+    const text = samples.ai?.text ?? "";
+    const web = lintDraft(text, false);
+    const { io, read } = mockIo(`${text}\n`);
+    const code = await runCli(["node", "kotone", "--json", "--stdin"], io);
+    expect(code).toBe(1);
+    const cli = JSON.parse(read()) as { findings: Array<{ ruleId: string; line: number; column: number }> };
+    expect(web.findings.map((finding) => `${finding.ruleId}:${finding.line}:${finding.column}`)).toEqual(
+      cli.findings.map((finding) => `${finding.ruleId}:${finding.line}:${finding.column}`),
+    );
+    expect(JSON.parse(formatJson(lint(text), "stdin")).findings.length).toBe(web.findings.length);
+  });
+
+  it("lowers formal rules with the 격식체 toggle", () => {
+    const text = "위원회에 의하여 결정되었다.";
+    expect(lintDraft(text, false).findings.find((finding) => finding.ruleId === "KT014")?.severity).toBe("warning");
+    expect(lintDraft(text, true).findings.find((finding) => finding.ruleId === "KT014")?.severity).toBe("info");
+  });
+
+  it("apply-fix matches CLI --fix including trailing newline", () => {
+    expect(applyDraftFixes("되어지는 것이 가능하다.", false).text).toBe("될 수 있다.");
+    expect(applyDraftFixes("되어지는 것이 가능하다.\n", false).text).toBe("될 수 있다.\n");
+  });
+
+  it("does not lint while IME composition is in progress", () => {
+    expect(lintTrigger({ type: "compositionstart" }, false)).toBe("skip");
+    expect(lintTrigger({ type: "input", isComposing: true }, true)).toBe("skip");
+    expect(lintTrigger({ type: "compositionend" }, false)).toBe("now");
+    expect(lintTrigger({ type: "input", isComposing: false }, false)).toBe("debounce");
+  });
+
+  it("labels severity in Korean, not color alone", () => {
+    expect(severityLabel("error")).toBe("오류");
+    expect(severityLabel("warning")).toBe("경고");
+    expect(countsLabel(lintDraft("오늘은 비가 온다.", false))).toBe("0건");
+  });
+});
+
+describe("privacy copy", () => {
+  it("tells the user drafts stay in the browser", () => {
+    const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../index.html"), "utf8");
+    expect(html).toMatch(/입력은 서버로 보내지 않습니다/);
+  });
+});

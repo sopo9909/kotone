@@ -11,6 +11,7 @@ import {
   VERSION,
   applyFixes,
   firstUnknownRule,
+  fixHunks,
   getRule,
   lint,
   listRules,
@@ -30,7 +31,7 @@ export const POLISH_INSTRUCTIONS = `당신은 한국어 산문 편집자입니�
 
 도구:
 - lint_korean_text: 원고를 검사합니다. 응답의 summary(건수와 심각도)와 findings(line/column=코드포인트, columnUtf16=에디터, 규칙 id, 이유, 제안)를 인용하세요. 글을 바로 덮어쓰지 마세요.
-- apply_fixes: CLI --fix 와 같은 안전한 치환만 적용합니다. fixedText 를 제안하세요.
+- apply_fixes: CLI --fix 와 같은 안전한 치환만 적용합니다. 기본은 fixedText. 긴 문서는 return=diff 로 바뀐 구간만 받으세요.
 - explain_rule / list_korean_rules: 규칙 이유와 예문.
 
 style=formal 은 법률·공문·기사일 때만. disable 은 건너뛸 규칙 id 배열입니다. 뜻을 바꾸거나 새 사실을 넣지 마세요.
@@ -161,13 +162,28 @@ export async function dispatchTool(name: string, args: Record<string, unknown> =
   }
   if (name === TOOL_LINT) return lintFromArgs(args, "arg");
   if (name === TOOL_APPLY) {
+    const mode = args.return ?? "text";
+    if (mode !== "text" && mode !== "diff") {
+      return fail('return 은 "text" 또는 "diff" 여야 합니다. 긴 문서는 diff 를 권장합니다.');
+    }
     const result = lintFromArgs(args, true);
     if (result.isError) return result;
     const payload = JSON.parse(toolText(result)) as {
       summary: string;
       applied?: number;
       fixedText?: string;
+      fixWarning?: string;
     };
+    if (mode === "diff") {
+      const hunks = fixHunks(String(args.text), payload.fixedText ?? String(args.text));
+      return ok({
+        summary: `안전한 치환 ${payload.applied ?? 0}회, 바뀐 구간 ${hunks.length}곳. 원문을 덮어쓰지 마세요. 긴 문서는 이 hunks 만 인용하세요.`,
+        applied: payload.applied ?? 0,
+        return: "diff",
+        hunks,
+        ...(payload.fixWarning ? { fixWarning: payload.fixWarning } : {}),
+      });
+    }
     payload.summary = `안전한 치환 ${payload.applied ?? 0}회. 원문을 덮어쓰지 말고 fixedText 를 제안하세요.`;
     return ok(payload);
   }
@@ -237,7 +253,7 @@ export function createKotoneServer(): Server {
       {
         name: TOOL_APPLY,
         description:
-          "CLI --fix 와 같은 안전한 치환만 적용합니다(KT005→KT004, 안정될 때까지 최대 5회). 응답의 fixedText 를 제안하고 원본 파일을 직접 덮어쓰지 마세요. 나머지 어색한 문장은 lint_korean_text 결과로 사람이 고칩니다.",
+          "CLI --fix 와 같은 안전한 치환만 적용합니다(KT005→KT004, 안정될 때까지 최대 5회). 기본 return=text 는 fixedText 전체. 긴 문서(수천 자 이상)는 return=diff 를 쓰세요. diff 는 바뀐 구간의 줄 번호와 전후 문자열(hunks)만 반환합니다. 원본 파일을 덮어쓰지 마세요.",
         inputSchema: {
           type: "object",
           additionalProperties: false,
@@ -247,12 +263,18 @@ export function createKotoneServer(): Server {
             disable: {
               type: "array",
               items: { type: "string" },
-              description: "건너뛸 규칙 id",
+              description: "건너뛸 규칙 id. 대소문자 무시(kt004=KT004).",
             },
             style: {
               type: "string",
               enum: ["default", "formal"],
               description: "lint_korean_text 와 같은 style",
+            },
+            return: {
+              type: "string",
+              enum: ["text", "diff"],
+              description:
+                "text(기본): 전체 fixedText. diff: 바뀐 구간만(line, before, after). 긴 문서에는 diff.",
             },
           },
         },
@@ -266,7 +288,7 @@ export function createKotoneServer(): Server {
           additionalProperties: false,
           required: ["id"],
           properties: {
-            id: { type: "string", description: "규칙 id 또는 이름. 예: KT004" },
+            id: { type: "string", description: "규칙 id 또는 이름. 대소문자 무시. 예: KT004, kt004" },
           },
         },
       },
