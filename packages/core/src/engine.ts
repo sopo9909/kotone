@@ -42,7 +42,7 @@ export function lint(text: string, options: LintOptions = {}): LintResult {
   const findings: Finding[] = [];
   for (const rule of selectedRules(options)) {
     for (const match of runMatcher(text, rule.matcher)) {
-      findings.push({
+      const finding: Finding = {
         ruleId: rule.id,
         name: rule.name,
         category: rule.category,
@@ -53,7 +53,12 @@ export function lint(text: string, options: LintOptions = {}): LintResult {
         matchedText: match.text,
         fix: rule.fix,
         ...spanToLocation(text, match.index, match.text.length),
-      });
+      };
+      if (rule.fix?.type === "ganeunghada") {
+        const change = applyFindingFix(text, finding);
+        if (change) finding.suggestions = [change.replacement];
+      }
+      findings.push(finding);
     }
   }
   findings.sort((a, b) => a.index - b.index || a.ruleId.localeCompare(b.ruleId));
