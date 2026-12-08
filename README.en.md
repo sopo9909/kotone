@@ -222,7 +222,7 @@ CI does not publish. See [docs/releasing.md](docs/releasing.md).
 
 ## Accuracy (small, unpublished)
 
-Numbers from a tester. The corpus is not public.
+Numbers change every PR. The rows below were measured on commit `5796567` (PR #3), 2026-12-09. The corpus is unpublished, so **this repo cannot reproduce the figures**. Next time, generate the table with `npm run measure -- <folder>` (`scripts/measure.mjs`).
 
 | | |
 | --- | --- |
@@ -231,6 +231,8 @@ Numbers from a tester. The corpus is not public.
 | Human | 0.11 findings per 100 characters |
 | Human pieces with ≥1 finding | 2/12 |
 | `--style formal`, ignoring info | 0 findings on human pieces |
+| Measured commit | `5796567` (PR #3) |
+| Measured date | 2026-12-09 |
 
 The set is small, unpublished, and skewed by genre. kotone is a readability linter for Korean prose. It does not score whether a writer is a person. Expanding the repo with public samples is a [follow-up](docs/corpus.md).
 

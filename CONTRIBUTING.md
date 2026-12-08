@@ -26,7 +26,7 @@ npm run rules:sync
 npm test
 ```
 
-5. README 규칙 표와 `CHANGELOG.md` Unreleased에 한 줄을 남깁니다.
+5. README 규칙 표와 `CHANGELOG.md` Unreleased에 한 줄을 남깁니다. 정확도 숫자는 손으로 고치지 않고, 코퍼스가 있을 때 `npm run measure -- <folder>`로 표를 생성합니다.
 6. 커밋 메시지 예: `feat(rules): add KT033 wihan-overuse`.
 
 규칙 파일 하나가 곧 스펙입니다. 엔진(`packages/core/src/matchers.ts`)에 새 matcher 타입이 필요하면 테스트와 schema를 같이 고칩니다.
