@@ -16,7 +16,7 @@ export const ruleSources: RuleSource[] = [
     ],
     "matcher": {
       "type": "regex",
-      "pattern": "에 대하여|에 대해(?:서)?",
+      "pattern": "에 대하여|에 대해(?:서)?|에 대한",
       "flags": "g",
       "skipAround": "자에 대하여|접근성에 대한"
     },
@@ -24,7 +24,8 @@ export const ruleSources: RuleSource[] = [
       "hit": [
         "이 문제에 대해 설명하겠습니다.",
         "제도에 대하여 의견을 말했다.",
-        "환경에 대해 논의했다."
+        "환경에 대해 논의했다.",
+        "일자리에 대한 대책을 마련한다."
       ],
       "miss": [
         "그 대책은 이미 마련됐다.",
@@ -711,7 +712,7 @@ export const ruleSources: RuleSource[] = [
     "category": "translationese",
     "severity": "info",
     "description": "지시어 ‘해당 ~’",
-    "reason": "the said / the relevant를 옮긴 행정·번역 투입니다. 홍보·매뉴얼의 ‘해당 기능/문제’만 보고, 자소서의 ‘해당 경험’이나 뉴스의 ‘해당 구간/시간/지역’은 건드리지 않습니다.",
+    "reason": "the said / the relevant를 옮긴 행정·번역 투입니다. 홍보·매뉴얼의 ‘해당 기능/문제/내용’을 보고, 자소서의 ‘해당 경험’이나 뉴스의 ‘해당 구간/시간/지역’은 건드리지 않습니다.",
     "suggestions": [
       "그 기능",
       "이 문제",
@@ -719,14 +720,15 @@ export const ruleSources: RuleSource[] = [
     ],
     "matcher": {
       "type": "regex",
-      "pattern": "해당 (?:기능|문제|프로젝트|서비스|솔루션|콘텐츠|파일|작업|데이터|이슈|항목)",
+      "pattern": "해당 (?:기능|문제|프로젝트|서비스|솔루션|콘텐츠|파일|작업|데이터|이슈|항목|내용)",
       "flags": "g"
     },
     "examples": {
       "hit": [
         "해당 기능을 사용한다.",
         "해당 문제에 답하라.",
-        "해당 프로젝트를 점검한다."
+        "해당 프로젝트를 점검한다.",
+        "해당 내용에 답한다."
       ],
       "miss": [
         "해당사항 없음",
@@ -734,8 +736,7 @@ export const ruleSources: RuleSource[] = [
         "해당 구간은 통제된다.",
         "해당 시간에 만났다.",
         "해당 지역에 비가 왔다.",
-        "해당 경험을 통해 배웠다.",
-        "해당 내용에 답한다."
+        "해당 경험을 통해 배웠다."
       ]
     }
   },
