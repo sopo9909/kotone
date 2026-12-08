@@ -39,7 +39,7 @@
 
 ```
 이것은 여러 면에서 핵심 역할을 한다.
-데이터를 보고 분석한다.
+데이터를 바탕으로 분석한다.
 기록이 되는 경우가 있다.
 ```
 
@@ -107,7 +107,7 @@ examples/readme.txt  9 findings
 
 ![터미널 데모](assets/cli-demo.gif)
 
-GIF 첫 화면은 빈 프롬프트가 아니라 실제 명령입니다. 다시 만들려면 `npm run visuals`.
+GIF는 위 블록과 같은 전체 9건입니다. 첫 화면은 빈 프롬프트가 아니라 실제 명령입니다. 다시 만들려면 `npm run visuals`.
 
 ---
 
@@ -120,7 +120,7 @@ GIF 첫 화면은 빈 프롬프트가 아니라 실제 명령입니다. 다시 �
 <details open>
 <summary><strong>설치 없이 쓰기 (프롬프트)</strong> — ChatGPT · Gemini · Claude</summary>
 
-아래 블록을 새 대화에 붙여 넣은 뒤, 다음 메시지에 원고를 넣습니다. 모델별 변형은 [`prompts/`](prompts/)에 있습니다.
+설치 없이 ChatGPT·Gemini·Claude에 붙여 넣으려는 학생·블로거용입니다. 아래 블록을 새 대화에 붙인 뒤, 다음 메시지에 원고를 넣습니다. 모델별 변형은 [`prompts/`](prompts/)에 있습니다.
 
 ```
 당신은 한국어 산문 편집자입니다. 목표는 번역투와 상투적인 문장을 줄여, 사람이 소리 내어 읽어도 자연스러운 글로 다듬는 것입니다.
@@ -153,7 +153,7 @@ GIF 첫 화면은 빈 프롬프트가 아니라 실제 명령입니다. 다시 �
 <details open>
 <summary><strong>웹 데모</strong> — 로컬에서 붙여 넣고 바로 보기</summary>
 
-GitHub Pages 주소는 **저장소를 공개한 뒤에** 열립니다. 지금은 404이므로 로컬에서 띄우세요.
+브라우저에서 글을 붙여 하이라이트를 보려는 사람용입니다. GitHub Pages 주소는 **저장소를 공개한 뒤에** 열립니다. 지금은 404이므로 로컬에서 띄우세요.
 
 ```bash
 git clone https://github.com/sopo9909/kotone.git
@@ -169,7 +169,7 @@ npm run demo
 <details open>
 <summary><strong>터미널 CLI</strong> — clone 후 로컬 빌드</summary>
 
-Node.js 18.18+ . 오늘 동작하는 유일한 CLI 경로입니다.
+터미널이나 CI에서 파일을 검사하려는 개발자용입니다. Node.js 18.18+. 오늘 동작하는 유일한 CLI 경로입니다.
 
 ```bash
 git clone https://github.com/sopo9909/kotone.git
@@ -205,7 +205,7 @@ npm run kotone -- --list-rules
 <details>
 <summary><strong>Claude / Cursor MCP</strong> — 로컬 빌드 바이너리</summary>
 
-도구: `lint_korean_text`, `list_korean_rules`. **오늘은 npm 패키지가 없습니다.** clone 후 빌드한 `packages/mcp/dist/bin.js`를 가리키세요.
+Cursor·Claude Desktop에서 초고를 고치려는 사람용입니다. 도구: `lint_korean_text`, `list_korean_rules`. **오늘은 npm 패키지가 없습니다.** clone 후 빌드한 `packages/mcp/dist/bin.js`를 가리키세요.
 
 ```bash
 git clone https://github.com/sopo9909/kotone.git
@@ -234,7 +234,7 @@ Claude Desktop (`claude_desktop_config.json`)과 Cursor (`.cursor/mcp.json`). `<
 <details>
 <summary><strong>배포 후</strong> — 아직 없음, 이름 TBD</summary>
 
-npm에 올린 뒤에만 `npx`가 됩니다. **지금은 아래 명령이 동작하지 않습니다.** 공개 이름은 미정이며, 후보는 `@kotone/cli`와 `@kotone/mcp`입니다. 레지스트리의 다른 패키지 `kotone`(unscoped)과 이 프로젝트는 무관합니다.
+npm에 올린 뒤 `npx`로 쓰려는 사람용입니다. **지금은 아래 명령이 동작하지 않습니다.** 공개 이름은 미정이며, 후보는 `@kotone/cli`와 `@kotone/mcp`입니다. 레지스트리의 다른 패키지 `kotone`(unscoped)과 이 프로젝트는 무관합니다.
 
 ```bash
 # 배포 후 (아직 없음)

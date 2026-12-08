@@ -37,7 +37,7 @@ For students, bloggers, marketers, and application-essay writers. Rule-based: no
 
 ```
 이것은 여러 면에서 핵심 역할을 한다.
-데이터를 보고 분석한다.
+데이터를 바탕으로 분석한다.
 기록이 되는 경우가 있다.
 ```
 
@@ -105,7 +105,7 @@ examples/readme.txt  9 findings
 
 ![terminal demo](assets/cli-demo.gif)
 
-The GIF first frame is the real command; output matches `formatStylish`. Regenerate with `npm run visuals`.
+The GIF shows the same full 9 findings as the block above. The first frame is the real command. Regenerate with `npm run visuals`.
 
 ---
 
@@ -118,7 +118,7 @@ Pick a path. If you do not want to install anything, copy a prompt.
 <details open>
 <summary><strong>No install (prompt pack)</strong></summary>
 
-Paste this into a new ChatGPT / Gemini / Claude chat, then send the draft. Variants: [`prompts/`](prompts/).
+For students and bloggers who want to paste into ChatGPT, Gemini, or Claude without installing. Paste this into a new chat, then send the draft. Variants: [`prompts/`](prompts/).
 
 ```
 You are an editor of Korean prose. Rewrite so the text sounds natural when read aloud. Keep meaning. Do not invent facts.
@@ -132,7 +132,7 @@ Reply with: (1) revised text (2) original → revision — reason (3) spans you 
 <details open>
 <summary><strong>Web demo</strong></summary>
 
-The Pages URL opens **after the repository is public**. Until then it 404s. Run the demo locally:
+For anyone who wants to paste a draft in the browser. The Pages URL opens **after the repository is public**. Until then it 404s. Run the demo locally:
 
 ```bash
 git clone https://github.com/sopo9909/kotone.git
@@ -148,7 +148,7 @@ Fully client-side; the draft never leaves the browser.
 <details open>
 <summary><strong>CLI</strong> — clone, then build</summary>
 
-This is the only CLI path that works today.
+For developers who lint files in a terminal or CI. This is the only CLI path that works today.
 
 ```bash
 git clone https://github.com/sopo9909/kotone.git
@@ -172,7 +172,7 @@ Exit `1` if findings meet `--fail-on` (default `warning`).
 <details>
 <summary><strong>MCP (Claude Desktop / Cursor)</strong> — local build</summary>
 
-There is **no npm package today**. Clone, build, then point at the local binary. `<ABS>` is the absolute clone path.
+For people editing drafts in Cursor or Claude Desktop. There is **no npm package today**. Clone, build, then point at the local binary. `<ABS>` is the absolute clone path.
 
 ```bash
 git clone https://github.com/sopo9909/kotone.git
@@ -199,7 +199,7 @@ See [docs/mcp.md](docs/mcp.md). Tools: `lint_korean_text`, `list_korean_rules`.
 <details>
 <summary><strong>After publish</strong> — not available yet, name TBD</summary>
 
-`npx` only works after we publish. **The commands below do not work today.** The public name is TBD; candidates are `@kotone/cli` and `@kotone/mcp`. Unscoped `kotone` on npm is unrelated.
+For people who will use `npx` after we publish. **The commands below do not work today.** The public name is TBD; candidates are `@kotone/cli` and `@kotone/mcp`. Unscoped `kotone` on npm is unrelated.
 
 ```bash
 # after publish (not available yet)

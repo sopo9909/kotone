@@ -32,6 +32,15 @@ describe("demo examples stay factual", () => {
     expect(src).toMatch(/되어지/);
   });
 
+  it("blog after keeps claims and items", () => {
+    const src = readFileSync(join(root, "apps/web/src/samples.ts"), "utf8");
+    expect(src).toMatch(/중요한 건 독자에게 가치를 주는 것이다/);
+    expect(src).toMatch(/데이터를 바탕으로 콘텐츠로 서비스를 제공한다/);
+    expect(src).toMatch(/그래서 우리는 새롭고 효과적인 개선을 꾸준히 할 수 있다/);
+    expect(src).not.toMatch(/서비스를 연다/);
+    expect(src).not.toMatch(/글을 써서 안내한다/);
+  });
+
   it("cli-demo.txt is full stylish output for readme.txt", () => {
     const dump = readFileSync(join(root, "assets/cli-demo.txt"), "utf8");
     const result = lint(readFileSync(join(root, "examples/readme.txt"), "utf8"));

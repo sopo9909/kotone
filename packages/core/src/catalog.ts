@@ -104,7 +104,7 @@ export const ruleSources: RuleSource[] = [
     },
     "matcher": {
       "type": "regex",
-      "pattern": "(?:는 것이|하는 것이|할 수 있는 것이) 가능(?:하였습니다|했습니다|합니다|하였다|했다|하다|해요|해)",
+      "pattern": "(?:는 것이|하는 것이|할 수 있는 것이) 가능(?:하였습니다|했습니다|합니다|하였다|했다|하다|해요|하며|하고|해)",
       "flags": "g"
     },
     "examples": {
@@ -112,7 +112,9 @@ export const ruleSources: RuleSource[] = [
         "신청하는 것이 가능하다.",
         "변경하는 것이 가능합니다.",
         "향상시키는 것이 가능하다.",
-        "개선하는 것이 가능했습니다."
+        "개선하는 것이 가능했습니다.",
+        "추출하는 것이 가능하며 저장할 수 있다.",
+        "변경하는 것이 가능하고 되돌릴 수 있다."
       ],
       "miss": [
         "가능한 빨리 오세요.",
@@ -652,7 +654,7 @@ export const ruleSources: RuleSource[] = [
     "category": "translationese",
     "severity": "info",
     "description": "지시어 ‘해당 ~’",
-    "reason": "the said / the relevant를 옮긴 행정·번역 투입니다. 홍보·매뉴얼의 ‘해당 기능/문제’만 보고, 뉴스의 ‘해당 구간/시간/지역’은 건드리지 않습니다.",
+    "reason": "the said / the relevant를 옮긴 행정·번역 투입니다. 홍보·매뉴얼의 ‘해당 기능/문제’만 보고, 자소서의 ‘해당 경험’이나 뉴스의 ‘해당 구간/시간/지역’은 건드리지 않습니다.",
     "suggestions": [
       "그 기능",
       "이 문제",
@@ -660,7 +662,7 @@ export const ruleSources: RuleSource[] = [
     ],
     "matcher": {
       "type": "regex",
-      "pattern": "해당 (?:기능|문제|경험|프로젝트|서비스|솔루션|콘텐츠|파일|작업|데이터|이슈|항목|내용)",
+      "pattern": "해당 (?:기능|문제|프로젝트|서비스|솔루션|콘텐츠|파일|작업|데이터|이슈|항목|내용)",
       "flags": "g"
     },
     "examples": {
@@ -674,7 +676,8 @@ export const ruleSources: RuleSource[] = [
         "해당하는 답을 고르시오.",
         "해당 구간은 통제된다.",
         "해당 시간에 만났다.",
-        "해당 지역에 비가 왔다."
+        "해당 지역에 비가 왔다.",
+        "해당 경험을 통해 배웠다."
       ]
     }
   },

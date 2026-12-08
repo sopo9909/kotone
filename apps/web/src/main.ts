@@ -22,8 +22,14 @@ function render() {
   renderList(result);
   renderMarks(result);
   renderDiff(result);
+  const groups = clusterFindings(result.findings);
   const { stats } = result;
-  counts.textContent = `${stats.total} · error ${stats.error} · warning ${stats.warning} · info ${stats.info}`;
+  counts.textContent =
+    stats.total === 0
+      ? "0"
+      : groups.length < stats.total
+        ? `${groups.length}개 표시 · 규칙 ${stats.total}건 (겹침 합침) · error ${stats.error} · warning ${stats.warning} · info ${stats.info}`
+        : `${stats.total} · error ${stats.error} · warning ${stats.warning} · info ${stats.info}`;
   status.textContent =
     stats.total === 0
       ? "걸리는 구문이 없습니다. 규칙이 놓치는 어색함은 이슈로 알려 주세요."

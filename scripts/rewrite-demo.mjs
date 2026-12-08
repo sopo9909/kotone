@@ -1,13 +1,37 @@
 /**
  * Meaning-preserving demo rewrite: applyFixes first, then local substitutions
  * that only shorten flagged translationese. Never adds names, numbers, or facts.
+ * Change tone only — do not drop claims or listed items.
  */
 import { applyFixes, lint } from "../packages/core/dist/index.js";
 
-/** Longer phrases first. */
+/** If the source contains `present`, the rewrite must keep at least one of `keep`. */
+const CLAIM_STEMS = [
+  { present: "중요한 것은", keep: ["중요한 것은", "중요한 건"] },
+  { present: "콘텐츠", keep: ["콘텐츠"] },
+  { present: "서비스", keep: ["서비스"] },
+  { present: "가치", keep: ["가치"] },
+  { present: "데이터", keep: ["데이터"] },
+  { present: "혁신적", keep: ["혁신", "새롭"] },
+  { present: "지속적", keep: ["지속", "꾸준"] },
+  { present: "효과적", keep: ["효과"] },
+];
+
+/** Longer phrases first. Full demo sentences before shorter fragments. */
 const SUBSTITUTIONS = [
-  [/혁신적인,\s*효과적인,\s*그리고 획기적인 접근이 필요합니다/g, "효과적인 접근이 필요하다"],
-  [/혁신적인,\s*효과적인,\s*그리고 지속적인 개선을 수행할 수 있습니다/g, "효과적인 개선을 할 수 있다"],
+  [
+    /이러한 맥락에서 중요한 것은 독자에게 가치를 제공하는 것입니다/g,
+    "중요한 건 독자에게 가치를 주는 것이다",
+  ],
+  [
+    /데이터를 기반으로 콘텐츠를 활용하여 서비스를 제공합니다/g,
+    "데이터를 바탕으로 콘텐츠로 서비스를 제공한다",
+  ],
+  [
+    /결론적으로 우리는 혁신적인,\s*효과적인,\s*그리고 지속적인 개선을 수행할 수 있습니다/g,
+    "그래서 우리는 새롭고 효과적인 개선을 꾸준히 할 수 있다",
+  ],
+  [/혁신적인,\s*효과적인,\s*그리고 획기적인 접근이 필요합니다/g, "새롭고 효과적인 접근이 필요하다"],
   [/포함하고 있다고 할 수 있습니다/g, "담고 있다"],
   [/역할을 한다고 할 수 있습니다/g, "역할을 한다"],
   [/중요하다고 할 수 있습니다/g, "중요하다"],
@@ -20,8 +44,6 @@ const SUBSTITUTIONS = [
   [/포괄적인 해결책을 제공할 수 있습니다/g, "해결책을 낼 수 있다"],
   [/서비스를 제공할 수 있습니다/g, "서비스를 안내할 수 있다"],
   [/성과를 제공할 수 있었습니다/g, "성과를 낼 수 있었습니다"],
-  [/가치를 제공하는 것입니다/g, "가치를 전하는 일이다"],
-  [/콘텐츠를 활용하여 서비스를 제공합니다/g, "글을 써서 안내한다"],
   [/다음과 같은 방안을 활용할 수 있습니다/g, "방안을 쓸 수 있다"],
   [/다음과 같은 성과/g, "그 성과"],
   [/다음과 같은 /g, ""],
@@ -41,9 +63,8 @@ const SUBSTITUTIONS = [
   [/핵심적인 역할/g, "핵심 역할"],
   [/핵심적인 역량/g, "핵심 역량"],
   [/핵심적인/g, "핵심"],
-  [/중요한 것은\s*/g, ""],
-  [/를 기반으로/g, "를 보고"],
-  [/을 기반으로/g, "을 보고"],
+  [/를 기반으로/g, "를 바탕으로"],
+  [/을 기반으로/g, "을 바탕으로"],
   [/뿐만 아니라 /g, "도 "],
   [/키우기 위해/g, "키우려고"],
   [/향상시키기 위해/g, "향상시키려고"],
@@ -87,4 +108,10 @@ export function rewriteDemo(text) {
 
 export function inventedFacts(before, after) {
   return BANNED_UNLESS_IN_SOURCE.filter((token) => after.includes(token) && !before.includes(token));
+}
+
+export function droppedClaims(before, after) {
+  return CLAIM_STEMS.filter(
+    (rule) => before.includes(rule.present) && !rule.keep.some((token) => after.includes(token)),
+  ).map((rule) => rule.present);
 }

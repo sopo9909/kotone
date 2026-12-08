@@ -35,6 +35,7 @@ describe("KT004 auto-fix conjugation", () => {
     const text = "듣는 것이 가능하다.";
     const result = lint(text, { only: ["KT004"] });
     expect(result.findings).toHaveLength(1);
+    expect(result.findings[0]?.suggestions).toContain("신청할 수 있다");
     const fixed = applyFixes(text, result.findings);
     expect(fixed.applied).toBe(0);
     expect(fixed.text).toBe(text);
@@ -66,6 +67,30 @@ describe("KT004 auto-fix conjugation", () => {
     const text = "할 수 있는 것이 가능하다.";
     const fixed = applyFixes(text, lint(text, { only: ["KT004"] }).findings);
     expect(fixed.text).toBe("할 수 있다.");
+  });
+
+  it("flags and fixes connective 가능하며", () => {
+    const text = "추출하는 것이 가능하며 저장한다.";
+    const result = lint(text, { only: ["KT004"] });
+    expect(result.findings).toHaveLength(1);
+    expect(result.findings[0]?.suggestions).toEqual(["추출할 수 있으며"]);
+    const fixed = applyFixes(text, result.findings);
+    expect(fixed.text).toBe("추출할 수 있으며 저장한다.");
+  });
+
+  it("flags and fixes connective 가능하고", () => {
+    const text = "변경하는 것이 가능하고 되돌린다.";
+    const result = lint(text, { only: ["KT004"] });
+    expect(result.findings).toHaveLength(1);
+    expect(result.findings[0]?.suggestions).toEqual(["변경할 수 있고"]);
+    const fixed = applyFixes(text, result.findings);
+    expect(fixed.text).toBe("변경할 수 있고 되돌린다.");
+  });
+
+  it("suggests the matched verb instead of a generic 신청할 수 있다", () => {
+    const result = lint("추출하는 것이 가능하며 저장한다.", { only: ["KT004"] });
+    expect(result.findings[0]?.suggestions[0]).toBe("추출할 수 있으며");
+    expect(result.findings[0]?.suggestions.join(" ")).not.toMatch(/신청할 수 있다/);
   });
 });
 

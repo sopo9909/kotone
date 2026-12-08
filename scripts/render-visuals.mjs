@@ -40,29 +40,32 @@ function escapeXml(value) {
     .replaceAll(">", "&gt;");
 }
 
-function wrapLine(line, width = 88) {
+function wrapLine(line, width = 92) {
   if (line.length <= width) return [line];
   const out = [];
   for (let i = 0; i < line.length; i += width) out.push(line.slice(i, i + width));
   return out;
 }
 
-function terminalSvg(bodyLines, cursor = false) {
-  const lines = bodyLines.flatMap((line) => wrapLine(line)).slice(0, 22);
+const LINE = 15;
+
+function terminalSvg(bodyLines, cursor, height) {
+  const lines = bodyLines.flatMap((line) => wrapLine(line));
   const text = lines
     .map((line, i) => {
-      const y = 78 + i * 20;
-      return `<text x="36" y="${y}" xml:space="preserve" font-family="WenQuanYi Micro Hei, monospace" font-size="13" fill="#2b241c">${escapeXml(line)}</text>`;
+      const y = 72 + i * LINE;
+      return `<text x="36" y="${y}" xml:space="preserve" font-family="WenQuanYi Micro Hei, monospace" font-size="12" fill="#2b241c">${escapeXml(line)}</text>`;
     })
     .join("\n");
   const last = lines.at(-1) ?? "";
   const caret = cursor
-    ? `<rect x="${36 + Math.min(last.length, 70) * 7.6}" y="${64 + (lines.length - 1) * 20}" width="8" height="15" fill="#b33a2b"/>`
+    ? `<rect x="${36 + Math.min(last.length, 70) * 7.2}" y="${58 + (lines.length - 1) * LINE}" width="8" height="14" fill="#b33a2b"/>`
     : "";
+  const innerH = height - 32;
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
-  <rect width="980" height="560" fill="#efe6d6"/>
-  <rect x="16" y="16" width="948" height="528" rx="10" fill="#faf6ee" stroke="#d5cbb8"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="${height}" viewBox="0 0 980 ${height}">
+  <rect width="980" height="${height}" fill="#efe6d6"/>
+  <rect x="16" y="16" width="948" height="${innerH}" rx="10" fill="#faf6ee" stroke="#d5cbb8"/>
   <circle cx="44" cy="40" r="7" fill="#b33a2b"/>
   <circle cx="66" cy="40" r="7" fill="#e8d39a"/>
   <circle cx="88" cy="40" r="7" fill="#3f5d4e"/>
@@ -73,16 +76,12 @@ function terminalSvg(bodyLines, cursor = false) {
 }
 
 const outputLines = demoTxt.split("\n");
-const visible = outputLines.slice(0, 16);
-const summary = outputLines.at(-1) ?? "";
-if (outputLines.length > 17) {
-  visible.push("  …");
-  visible.push(summary);
-}
+const fullBody = [`$ ${command}`, "", ...outputLines];
+const height = Math.max(560, 72 + fullBody.flatMap((line) => wrapLine(line)).length * LINE + 28);
 
 const frames = [
-  terminalSvg([`$ ${command}`], true),
-  terminalSvg([`$ ${command}`, "", ...visible]),
+  terminalSvg([`$ ${command}`], true, height),
+  terminalSvg(fullBody, false, height),
 ];
 
 const tmp = join(assets, ".frames");

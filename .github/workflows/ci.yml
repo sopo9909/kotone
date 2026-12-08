@@ -31,4 +31,4 @@ jobs:
           test "$code" -eq 1
           node -e "const j=require('/tmp/kotone.json'); if(!j.findings.length) process.exit(1)"
       - name: MCP smoke
-        run: node scripts/mcp-smoke.mjs
+        run: npm run mcp:smoke
