@@ -196,6 +196,7 @@ npm run kotone -- --disable KT001,KT002 essay.txt
 npm run kotone -- --only KT005 essay.txt
 npm run kotone -- --fail-on error essay.txt    # CI: warning은 통과
 npm run kotone -- --style formal essay.txt     # 법률·공문·기사: 격식체 규칙을 info로
+npm run kotone -- --fix essay.txt              # 안전한 자동 치환만 적용해 본문 출력
 npm run kotone -- --list-rules
 ```
 
@@ -301,6 +302,15 @@ CI는 npm에 올리지 않습니다. 절차는 [docs/releasing.md](docs/releasin
 | KT038 | warning | 상투 | ‘상기한 바와 같이/사료됩니다’ |
 
 규칙 파일: [`packages/core/rules/`](packages/core/rules/). 스키마: [`schema.json`](packages/core/rules/schema.json).
+
+### 자동 치환 (`--fix`)
+
+웹의 교정 전후와 CLI `--fix`가 **실제로 고치는** 규칙은 아래뿐입니다. 확신이 없으면 제안만 하고 본문은 그대로 둡니다.
+
+| id | 치환 | 제안만 |
+| --- | --- | --- |
+| KT004 | 규칙 활용 (`신청하는 것이 가능하다` → `신청할 수 있다`) | ㄷ·ㅂ·ㅅ·르·ㅎ 불규칙, 관형사형 `다른 것이 가능하다` |
+| KT005 | `되어지다` → `되다` 활용 | — |
 
 ## 한계 (거짓 양성)
 

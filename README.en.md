@@ -164,6 +164,7 @@ node packages/cli/dist/bin.js examples/ai-sounding.txt
 echo '교육에 있어서 신뢰가 중요하다.' | npm run kotone
 npm run kotone -- --json --disable KT001 essay.txt
 npm run kotone -- --style formal essay.txt
+npm run kotone -- --fix essay.txt
 ```
 
 Exit `1` if findings meet `--fail-on` (default `warning`). For legal, official, or news copy, `--style formal` lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info and hides official/news collocations. Default is general prose; there is no automatic genre detection.
@@ -222,6 +223,15 @@ CI does not publish. See [docs/releasing.md](docs/releasing.md).
 ## Rules
 
 See the table in [README.md](README.md#규칙-v01). Sources live in [`packages/core/rules/`](packages/core/rules/).
+
+### Auto-fix (`--fix`)
+
+CLI `--fix` and the web before/after view rewrite only these rules. Uncertain conjugations stay as suggestions.
+
+| id | Rewrites | Suggestion only |
+| --- | --- | --- |
+| KT004 | Regular `~하는 것이 가능하다` → `~할 수 있다` | ㄷ·ㅂ·ㅅ·르·ㅎ irregulars, adnominal `다른 것이 가능하다` |
+| KT005 | `되어지다` → `되다` | — |
 
 ## False positives
 

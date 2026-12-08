@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import {
   VERSION,
+  applyFixes,
   findingsAtOrAbove,
   formatJson,
   formatStylish,
@@ -19,6 +20,7 @@ export interface CliOptions {
   only: string[];
   failOn: Severity | "never";
   style: LintStyle;
+  fix: boolean;
   listRules: boolean;
   help: boolean;
   version: boolean;
@@ -40,6 +42,7 @@ Options:
   --only <id,id>         이 규칙만 실행
   --fail-on <level>      CI 실패 기준: error | warning | info | never  (기본: warning)
   --style <mode>         default | formal  (formal은 격식체 규칙을 info로, 공문·신문 관용구는 숨김)
+  --fix                  안전한 자동 치환만 적용해 고친 본문을 출력 (KT004 규칙 활용, KT005)
   --list-rules           규칙 목록
   --no-color             색 끄기
   --stdin                표준입력 (파일명 stdin)
@@ -61,6 +64,7 @@ export function parseArgs(argv: string[]): CliOptions {
     only: [],
     failOn: "warning",
     style: "default",
+    fix: false,
     listRules: false,
     help: false,
     version: false,
@@ -84,6 +88,7 @@ export function parseArgs(argv: string[]): CliOptions {
     else if (arg === "--json") options.json = true;
     else if (arg === "--no-color") options.color = false;
     else if (arg === "--color") options.color = true;
+    else if (arg === "--fix") options.fix = true;
     else if (arg === "--list-rules") options.listRules = true;
     else if (arg === "--stdin") options.stdin = true;
     else if (arg === "-") options.stdin = true;
@@ -207,6 +212,7 @@ export async function runCli(argv: string[], io = process): Promise<number> {
     const code = report("stdin", text, options, io, lintOpts);
     if (code === 1) failed = true;
     if (code === 2) return 2;
+    if (options.fix) return code;
   }
 
   for (const file of options.files) {
@@ -234,6 +240,11 @@ function report(
   lintOpts: { disable: string[]; only: string[]; style: LintStyle },
 ): number {
   const result = lint(text, lintOpts);
+  if (options.fix) {
+    const fixed = applyFixes(text, result.findings);
+    io.stdout.write(fixed.text.endsWith("\n") || text.length === 0 ? fixed.text : `${fixed.text}\n`);
+    return 0;
+  }
   if (options.json) {
     io.stdout.write(`${formatJson(result, filename)}\n`);
   } else {
