@@ -8,8 +8,19 @@
 
 ### Added
 
-- `npm run bench`(1KB–10MB 한국어 코퍼스)와 CI 짧은 성능 회귀. ReDoS 시간 상한. CLI `--max-file-size`/`--max-files`, MCP 입력 한도·findings `limit`/`offset`(초과 시 `isError`). 웹 데모 긴 글(100KB) 디바운스·Worker
-- README 뱃지 `rules-N`과 `KT001–KT0xx` 범위를 규칙 JSON에서 생성. 규칙 겹침 검사를 `rules:sync`와 테스트에서 실행. CONTRIBUTING 규칙 추가 블록에 `mcp:smoke`, 한·영 bash 명령 목록 동일 검사
+- v0.1 릴리스 전 확인 목록(`docs/release-checklist.md`). 각 항목은 호영님 확인 후. `npm view` 조회만 (`kotone` unscoped는 다른 패키지, `@kotone/cli`·`core`·`mcp`는 404). npm pack tarball을 임시 디렉터리에 설치해 `npx`처럼 실행하는 CI(배포 없음). gitleaks 히스토리 스캔, README·docs 로컬 링크·MIT LICENSE 복사 검사
+- CLI 중첩 글로브 `**`. `rules:sync`는 overlap·ReDoS·카탈로그 오류를 모아 한 번에 보고
+- CI 성능 검사에 1MB와 4배 크기에서 시간 ≤8배 (64KB→256KB, 256KB→1MB)
+
+### Changed
+
+- 제외 구간을 병합·이분 탐색해 1MB→10MB lint가 선형에 가깝게. findings 바이트는 동일. `--fix` 이후 패스는 수정 가능한 규칙만 다시 돌림
+- 한도 단위를 문서에 명시: CLI `--max-file-size`는 바이트, MCP는 UTF-16 코드 유닛(`String.length`, 코드포인트 아님) (한·영)
+
+### Added (라운드 9, #11)
+
+- `npm run bench`(1KB–10MB 한국어 코퍼스)와 CI 짧은 성능 회귀. ReDoS 시간 상한. CLI `--max-file-size`/`--max-files`, MCP 입력 한도·findings `limit`/`offset`(초과 시 `isError`). 웹 데모 긴 글(100KB) 디바운스·Worker (#11)
+- README 뱃지 `rules-N`과 `KT001–KT0xx` 범위를 규칙 JSON에서 생성. 규칙 겹침 검사를 `rules:sync`와 테스트에서 실행. CONTRIBUTING 규칙 추가 블록에 `mcp:smoke`, 한·영 bash 명령 목록 동일 검사 (#11)
 - 기여 가이드(한·영), `npm run new-rule`, 이슈/PR 템플릿, 행동 강령, 보안(GitHub private reporting), [docs/good-first-issues.md](docs/good-first-issues.md) (#10)
 - JSON 규칙이 엔진 원본. `catalog.ts`·프롬프트는 JSON에서 생성. CONTRIBUTING 명령을 그대로 도는 CI (#10)
 - 무료 프롬프트 팩(`prompts/`, 기본·격식체·블로그·이유 표·최소 수정). 규칙 JSON에서 본문 일부를 생성하는 `scripts/generate-prompts.mjs`와 CI `--check`. 웹 데모 **프롬프트 복사**. ‘이유 없이 고친 글만’ 스위치 (#9, #10)

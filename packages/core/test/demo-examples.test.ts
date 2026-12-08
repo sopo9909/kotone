@@ -67,5 +67,7 @@ describe("demo examples stay factual", () => {
     expect(md).toMatch(/후\(제안을 사람이 반영한 예\)/);
     expect(md).toMatch(/100자당 3\.24건/);
     expect(md).toMatch(/UTF-16 코드 유닛/);
+    expect(md).toMatch(/12,582,912 \*\*바이트\*\*/);
+    expect(md).toMatch(/1,500,000 UTF-16 코드 유닛/);
   });
 });

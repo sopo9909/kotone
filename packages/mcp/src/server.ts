@@ -132,7 +132,7 @@ function lintFromArgs(args: Record<string, unknown>, withFix: boolean | "arg"): 
   }
   if (text.length > MAX_LINT_CHARS) {
     return fail(
-      `입력이 너무 깁니다 (최대 ${MAX_LINT_CHARS.toLocaleString("ko-KR")}자, 받은 값 ${text.length.toLocaleString("ko-KR")}자). 파일을 나누거나 CLI를 쓰세요.`,
+      `입력이 너무 깁니다 (최대 ${MAX_LINT_CHARS.toLocaleString("ko-KR")} UTF-16 코드 유닛, JavaScript String.length, 받은 값 ${text.length.toLocaleString("ko-KR")}). 유니코드 코드포인트가 아닙니다. 파일을 나누거나 CLI를 쓰세요.`,
     );
   }
   const disable = parseIdList(args.disable);
@@ -267,7 +267,7 @@ export function createKotoneServer(): Server {
       {
         name: TOOL_LINT,
         description:
-          "한국어 초고를 검사합니다. 번역투·상투 구를 찾아 위치(line, column=유니코드 코드포인트, columnUtf16=에디터 UTF-16), 규칙 id, 한국어 이유, 대안을 반환합니다. 글을 바로 고치지 말고 이 결과를 인용한 뒤 제안하세요. style=formal 은 법률·공문·기사. disable 은 건너뛸 규칙 id 배열. fix=true 이면 CLI --fix 와 같은 안전한 치환만 fixedText 로 붙입니다(KT005→KT004, 최대 5회). 빈 문자열과 1,500,000자를 넘는 입력은 isError. findings 가 많으면 기본 200건만 주고 limit/offset 으로 페이지를 넘깁니다. stats.total 이 전체 건수입니다.",
+          "한국어 초고를 검사합니다. 번역투·상투 구를 찾아 위치(line, column=유니코드 코드포인트, columnUtf16=에디터 UTF-16), 규칙 id, 한국어 이유, 대안을 반환합니다. 글을 바로 고치지 말고 이 결과를 인용한 뒤 제안하세요. style=formal 은 법률·공문·기사. disable 은 건너뛸 규칙 id 배열. fix=true 이면 CLI --fix 와 같은 안전한 치환만 fixedText 로 붙입니다(KT005→KT004, 최대 5회). 빈 문자열과 1,500,000 UTF-16 코드 유닛(JavaScript String.length, 유니코드 코드포인트 아님)을 넘는 입력은 isError. findings 가 많으면 기본 200건만 주고 limit/offset 으로 페이지를 넘깁니다. stats.total 이 전체 건수입니다.",
         inputSchema: {
           type: "object",
           additionalProperties: false,
@@ -275,7 +275,8 @@ export function createKotoneServer(): Server {
           properties: {
             text: {
               type: "string",
-              description: "검사할 한국어 본문. 비우면 안 됩니다. 최대 1,500,000자.",
+              description:
+                "검사할 한국어 본문. 비우면 안 됩니다. 최대 1,500,000 UTF-16 코드 유닛(JavaScript String.length). 유니코드 코드포인트가 아닙니다.",
             },
             limit: {
               type: "number",

@@ -40,3 +40,5 @@ CI의 `release` 잡은 `changeset version`으로 Version Packages PR만 만듭�
 3. README의 **배포 후** 절만 갱신한다. 그 전까지 clone + 빌드를 첫 설치 경로로 둔다.
 
 토큰을 저장소에 넣지 마세요.
+
+v0.1을 밖으로 내기 전 사람 확인 항목은 [docs/release-checklist.md](release-checklist.md)입니다. `npm view` 조회 결과(`kotone` unscoped는 다른 패키지, `@kotone/cli`·`core`·`mcp`는 2026-12-08 기준 404)도 거기에 있습니다.

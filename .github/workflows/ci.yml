@@ -24,6 +24,8 @@ jobs:
       - run: node scripts/generate-prompts.mjs --check
       - name: Short perf regression
         run: npm run bench -- --ci
+      - name: Local markdown links and MIT license copies
+        run: node scripts/check-links.mjs
       - name: CLI smoke
         run: |
           node packages/cli/dist/bin.js --version
@@ -84,3 +86,33 @@ jobs:
           node-version: 22
           cache: npm
       - run: node scripts/contributing-check.mjs
+
+  pack-install:
+    name: npm pack + local install (no publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Pack tarballs and run like npx
+        run: chmod +x scripts/pack-install-check.sh && sh scripts/pack-install-check.sh
+
+  gitleaks:
+    name: Secret scan (history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar -xzf - gitleaks
+          sudo mv gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+      - name: gitleaks detect
+        run: gitleaks detect --source . --verbose --redact --config .gitleaks.toml

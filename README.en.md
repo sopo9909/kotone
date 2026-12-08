@@ -151,7 +151,14 @@ kotone examples/readme.txt
 
 Otherwise keep using `node packages/cli/dist/bin.js examples/readme.txt`.
 
-Exit `1` when there is something to fix. Exit `2` for a missing file, empty input, broken encoding, a directory, a bad option, a broken `.kotonerc.json`, or an unknown rule id (even after other files were linted). `--fix` prints to stdout and never overwrites. `--format json` is `--json`; on those errors stdout is `{"error":{"code","message"}}` (exit 2). `column` is 1-based Unicode code points (one emoji = 1); JSON also has `columnUtf16`/`endColumnUtf16` for editors. Disable with `--disable KT004` or `.kotonerc.json`. Unknown rc keys warn and continue; unknown rule ids suggest nearby ids and exit 2. Skip the next line with `<!-- kotone-disable-next-line -->`. Fenced/inline code, URLs, and `>` quotes are not linted. JSON keys: [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json). `--help` uses `examples/readme.txt`.
+```bash
+node packages/cli/dist/bin.js --json examples/readme.txt
+node packages/cli/dist/bin.js --fix examples/readme.txt
+echo '교육에 있어서 신뢰가 중요하다.' | node packages/cli/dist/bin.js --stdin
+node packages/cli/dist/bin.js "essays/**/*.txt"
+```
+
+Exit `1` when there is something to fix. Exit `2` for a missing file, empty input, broken encoding, a directory, size limits, a bad option, a broken `.kotonerc.json`, or an unknown rule id (even after other files were linted). `--max-file-size` is **bytes** (file `stat` / stdin Buffer). `--fix` prints to stdout and never overwrites. `--format json` is `--json`; on those errors stdout is `{"error":{"code","message"}}` (exit 2). `column` is 1-based Unicode code points (one emoji = 1); JSON also has `columnUtf16`/`endColumnUtf16` for editors. Disable with `--disable KT004` or `.kotonerc.json`. Unknown rc keys warn and continue; unknown rule ids suggest nearby ids and exit 2. Skip the next line with `<!-- kotone-disable-next-line -->`. Fenced/inline code, URLs, and `>` quotes are not linted. JSON keys: [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json). `--help` uses `examples/readme.txt`.
 
 ### After publish (does not work yet)
 
@@ -256,24 +263,24 @@ The set is small, unpublished, and skewed by genre. kotone is a readability lint
 
 ## Performance
 
-Figures come from `npm run bench` (Korean corpus with code blocks, tables, and long lines). CI only runs shorter sizes with wide bounds.
+Figures come from `npm run bench` (Korean corpus with code blocks, tables, and long lines). CI runs 8KB, 64KB, 256KB, and 1MB with wide bounds, plus a 4× size → time ≤8× check (64KB→256KB, 256KB→1MB).
 
 <!-- bench-table:start -->
 | Size | lint | `--fix` | heap | findings |
 | --- | --- | --- | --- | --- |
-| 1KB | 5.4ms | 1.1ms | 5.4MB | 21 |
-| 100KB | 14ms | 11ms | 9.7MB | 2,357 |
-| 1MB | 109ms | 113ms | 37MB | 24,115 |
-| 10MB | 9.6s | 9.0s | 293MB | 241,167 |
+| 1KB | 6.0ms | 1.1ms | 5.4MB | 21 |
+| 100KB | 14ms | 1.9ms | 7.6MB | 2,357 |
+| 1MB | 84ms | 10ms | 28MB | 24,115 |
+| 10MB | 807ms | 61ms | 208MB | 241,167 |
 
 | | |
 | --- | --- |
-| Measured commit | `eb0282f` |
+| Measured commit | `pending` |
 | Environment | linux x64, Node v22.23.5 |
 | Measured date | 2026-12-08 |
 <!-- bench-table:end -->
 
-CLI `--max-file-size` (default ~12MB) and `--max-files` (default 4000) exit 2 when exceeded. MCP `lint_korean_text` returns `isError` above 1,500,000 characters and pages findings (`limit`/`offset`, default 200). The web demo debounces long drafts and lints on a Worker.
+CLI `--max-file-size` is **bytes** (default 12,582,912: file `stat` size / stdin Buffer length, ~12MB) and `--max-files` defaults to 4000; both exit 2 when exceeded. MCP `lint_korean_text` returns `isError` above **1,500,000 UTF-16 code units** (JavaScript `String.length`, not Unicode code points; one emoji is often 2) and pages findings (`limit`/`offset`, default 200). The web demo debounces long drafts and lints on a Worker.
 
 ## Rules
 

@@ -21,6 +21,7 @@ export { formatJson, formatRuleTable, formatStylish, JSON_FINDING_KEYS, serializ
 export { firstUnknownRule, suggestRuleIds, unknownRuleMessage } from "./ids.js";
 export { ruleSources } from "./catalog.js";
 export { clearRuleSourceCache, loadRuleSources } from "./load-rules.js";
+export { ignoreIndexFor, indexIgnoresSpan, makeIgnoreIndex, spanIsIgnored } from "./ignore.js";
 export { locationsForSpans, spanToLocation } from "./text.js";
 export type {
   ApplyFixesResult,

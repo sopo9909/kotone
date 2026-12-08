@@ -24,32 +24,52 @@ export const ruleSources: RuleSource[] = ${JSON.stringify(rules, null, 2)};
 `;
 }
 
-export function syncCatalog({ check = false } = {}) {
-  const rules = catalogRules();
+/**
+ * Collect overlap, ReDoS, count, and optional catalog-stale errors so one
+ * failure cannot hide another (overlap must not skip ReDoS).
+ */
+export function collectSyncProblems(rules = catalogRules(), { catalogText } = {}) {
+  const problems = [];
   if (rules.length < 30) {
-    throw new Error(`expected >= 30 rules, got ${rules.length}`);
+    problems.push(`expected >= 30 rules, got ${rules.length}`);
   }
   const overlap = overlapReport(rules);
-  if (overlap.unexpected.length || overlap.stale.length) {
-    const parts = [];
-    if (overlap.unexpected.length) parts.push(`new overlap ${overlap.unexpected.join(", ")}`);
-    if (overlap.stale.length) parts.push(`stale allowlist ${overlap.stale.join(", ")}`);
-    throw new Error(`rule overlap check failed: ${parts.join("; ")}`);
+  if (overlap.unexpected.length) {
+    problems.push(`new overlap ${overlap.unexpected.join(", ")}`);
   }
-  assertMatchersAreSafe(rules, { timeoutMs: 400, size: 20_000 });
+  if (overlap.stale.length) {
+    problems.push(`stale allowlist ${overlap.stale.join(", ")}`);
+  }
+  try {
+    assertMatchersAreSafe(rules, { timeoutMs: 400, size: 20_000 });
+  } catch (error) {
+    problems.push(error instanceof Error ? error.message : String(error));
+  }
+  if (catalogText !== undefined) {
+    const next = renderCatalog(rules);
+    if (catalogText !== next) {
+      problems.push("out of date: packages/core/src/catalog.ts (run npm run rules:sync)");
+    }
+  }
+  return problems;
+}
+
+export function syncCatalog({ check = false } = {}) {
+  const rules = catalogRules();
+  let catalogText;
+  if (check) {
+    try {
+      catalogText = readFileSync(catalogPath, "utf8");
+    } catch {
+      catalogText = "";
+    }
+  }
+  const problems = collectSyncProblems(rules, { catalogText });
+  if (problems.length) {
+    throw new Error(problems.join("\n"));
+  }
   const next = renderCatalog(rules);
   if (check) {
-    let prev = "";
-    try {
-      prev = readFileSync(catalogPath, "utf8");
-    } catch {
-      prev = "";
-    }
-    if (prev !== next) {
-      console.error("out of date: packages/core/src/catalog.ts (run npm run rules:sync)");
-      process.exitCode = 1;
-      return { ok: false, count: rules.length };
-    }
     console.log(`catalog up to date (${rules.length} rules)`);
     return { ok: true, count: rules.length };
   }

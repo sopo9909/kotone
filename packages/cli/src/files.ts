@@ -19,27 +19,73 @@ export function expandPathPattern(pattern: string): ExpandResult {
   return { files: [pattern] };
 }
 
+const SKIP_DIR_NAMES = new Set([".git", "node_modules", "dist"]);
+
 function globToRegExp(glob: string): RegExp {
-  const escaped = glob
-    .replace(/[.+^${}()|[\]\\]/g, "\\$&")
-    .replace(/\*/g, "[^/]*")
-    .replace(/\?/g, "[^/]");
-  return new RegExp(`^${escaped}$`);
+  let i = 0;
+  let out = "";
+  const slash = glob.replace(/\\/g, "/");
+  while (i < slash.length) {
+    if (slash.startsWith("**/", i)) {
+      out += "(?:.*/)?";
+      i += 3;
+      continue;
+    }
+    if (slash.startsWith("**", i) && (i + 2 === slash.length || slash[i + 2] === "/")) {
+      out += ".*";
+      i += 2;
+      continue;
+    }
+    const ch = slash[i] ?? "";
+    if (ch === "*") out += "[^/]*";
+    else if (ch === "?") out += "[^/]";
+    else if ("+.^${}()|[]\\".includes(ch)) out += `\\${ch}`;
+    else out += ch;
+    i += 1;
+  }
+  return new RegExp(`^${out}$`);
+}
+
+function splitGlobBase(pattern: string): { baseDir: string; relGlob: string } {
+  const slash = pattern.replace(/\\/g, "/");
+  const firstMeta = slash.search(/[*?]/);
+  if (firstMeta === -1) {
+    return { baseDir: dirname(pattern) || ".", relGlob: slash.slice(slash.lastIndexOf("/") + 1) };
+  }
+  const prefix = slash.slice(0, firstMeta);
+  const cut = prefix.lastIndexOf("/");
+  if (cut === -1) return { baseDir: ".", relGlob: slash };
+  return { baseDir: pattern.slice(0, cut) || ".", relGlob: slash.slice(cut + 1) };
+}
+
+function walkFiles(dir: string, acc: string[] = []): string[] {
+  if (!existsSync(dir) || !lstatSync(dir).isDirectory()) return acc;
+  for (const name of readdirSync(dir)) {
+    if (SKIP_DIR_NAMES.has(name)) continue;
+    const full = join(dir, name);
+    let st;
+    try {
+      st = lstatSync(full);
+    } catch {
+      continue;
+    }
+    if (st.isDirectory()) walkFiles(full, acc);
+    else if (st.isFile()) acc.push(full);
+  }
+  return acc;
 }
 
 function expandGlob(pattern: string): string[] {
-  const slash = pattern.replace(/\\/g, "/");
-  const last = slash.lastIndexOf("/");
-  const dir = last === -1 ? "." : pattern.slice(0, last);
-  const fileGlob = slash.slice(last + 1);
-  if (fileGlob.includes("**") || dir.includes("**") || dir.includes("*")) {
-    return [];
-  }
-  if (!existsSync(dir) || !lstatSync(dir).isDirectory()) return [];
-  const re = globToRegExp(fileGlob);
-  return readdirSync(dir)
-    .filter((name) => re.test(name) && lstatSync(join(dir, name)).isFile())
-    .map((name) => join(dir, name))
+  const { baseDir, relGlob } = splitGlobBase(pattern);
+  if (!existsSync(baseDir) || !lstatSync(baseDir).isDirectory()) return [];
+  const re = globToRegExp(relGlob);
+  const prefix = baseDir === "." ? "" : `${baseDir.replace(/\\/g, "/").replace(/\/$/, "")}/`;
+  return walkFiles(baseDir)
+    .filter((file) => {
+      const posix = file.replace(/\\/g, "/");
+      const rel = prefix && posix.startsWith(prefix) ? posix.slice(prefix.length) : posix;
+      return re.test(rel);
+    })
     .sort();
 }
 

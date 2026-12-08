@@ -16,4 +16,6 @@ npm run kotone -- examples/readme.txt
 node packages/cli/dist/bin.js examples/readme.txt
 ```
 
+`--max-file-size`는 **바이트**(파일 크기·stdin Buffer)입니다. MCP 한도는 UTF-16 코드 유닛입니다. 릴리스 전 확인: [docs/release-checklist.md](../../docs/release-checklist.md).
+
 문서: [github.com/sopo9909/kotone](https://github.com/sopo9909/kotone)

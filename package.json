@@ -29,6 +29,8 @@
     "mcp:smoke": "node scripts/mcp-smoke.mjs",
     "measure": "node scripts/measure.mjs",
     "bench": "node scripts/bench.mjs",
+    "pack:check": "sh scripts/pack-install-check.sh",
+    "links": "node scripts/check-links.mjs",
     "kotone": "node packages/cli/dist/bin.js",
     "examples": "npm run build -w @kotone/core && npm run build -w @kotone/cli && node scripts/generate-examples.mjs",
     "prompts:sync": "node scripts/generate-prompts.mjs",

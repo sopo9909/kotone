@@ -31,6 +31,8 @@ npm run lint
 | `npm run prompts:sync` | 규칙 JSON → 프롬프트 팩 |
 | `npm run new-rule -- --name colophon-widget` | 다음 KT id JSON 스캐폴드 |
 | `npm run bench` | 긴 문서 lint/--fix 시간·메모리 |
+| `npm run pack:check` | 로컬 tarball 설치 후 npx처럼 실행 (publish 없음) |
+| `npm run links` | README·docs 로컬 링크·LICENSE |
 
 ## 규칙 추가 (가장 흔한 PR)
 
@@ -79,7 +81,7 @@ npm run mcp:smoke
 
 ## 릴리스
 
-버전은 [Changesets](https://github.com/changesets/changesets)로 올립니다. npm 공개는 **수동 승인**이 있는 워크플로만 사용하며, CI가 패키지를 밀어 올리지 않습니다. 자세한 내용은 [docs/releasing.md](docs/releasing.md)를 봅니다.
+버전은 [Changesets](https://github.com/changesets/changesets)로 올립니다. npm 공개는 **수동 승인**이 있는 워크플로만 사용하며, CI가 패키지를 밀어 올리지 않습니다. 자세한 내용은 [docs/releasing.md](docs/releasing.md), 사람 확인 목록은 [docs/release-checklist.md](docs/release-checklist.md)를 봅니다.
 
 ## 이슈
 
