@@ -46,6 +46,25 @@ export function assertBuildBeforeLint(lines) {
   }
 }
 
+export function commandLists(md) {
+  return extractFencedCommands(md).map((block) => runnableSetupLines(block));
+}
+
+export function assertKoreanEnglishCommandsMatch(koMd, enMd) {
+  const ko = commandLists(koMd);
+  const en = commandLists(enMd);
+  if (ko.length !== en.length) {
+    throw new Error(`CONTRIBUTING bash block count differs: ko ${ko.length} vs en ${en.length}`);
+  }
+  for (let i = 0; i < ko.length; i += 1) {
+    if (JSON.stringify(ko[i]) !== JSON.stringify(en[i])) {
+      throw new Error(
+        `CONTRIBUTING bash block ${i + 1} commands differ:\nko: ${ko[i].join(" && ")}\nen: ${en[i].join(" && ")}`,
+      );
+    }
+  }
+}
+
 export function fillProbeRule(path, nonce = "콜로폰위젯") {
   const json = JSON.parse(readFileSync(path, "utf8"));
   json.description = `${nonce} 검사용 임시 규칙`;
@@ -73,11 +92,16 @@ async function main() {
   const setup = runnableSetupLines(blocks[0]);
   assertBuildBeforeLint(setup);
   assertBuildBeforeLint(runnableSetupLines(enBlocks[0] ?? []));
+  assertKoreanEnglishCommandsMatch(md, en);
   const newRuleLine = blocks[1].find((line) => line.includes("new-rule"));
   if (!newRuleLine) throw new Error("second CONTRIBUTING bash block must call npm run new-rule");
   const syncLines = blocks[2];
-  if (!syncLines.some((line) => line.includes("rules:sync")) || !syncLines.some((line) => line === "npm test")) {
-    throw new Error("third CONTRIBUTING bash block must run rules:sync and npm test");
+  if (
+    !syncLines.some((line) => line.includes("rules:sync")) ||
+    !syncLines.some((line) => line === "npm test") ||
+    !syncLines.some((line) => line.includes("mcp:smoke"))
+  ) {
+    throw new Error("third CONTRIBUTING bash block must run rules:sync, npm test, and mcp:smoke");
   }
   if (extractOnly) {
     console.log(`contributing extract ok (${blocks.length} blocks, setup: ${setup.join(" && ")})`);
@@ -108,7 +132,6 @@ async function main() {
 
     for (const line of syncLines) runLine(line);
     runLine("npm run lint");
-    runLine("npm run mcp:smoke");
   } finally {
     if (existsSync(probePath)) unlinkSync(probePath);
     runLine("npm run rules:sync");

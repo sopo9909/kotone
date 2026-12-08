@@ -1,10 +1,12 @@
-import { applyFixes } from "@kotone/core";
+import { applyFixes, type LintResult } from "@kotone/core";
 import {
   applyDraftFixes,
   clusterFindings,
   countsLabel,
+  debounceMsForLength,
   isDarkTheme,
-  LINT_DEBOUNCE_MS,
+  LIST_GROUP_CAP,
+  LONG_DOC_CHARS,
   lintDraft,
   lintTrigger,
   liveAnnouncement,
@@ -14,6 +16,7 @@ import {
   THEME_STORAGE_KEY,
   themeFromStorage,
 } from "./demo.js";
+import type { WorkerRequest, WorkerResponse } from "./lint-worker.js";
 import { promptBareHint, promptPacks } from "./prompt-packs.js";
 import { samples } from "./samples.js";
 
@@ -37,13 +40,34 @@ let sampleKey = "ai";
 let activeIndex: number | null = null;
 let timer = 0;
 let composing = false;
+let workId = 0;
+let lastResult: LintResult | null = null;
+let worker: Worker | null = null;
+try {
+  worker = new Worker(new URL("./lint-worker.ts", import.meta.url), { type: "module" });
+} catch {
+  worker = null;
+}
+if (worker) {
+  worker.addEventListener("message", (event: MessageEvent<WorkerResponse>) => {
+    const msg = event.data;
+    if (msg.id !== workId) return;
+    if (msg.kind === "lint") {
+      applyLintResult(msg.result);
+      return;
+    }
+    editor.value = msg.text;
+    live.textContent = `안전한 치환 ${msg.applied}회를 편집기에 넣었습니다. 원본 파일은 바뀌지 않습니다.`;
+    render();
+  });
+}
 
 function formal(): boolean {
   return styleFormal.checked;
 }
 
-function render() {
-  const result = lintDraft(editor.value, formal());
+function applyLintResult(result: LintResult) {
+  lastResult = result;
   renderList(result);
   renderMarks(result);
   renderDiff(result);
@@ -55,9 +79,21 @@ function render() {
   live.textContent = liveAnnouncement(result);
 }
 
+function render() {
+  const text = editor.value;
+  const isFormal = formal();
+  if (!worker) {
+    applyLintResult(lintDraft(text, isFormal));
+    return;
+  }
+  const id = ++workId;
+  const request: WorkerRequest = { id, kind: "lint", text, formal: isFormal };
+  worker.postMessage(request);
+}
+
 function renderList(result: ReturnType<typeof lintDraft>) {
   list.replaceChildren();
-  const groups = clusterFindings(result.findings);
+  const groups = clusterFindings(result.findings, LIST_GROUP_CAP);
   if (groups.length === 0) {
     const empty = document.createElement("p");
     empty.className = "empty";
@@ -89,6 +125,11 @@ function renderList(result: ReturnType<typeof lintDraft>) {
     item.append(button);
     list.append(item);
   });
+  if (groups.length >= LIST_GROUP_CAP && result.stats.total > groups.length) {
+    const more = document.createElement("li");
+    more.innerHTML = `<p class="empty">목록은 ${groups.length}개까지 보여 줍니다. 전체 ${result.stats.total}건은 카운트를 보세요.</p>`;
+    list.append(more);
+  }
 }
 
 function jumpTo(groupIndex: number, index: number, length: number) {
@@ -97,7 +138,8 @@ function jumpTo(groupIndex: number, index: number, length: number) {
   editor.setSelectionRange(index, index + length);
   view = "marks";
   syncView();
-  render();
+  if (lastResult) applyLintResult(lastResult);
+  else render();
   const mark = document.getElementById(`m-${groupIndex}`);
   mark?.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
 }
@@ -105,6 +147,10 @@ function jumpTo(groupIndex: number, index: number, length: number) {
 function renderMarks(result: ReturnType<typeof lintDraft>) {
   marks.replaceChildren();
   const text = result.text;
+  if (text.length >= LONG_DOC_CHARS) {
+    marks.textContent = "긴 글 강조는 생략합니다. 왼쪽 목록에서 위치를 누르세요.";
+    return;
+  }
   if (result.findings.length === 0) {
     marks.textContent = text;
     return;
@@ -147,6 +193,11 @@ function renderMarks(result: ReturnType<typeof lintDraft>) {
 }
 
 function renderDiff(result: ReturnType<typeof lintDraft>) {
+  if (result.text.length >= LONG_DOC_CHARS) {
+    diff.replaceChildren();
+    diff.textContent = "긴 글은 교정 전후 전체를 그리지 않습니다. 목록에서 위치를 확인하세요.";
+    return;
+  }
   const canned = samples[sampleKey]?.after;
   const fixed = canned ? null : applyFixes(result.text, result.findings, { style: formal() ? "formal" : "default" });
   const after = canned ?? fixed?.text ?? result.text;
@@ -195,7 +246,7 @@ function scheduleLint(kind: ReturnType<typeof lintTrigger>) {
     render();
     return;
   }
-  timer = window.setTimeout(render, LINT_DEBOUNCE_MS);
+  timer = window.setTimeout(render, debounceMsForLength(editor.value.length));
 }
 
 document.querySelectorAll<HTMLButtonElement>("[data-sample]").forEach((button) => {
@@ -242,10 +293,16 @@ promptBare.addEventListener("change", () => {
 });
 
 applyBtn.addEventListener("click", () => {
-  const fixed = applyDraftFixes(editor.value, formal());
-  editor.value = fixed.text;
   sampleKey = "custom";
   clearSample();
+  if (worker) {
+    const id = ++workId;
+    const request: WorkerRequest = { id, kind: "fix", text: editor.value, formal: formal() };
+    worker.postMessage(request);
+    return;
+  }
+  const fixed = applyDraftFixes(editor.value, formal());
+  editor.value = fixed.text;
   live.textContent = `안전한 치환 ${fixed.applied}회를 편집기에 넣었습니다. 원본 파일은 바뀌지 않습니다.`;
   render();
 });

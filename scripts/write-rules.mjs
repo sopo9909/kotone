@@ -10,6 +10,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { catalogRules } from "./rule-files.mjs";
+import { overlapReport } from "./rule-overlap.mjs";
+import { assertMatchersAreSafe } from "./redos.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const catalogPath = join(root, "packages/core/src/catalog.ts");
@@ -27,6 +29,14 @@ export function syncCatalog({ check = false } = {}) {
   if (rules.length < 30) {
     throw new Error(`expected >= 30 rules, got ${rules.length}`);
   }
+  const overlap = overlapReport(rules);
+  if (overlap.unexpected.length || overlap.stale.length) {
+    const parts = [];
+    if (overlap.unexpected.length) parts.push(`new overlap ${overlap.unexpected.join(", ")}`);
+    if (overlap.stale.length) parts.push(`stale allowlist ${overlap.stale.join(", ")}`);
+    throw new Error(`rule overlap check failed: ${parts.join("; ")}`);
+  }
+  assertMatchersAreSafe(rules, { timeoutMs: 400, size: 20_000 });
   const next = renderCatalog(rules);
   if (check) {
     let prev = "";

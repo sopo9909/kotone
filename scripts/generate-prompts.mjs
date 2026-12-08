@@ -7,6 +7,7 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { applyGeneratedRanges, driftAgainstRange, RANGE_DOC_FILES, ruleRangeFromRules } from "./rule-range.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const check = process.argv.includes("--check");
@@ -504,12 +505,22 @@ ${packSections}
 `,
 );
 
+const range = ruleRangeFromRules(rules);
+for (const rel of RANGE_DOC_FILES) {
+  write(rel, applyGeneratedRanges(read(rel), range));
+}
+const drift = driftAgainstRange(root, range);
+if (drift.length) {
+  for (const line of drift) console.error(line);
+  process.exitCode = 1;
+}
+
 if (check) {
   if (process.exitCode) {
     console.error("generate-prompts --check failed");
     process.exit(process.exitCode);
   }
-  console.log(`prompt packs up to date (${packs.length} packs, ${rules.length} rules)`);
+  console.log(`prompt packs up to date (${packs.length} packs, ${rules.length} rules, ${range.label})`);
 } else {
   console.log(`wrote ${written.join(", ")}`);
 }

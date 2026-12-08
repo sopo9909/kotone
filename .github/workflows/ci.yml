@@ -22,6 +22,8 @@ jobs:
       - run: node scripts/write-rules.mjs --check
       - run: node scripts/generate-examples.mjs --check
       - run: node scripts/generate-prompts.mjs --check
+      - name: Short perf regression
+        run: npm run bench -- --ci
       - name: CLI smoke
         run: |
           node packages/cli/dist/bin.js --version

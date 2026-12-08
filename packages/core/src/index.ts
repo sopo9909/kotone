@@ -20,7 +20,8 @@ export type { ChosenFixPayload, FixHunk, FixReturn } from "./diff.js";
 export { formatJson, formatRuleTable, formatStylish, JSON_FINDING_KEYS, serializeFinding } from "./format.js";
 export { firstUnknownRule, suggestRuleIds, unknownRuleMessage } from "./ids.js";
 export { ruleSources } from "./catalog.js";
-export { loadRuleSources } from "./load-rules.js";
+export { clearRuleSourceCache, loadRuleSources } from "./load-rules.js";
+export { locationsForSpans, spanToLocation } from "./text.js";
 export type {
   ApplyFixesResult,
   Category,

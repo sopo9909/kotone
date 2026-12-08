@@ -2,7 +2,7 @@ import { applyFindingFix, suggestGaneunghada } from "./fixes.js";
 import { loadRuleSources } from "./load-rules.js";
 import { ignoredSpans, spanIsIgnored } from "./ignore.js";
 import { runMatcher } from "./matchers.js";
-import { spanToLocation, stripBom } from "./text.js";
+import { locationsForSpans, stripBom } from "./text.js";
 import type {
   ApplyFixesResult,
   Finding,
@@ -50,31 +50,38 @@ function effectiveSeverity(rule: RuleSource, options: LintOptions): Severity {
 export function lint(text: string, options: LintOptions = {}): LintResult {
   const source = stripBom(text);
   const ignored = ignoredSpans(source);
-  const findings: Finding[] = [];
+  const hits: Array<{ rule: RuleSource; text: string; index: number }> = [];
   for (const rule of selectedRules(options)) {
     for (const match of runMatcher(source, rule.matcher, { style: options.style })) {
       const end = match.index + match.text.length;
       if (spanIsIgnored(match.index, end, rule.id, ignored)) continue;
-      const finding: Finding = {
-        ruleId: rule.id,
-        name: rule.name,
-        category: rule.category,
-        severity: effectiveSeverity(rule, options),
-        description: rule.description,
-        reason: rule.reason,
-        suggestions: rule.suggestions,
-        matchedText: match.text,
-        fix: rule.fix,
-        ...spanToLocation(source, match.index, match.text.length),
-      };
-      if (rule.fix?.type === "ganeunghada") {
-        const change = applyFindingFix(text, finding);
-        const suggestion = change?.replacement ?? suggestGaneunghada(text, finding);
-        if (suggestion) finding.suggestions = [suggestion];
-      }
-      findings.push(finding);
+      hits.push({ rule, text: match.text, index: match.index });
     }
   }
+  const locations = locationsForSpans(
+    source,
+    hits.map((hit) => ({ index: hit.index, length: hit.text.length })),
+  );
+  const findings: Finding[] = hits.map((hit, index) => {
+    const finding: Finding = {
+      ruleId: hit.rule.id,
+      name: hit.rule.name,
+      category: hit.rule.category,
+      severity: effectiveSeverity(hit.rule, options),
+      description: hit.rule.description,
+      reason: hit.rule.reason,
+      suggestions: hit.rule.suggestions,
+      matchedText: hit.text,
+      fix: hit.rule.fix,
+      ...locations[index]!,
+    };
+    if (hit.rule.fix?.type === "ganeunghada") {
+      const change = applyFindingFix(text, finding);
+      const suggestion = change?.replacement ?? suggestGaneunghada(text, finding);
+      if (suggestion) finding.suggestions = [suggestion];
+    }
+    return finding;
+  });
   findings.sort((a, b) => a.index - b.index || a.ruleId.localeCompare(b.ruleId));
   return { findings, stats: tally(findings), text: source };
 }
@@ -141,7 +148,7 @@ function fixRank(ruleId: string): number {
 }
 
 function applyFixesOnce(text: string, findings: Finding[]): { text: string; applied: number } {
-  const taken: Array<[number, number]> = [];
+  const cover = new Uint8Array(text.length);
   const chosen: Finding[] = [];
   const ranked = findings
     .filter((finding) => finding.fix)
@@ -149,18 +156,34 @@ function applyFixesOnce(text: string, findings: Finding[]): { text: string; appl
   for (const finding of ranked) {
     const start = finding.index;
     const end = finding.index + finding.length;
-    if (taken.some(([from, to]) => start < to && end > from)) continue;
+    if (start < 0 || end > text.length || start >= end) continue;
+    let blocked = false;
+    for (let i = start; i < end; i += 1) {
+      if (cover[i]) {
+        blocked = true;
+        break;
+      }
+    }
+    if (blocked) continue;
     chosen.push(finding);
-    taken.push([start, end]);
+    cover.fill(1, start, end);
   }
-  chosen.sort((a, b) => b.index - a.index);
-  let next = text;
-  let applied = 0;
+  const edits: Array<{ start: number; end: number; replacement: string }> = [];
   for (const finding of chosen) {
-    const change = applyFindingFix(next, finding);
-    if (!change) continue;
-    next = next.slice(0, change.start) + change.replacement + next.slice(change.end);
+    const change = applyFindingFix(text, finding);
+    if (change) edits.push(change);
+  }
+  edits.sort((a, b) => a.start - b.start);
+  const parts: string[] = [];
+  let cursor = 0;
+  let applied = 0;
+  for (const edit of edits) {
+    if (edit.start < cursor) continue;
+    parts.push(text.slice(cursor, edit.start));
+    parts.push(edit.replacement);
+    cursor = edit.end;
     applied += 1;
   }
-  return { text: next, applied };
+  parts.push(text.slice(cursor));
+  return { text: parts.join(""), applied };
 }

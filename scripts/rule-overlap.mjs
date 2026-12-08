@@ -48,3 +48,50 @@ export function overlappingRuleIds(candidate, existing) {
   }
   return [...new Set(hits)];
 }
+
+/** Pairs that already overlap in the v0.1 catalog (examples and/or pattern source). */
+export const KNOWN_OVERLAP_PAIRS = [
+  "KT001|KT025",
+  "KT002|KT006",
+  "KT003|KT008",
+  "KT004|KT011",
+  "KT006|KT011",
+  "KT007|KT008",
+  "KT007|KT013",
+  "KT008|KT013",
+  "KT008|KT035",
+  "KT009|KT012",
+  "KT011|KT021",
+  "KT026|KT037",
+];
+
+export function overlapPairKey(a, b) {
+  return [a, b].sort().join("|");
+}
+
+export function overlapPairs(rules) {
+  const pairs = [];
+  for (let i = 0; i < rules.length; i += 1) {
+    for (let j = i + 1; j < rules.length; j += 1) {
+      const left = rules[i];
+      const right = rules[j];
+      if (!left?.id || !right?.id) continue;
+      if (overlappingRuleIds(left, [right]).length) pairs.push(overlapPairKey(left.id, right.id));
+    }
+  }
+  return [...new Set(pairs)].sort();
+}
+
+export function overlapReport(rules) {
+  const found = new Set(overlapPairs(rules));
+  const known = new Set(KNOWN_OVERLAP_PAIRS);
+  return {
+    found: [...found].sort(),
+    unexpected: [...found].filter((pair) => !known.has(pair)).sort(),
+    stale: [...known].filter((pair) => !found.has(pair)).sort(),
+  };
+}
+
+export function unexpectedOverlaps(rules) {
+  return overlapReport(rules).unexpected;
+}

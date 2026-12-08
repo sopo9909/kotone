@@ -142,8 +142,7 @@ function parseGaneunghada(text: string, finding: Finding): GaneungParse | null {
   const neunType = /^는 것이 가능/.test(match);
   if (!haType && !neunType) return null;
 
-  const before = text.slice(0, finding.index);
-  const prefix = before.match(/([가-힣]*)$/)?.[1] ?? "";
+  const prefix = hangulRunBefore(text, finding.index);
   const stem = haType ? `${prefix}하` : prefix;
   if (!stem) return null;
   return {
@@ -156,6 +155,17 @@ function parseGaneunghada(text: string, finding: Finding): GaneungParse | null {
     regular: toEulSuStem(stem),
     irregular: irregularEulSu(stem),
   };
+}
+
+/** Same as /([가-힣]*)$/ on text.slice(0, index), without copying the prefix. */
+function hangulRunBefore(text: string, index: number): string {
+  let i = index;
+  while (i > 0) {
+    const ch = text[i - 1];
+    if (!ch || ch < "가" || ch > "힣") break;
+    i -= 1;
+  }
+  return text.slice(i, index);
 }
 
 function irregularEulSu(stem: string): string | null {

@@ -30,6 +30,7 @@ npm run lint
 | `npm run rules:sync` | JSON → `catalog.ts` (웹 번들용) |
 | `npm run prompts:sync` | 규칙 JSON → 프롬프트 팩 |
 | `npm run new-rule -- --name colophon-widget` | 다음 KT id JSON 스캐폴드 |
+| `npm run bench` | 긴 문서 lint/--fix 시간·메모리 |
 
 ## 규칙 추가 (가장 흔한 PR)
 
@@ -51,6 +52,7 @@ npm run new-rule -- --name colophon-widget
 npm run rules:sync
 npm run prompts:sync
 npm test
+npm run mcp:smoke
 ```
 
 6. 사람 글 코퍼스가 있으면 `npm run measure -- <folder>`로 오탐률을 봅니다 (`ai/`·`human/` 또는 `A01.txt`/`H03.txt`). README 숫자는 손으로 고치지 않습니다. 코퍼스가 없으면 한계를 이슈/PR에 적습니다.

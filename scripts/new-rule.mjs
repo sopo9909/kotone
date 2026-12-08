@@ -12,6 +12,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readRules } from "./rule-files.mjs";
 import { overlappingRuleIds } from "./rule-overlap.mjs";
+import { assertMatchersAreSafe } from "./redos.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -82,6 +83,7 @@ export function scaffoldRule(options) {
   const json = JSON.parse(body);
   const existing = readRules(rulesDir).filter((rule) => rule.id && rule.id !== id);
   assertNoOverlap(json, existing);
+  assertMatchersAreSafe([json], { timeoutMs: 250, size: 20_000 });
   const path = join(rulesDir, filename);
   if (!options.dryRun) {
     mkdirSync(rulesDir, { recursive: true });

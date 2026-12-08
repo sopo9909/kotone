@@ -1,7 +1,15 @@
 import { applyFixes, lint, SEVERITY_RANK, type Finding, type LintResult, type LintStyle } from "@kotone/core";
 
 export const LINT_DEBOUNCE_MS = 220;
+export const LONG_DOC_CHARS = 80_000;
+export const LIST_GROUP_CAP = 80;
 export const THEME_STORAGE_KEY = "kotone-theme";
+
+export function debounceMsForLength(length: number): number {
+  if (length >= LONG_DOC_CHARS) return 480;
+  if (length >= 20_000) return 320;
+  return LINT_DEBOUNCE_MS;
+}
 
 export type ThemeChoice = "light" | "dark";
 
@@ -45,13 +53,16 @@ export function applyDraftFixes(text: string, formal: boolean) {
   return applyFixes(text, result.findings, { style: currentStyle(formal) });
 }
 
-export function clusterFindings(findings: Finding[]): Finding[][] {
+export function clusterFindings(findings: Finding[], cap = Infinity): Finding[][] {
   const sorted = [...findings].sort(
     (a, b) => a.index - b.index || SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity],
   );
   const groups: Finding[][] = [];
+  const large = sorted.length > 400;
   for (const finding of sorted) {
-    const hit = groups.find((group) => group.some((other) => nestedOverlap(other, finding)));
+    if (groups.length >= cap) break;
+    const haystack = large ? groups.slice(-4) : groups;
+    const hit = haystack.find((group) => group.some((other) => nestedOverlap(other, finding)));
     if (hit) {
       if (!hit.some((other) => other.ruleId === finding.ruleId)) hit.push(finding);
     } else groups.push([finding]);
@@ -74,9 +85,12 @@ export function severityLabel(severity: Finding["severity"]): string {
 }
 
 export function countsLabel(result: LintResult): string {
-  const groups = clusterFindings(result.findings);
   const { stats } = result;
   if (stats.total === 0) return "0건";
+  if (stats.total > 400) {
+    return `${stats.total}건 · 오류 ${stats.error} · 경고 ${stats.warning} · 정보 ${stats.info}`;
+  }
+  const groups = clusterFindings(result.findings);
   if (groups.length < stats.total) {
     return `${groups.length}개 표시 · 규칙 ${stats.total}건 (겹침 합침) · 오류 ${stats.error} · 경고 ${stats.warning} · 정보 ${stats.info}`;
   }
