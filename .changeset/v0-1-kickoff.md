@@ -1,5 +1,5 @@
 ---
-"kotone": minor
+"@kotone/cli": minor
 "@kotone/core": minor
 "@kotone/mcp": minor
 ---

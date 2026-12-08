@@ -9,9 +9,9 @@
 ### Added
 
 - 규칙 기반 한국어 린터 코어 (`@kotone/core`), JSON 규칙 32개
-- CLI `kotone` (`npx kotone <file>`, stdin, `--json`, `--disable`, `--fail-on`)
-- 정적 웹 데모 (GitHub Pages)
-- MCP 서버 `lint_korean_text` / `list_korean_rules`
+- CLI (`@kotone/cli`, npm 이름은 TBD. 오늘은 clone 후 `npm run kotone`)
+- 정적 웹 데모 (`npm run demo`. GitHub Pages는 저장소 공개 후)
+- MCP 서버 `lint_korean_text` / `list_korean_rules` (로컬 `packages/mcp/dist/bin.js`)
 - ChatGPT · Gemini · Claude 프롬프트 팩
 - Changesets 기반 버전 워크플로 (npm 공개는 수동)
 

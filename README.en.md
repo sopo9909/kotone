@@ -56,6 +56,8 @@ Regenerate the GIF with `vhs assets/cli-demo.tape`.
 
 ## Install (start here)
 
+**Only paths that work today are listed first.** `npx kotone` is a different npm package (`kotone@1.3.0`). `@kotone/mcp` is unpublished (404). The GitHub Pages URL 404s while the repo is private. The npm name is **TBD** (candidates: `@kotone/cli`, `@kotone/mcp`).
+
 Pick a path. If you do not want to install anything, copy a prompt.
 
 <details open>
@@ -75,9 +77,11 @@ Reply with: (1) revised text (2) original → revision — reason (3) spans you 
 <details open>
 <summary><strong>Web demo</strong></summary>
 
-https://sopo9909.github.io/kotone/ (once the repo is public)
+The Pages URL opens **after the repository is public**. Until then it 404s. Run the demo locally:
 
 ```bash
+git clone https://github.com/sopo9909/kotone.git
+cd kotone
 npm install
 npm run demo
 ```
@@ -87,40 +91,68 @@ Fully client-side; the draft never leaves the browser.
 </details>
 
 <details open>
-<summary><strong>CLI</strong></summary>
+<summary><strong>CLI</strong> — clone, then build</summary>
+
+This is the only CLI path that works today.
 
 ```bash
-npx kotone essay.txt
-echo '교육에 있어서 신뢰가 중요하다.' | npx kotone
-npx kotone --json --disable KT001 essay.txt
+git clone https://github.com/sopo9909/kotone.git
+cd kotone
+npm install
+npm run build
+npm run kotone -- examples/ai-sounding.txt
+# same:
+node packages/cli/dist/bin.js examples/ai-sounding.txt
 ```
-
-From a clone:
 
 ```bash
-npm install && npm run build
-npx kotone examples/ai-sounding.txt
+echo '교육에 있어서 신뢰가 중요하다.' | npm run kotone
+npm run kotone -- --json --disable KT001 essay.txt
 ```
 
-Exit `1` if findings meet `--fail-on` (default `warning`). Packages are publish-ready; this repo does **not** publish to npm from CI.
+Exit `1` if findings meet `--fail-on` (default `warning`).
 
 </details>
 
 <details>
-<summary><strong>MCP (Claude Desktop / Cursor)</strong></summary>
+<summary><strong>MCP (Claude Desktop / Cursor)</strong> — local build</summary>
+
+There is **no npm package today**. Clone, build, then point at the local binary. `<ABS>` is the absolute clone path.
+
+```bash
+git clone https://github.com/sopo9909/kotone.git
+cd kotone
+npm install
+npm run build
+```
 
 ```json
 {
   "mcpServers": {
     "kotone": {
-      "command": "npx",
-      "args": ["-y", "@kotone/mcp"]
+      "command": "node",
+      "args": ["<ABS>/packages/mcp/dist/bin.js"]
     }
   }
 }
 ```
 
-Local clone: `node /ABS/PATH/kotone/packages/mcp/dist/bin.js`. See [docs/mcp.md](docs/mcp.md). Tools: `lint_korean_text`, `list_korean_rules`.
+See [docs/mcp.md](docs/mcp.md). Tools: `lint_korean_text`, `list_korean_rules`.
+
+</details>
+
+<details>
+<summary><strong>After publish</strong> — not available yet, name TBD</summary>
+
+`npx` only works after we publish. **The commands below do not work today.** The public name is TBD; candidates are `@kotone/cli` and `@kotone/mcp`. Unscoped `kotone` on npm is unrelated.
+
+```bash
+# after publish (not available yet)
+npx -y @kotone/cli essay.txt
+npx -y @kotone/mcp
+```
+
+CI does not publish. See [docs/releasing.md](docs/releasing.md).
 
 </details>
 

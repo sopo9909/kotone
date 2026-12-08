@@ -1,5 +1,5 @@
 {
-  "name": "kotone",
+  "name": "@kotone/cli",
   "version": "0.1.0",
   "description": "자연스러운 한국어 글쓰기 린터 — 번역투와 어색한 문장을 찾아 설명합니다",
   "type": "module",

@@ -57,7 +57,7 @@
 
 ![전후 비교](assets/before-after.svg)
 
-실제 CLI 출력 (`npx kotone examples/readme.txt`, 종료 코드 1):
+실제 CLI 출력 (`npm run kotone -- examples/readme.txt`, 종료 코드 1):
 
 ```
 examples/readme.txt  9 findings
@@ -88,6 +88,8 @@ GIF가 비어 있으면 `vhs assets/cli-demo.tape`로 다시 만듭니다. 대�
 ---
 
 ## 설치 (가장 중요)
+
+**오늘 동작하는 경로만 앞에 둡니다.** `npx kotone`은 npm의 다른 패키지(`kotone@1.3.0`)입니다. `@kotone/mcp`는 아직 배포하지 않아 404입니다. GitHub Pages 주소도 저장소가 비공개인 동안 404입니다. npm 공개 이름은 **미정**(후보는 `@kotone/cli`, `@kotone/mcp`)입니다.
 
 쓰임새만 고르면 됩니다. 설치가 부담되면 **프롬프트만** 복사하세요.
 
@@ -125,15 +127,13 @@ GIF가 비어 있으면 `vhs assets/cli-demo.tape`로 다시 만듭니다. 대�
 </details>
 
 <details open>
-<summary><strong>웹 데모</strong> — 붙여 넣고 바로 보기</summary>
+<summary><strong>웹 데모</strong> — 로컬에서 붙여 넣고 바로 보기</summary>
 
-GitHub Pages (저장소가 공개되면 활성화됩니다):
-
-**https://sopo9909.github.io/kotone/**
-
-로컬:
+GitHub Pages 주소는 **저장소를 공개한 뒤에** 열립니다. 지금은 404이므로 로컬에서 띄우세요.
 
 ```bash
+git clone https://github.com/sopo9909/kotone.git
+cd kotone
 npm install
 npm run demo
 ```
@@ -143,92 +143,82 @@ npm run demo
 </details>
 
 <details open>
-<summary><strong>터미널 CLI</strong> — <code>npx kotone</code></summary>
+<summary><strong>터미널 CLI</strong> — clone 후 로컬 빌드</summary>
 
-Node.js 18.18+ .
-
-```bash
-npx kotone essay.txt
-```
-
-표준입력:
-
-```bash
-echo '교육에 있어서 신뢰가 중요하다.' | npx kotone
-npx kotone --json < essay.txt
-```
-
-이 저장소에서:
+Node.js 18.18+ . 오늘 동작하는 유일한 CLI 경로입니다.
 
 ```bash
 git clone https://github.com/sopo9909/kotone.git
 cd kotone
 npm install
 npm run build
-npx kotone examples/ai-sounding.txt
+npm run kotone -- examples/ai-sounding.txt
+# 같은 일:
+node packages/cli/dist/bin.js examples/ai-sounding.txt
+```
+
+표준입력:
+
+```bash
+echo '교육에 있어서 신뢰가 중요하다.' | npm run kotone
+npm run kotone -- --json < essay.txt
 ```
 
 자주 쓰는 옵션:
 
 ```bash
-npx kotone --json essay.txt
-npx kotone --disable KT001,KT002 essay.txt
-npx kotone --only KT005 essay.txt
-npx kotone --fail-on error essay.txt    # CI: warning은 통과
-npx kotone --list-rules
+npm run kotone -- --json essay.txt
+npm run kotone -- --disable KT001,KT002 essay.txt
+npm run kotone -- --only KT005 essay.txt
+npm run kotone -- --fail-on error essay.txt    # CI: warning은 통과
+npm run kotone -- --list-rules
 ```
 
 종료 코드: finding이 `--fail-on`(기본 `warning`) 이상이면 `1`, 파일 오류는 `2`.
 
-npm 패키지 `kotone`은 공개 준비만 되어 있고, 이 저장소 CI는 레지스트리에 올리지 않습니다.
-
 </details>
 
 <details>
-<summary><strong>Claude / Cursor MCP</strong> — 에이전트가 검사한 뒤 고치게</summary>
+<summary><strong>Claude / Cursor MCP</strong> — 로컬 빌드 바이너리</summary>
 
-도구: `lint_korean_text`, `list_korean_rules`.
+도구: `lint_korean_text`, `list_korean_rules`. **오늘은 npm 패키지가 없습니다.** clone 후 빌드한 `packages/mcp/dist/bin.js`를 가리키세요.
 
-Claude Desktop (`claude_desktop_config.json`):
-
-```json
-{
-  "mcpServers": {
-    "kotone": {
-      "command": "npx",
-      "args": ["-y", "@kotone/mcp"]
-    }
-  }
-}
+```bash
+git clone https://github.com/sopo9909/kotone.git
+cd kotone
+npm install
+npm run build
 ```
 
-클론한 경로 (npm 공개 전):
+Claude Desktop (`claude_desktop_config.json`)과 Cursor (`.cursor/mcp.json`). `<ABS>`는 clone한 절대 경로입니다.
 
 ```json
 {
   "mcpServers": {
     "kotone": {
       "command": "node",
-      "args": ["/ABS/PATH/kotone/packages/mcp/dist/bin.js"]
+      "args": ["<ABS>/packages/mcp/dist/bin.js"]
     }
   }
 }
 ```
 
-Cursor (`.cursor/mcp.json`):
+자세한 설명은 [docs/mcp.md](docs/mcp.md).
 
-```json
-{
-  "mcpServers": {
-    "kotone": {
-      "command": "npx",
-      "args": ["-y", "@kotone/mcp"]
-    }
-  }
-}
+</details>
+
+<details>
+<summary><strong>배포 후</strong> — 아직 없음, 이름 TBD</summary>
+
+npm에 올린 뒤에만 `npx`가 됩니다. **지금은 아래 명령이 동작하지 않습니다.** 공개 이름은 미정이며, 후보는 `@kotone/cli`와 `@kotone/mcp`입니다. 레지스트리의 다른 패키지 `kotone`(unscoped)과 이 프로젝트는 무관합니다.
+
+```bash
+# 배포 후 (아직 없음)
+npx -y @kotone/cli essay.txt
+npx -y @kotone/mcp
 ```
 
-Windows `npx`는 `cmd /c`로 감쌉니다. 자세한 설명은 [docs/mcp.md](docs/mcp.md).
+CI는 npm에 올리지 않습니다. 절차는 [docs/releasing.md](docs/releasing.md).
 
 </details>
 

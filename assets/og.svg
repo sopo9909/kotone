@@ -8,5 +8,5 @@
   <text x="184" y="292" font-family="Pretendard, Apple SD Gothic Neo, sans-serif" font-size="36" fill="#4a4038">자연스러운 한국어 글쓰기 도구</text>
   <text x="184" y="360" font-family="Pretendard, Apple SD Gothic Neo, sans-serif" font-size="24" fill="#6a5f55">번역투 · 상투적 문장 · 이유와 대안. 규칙 기반, 로컬, MIT.</text>
   <rect x="184" y="420" width="420" height="54" fill="#1c1714"/>
-  <text x="204" y="456" font-family="ui-monospace, Menlo, monospace" font-size="22" fill="#f3ecdf">npx kotone essay.txt</text>
+  <text x="204" y="456" font-family="ui-monospace, Menlo, monospace" font-size="22" fill="#f3ecdf">npm run kotone -- essay.txt</text>
 </svg>

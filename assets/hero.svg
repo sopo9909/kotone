@@ -9,7 +9,7 @@
   <text x="168" y="196" font-family="Pretendard, Apple SD Gothic Neo, sans-serif" font-size="28" fill="#4a4038">자연스러운 한국어 글쓰기 도구</text>
   <text x="168" y="248" font-family="Pretendard, Apple SD Gothic Neo, sans-serif" font-size="20" fill="#6a5f55">번역투와 어색한 문장을 찾아, 이유와 대안을 한국어로 설명합니다.</text>
   <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#3f5d4e">
-    <text x="168" y="308">npx kotone essay.txt</text>
-    <text x="520" y="308">설치 없이 프롬프트 팩 · 웹 데모 · MCP</text>
+    <text x="168" y="308">npm run kotone -- essay.txt</text>
+    <text x="520" y="308">clone 후 로컬 실행 · 프롬프트 팩</text>
   </g>
 </svg>
