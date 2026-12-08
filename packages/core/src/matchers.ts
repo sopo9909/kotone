@@ -1,15 +1,19 @@
 import { allMatches, sentenceStartOffsets, splitSentences } from "./text.js";
-import type { Matcher } from "./types.js";
+import type { LintStyle, Matcher } from "./types.js";
+
+export interface MatchOptions {
+  style?: LintStyle;
+}
 
 export interface RawMatch {
   text: string;
   index: number;
 }
 
-export function runMatcher(text: string, matcher: Matcher): RawMatch[] {
+export function runMatcher(text: string, matcher: Matcher, options: MatchOptions = {}): RawMatch[] {
   switch (matcher.type) {
     case "regex":
-      return matchRegex(text, matcher);
+      return matchRegex(text, matcher, options);
     case "density":
       return matchDensity(text, matcher);
     case "paragraph-density":
@@ -22,11 +26,32 @@ export function runMatcher(text: string, matcher: Matcher): RawMatch[] {
       return matchConsecutiveEnding(text, matcher);
     case "triple-list":
       return matchTripleList(text);
+    case "any":
+      return matchAny(text, matcher, options);
     default: {
       const _never: never = matcher;
       return _never;
     }
   }
+}
+
+function matchAny(
+  text: string,
+  matcher: Extract<Matcher, { type: "any" }>,
+  options: MatchOptions = {},
+): RawMatch[] {
+  const seen = new Set<string>();
+  const hits: RawMatch[] = [];
+  for (const inner of matcher.matchers) {
+    for (const hit of runMatcher(text, inner, options)) {
+      const key = `${hit.index}:${hit.text}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      hits.push(hit);
+    }
+  }
+  hits.sort((a, b) => a.index - b.index);
+  return hits;
 }
 
 function aroundSlice(text: string, index: number, length: number, radius = 48): string {
@@ -36,6 +61,7 @@ function aroundSlice(text: string, index: number, length: number, radius = 48): 
 function matchRegex(
   text: string,
   matcher: Extract<Matcher, { type: "regex" }>,
+  options: MatchOptions = {},
 ): RawMatch[] {
   let hits = allMatches(text, matcher.pattern, matcher.flags ?? "g");
   if (matcher.skipIf) {
@@ -44,6 +70,10 @@ function matchRegex(
   }
   if (matcher.skipAround) {
     const skip = new RegExp(matcher.skipAround);
+    hits = hits.filter((hit) => !skip.test(aroundSlice(text, hit.index, hit.text.length)));
+  }
+  if (options.style === "formal" && matcher.skipAroundFormal) {
+    const skip = new RegExp(matcher.skipAroundFormal);
     hits = hits.filter((hit) => !skip.test(aroundSlice(text, hit.index, hit.text.length)));
   }
   if (matcher.requireAround) {
@@ -79,13 +109,35 @@ function matchParagraphDensity(
   matcher: Extract<Matcher, { type: "paragraph-density" }>,
 ): RawMatch[] {
   const hits: RawMatch[] = [];
+  const need = matcher.requireAround ? new RegExp(matcher.requireAround) : null;
   for (const para of splitParagraphs(text)) {
+    if (need && !need.test(para.text)) continue;
+    if (matcher.skipMostlyPast && mostlyPastNarrative(para.text)) continue;
     const found = allMatches(para.text, matcher.pattern, matcher.flags ?? "g");
     if (found.length >= matcher.min) {
       for (const hit of found) hits.push({ text: hit.text, index: para.index + hit.index });
     }
   }
   return hits;
+}
+
+/** 문장의 절반 이상이 과거 서술(-었다/-았다, 받침 ㅆ다)이면 소설 서술로 본다. */
+function mostlyPastNarrative(text: string): boolean {
+  const sentences = splitSentences(text).filter((sentence) => sentence.text.trim().length > 0);
+  if (sentences.length === 0) return false;
+  const past = sentences.filter((sentence) => isPastNarrative(sentence.text));
+  return past.length * 2 >= sentences.length;
+}
+
+function isPastNarrative(sentence: string): boolean {
+  const trimmed = sentence.trim();
+  if (/(?:있|없|같|싶)다[.!?。]?$/.test(trimmed)) return false;
+  if (/(?:았|었|였|했)다[.!?。]?$/.test(trimmed)) return true;
+  const last = trimmed.match(/([가-힣])다[.!?。]?$/);
+  if (!last) return false;
+  const code = last[1]!.charCodeAt(0);
+  if (code < 0xac00 || code > 0xd7a3) return false;
+  return (code - 0xac00) % 28 === 20;
 }
 
 function matchSentenceStart(

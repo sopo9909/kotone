@@ -42,6 +42,11 @@ describe("parseArgs", () => {
     expect(options.style).toBe("formal");
   });
 
+  it("parses --fix", () => {
+    const options = parseArgs(["node", "kotone", "--fix", "a.txt"]);
+    expect(options.fix).toBe(true);
+  });
+
   it("rejects unknown flags", () => {
     expect(() => parseArgs(["node", "kotone", "--nope"])).toThrow(UsageError);
   });
@@ -83,6 +88,21 @@ describe("runCli", () => {
     const code = await runCli(["node", "kotone", "--json", "--stdin"], io);
     expect(code).toBe(1);
     expect(read().stdout).toMatch(/KT004/);
+  });
+
+  it("applies --fix for regular KT004 and leaves irregulars", async () => {
+    const { io, read } = mockIo("신청하는 것이 가능하다.\n듣는 것이 가능하다.\n");
+    const code = await runCli(["node", "kotone", "--fix", "--stdin"], io);
+    expect(code).toBe(0);
+    expect(read().stdout).toBe("신청할 수 있다.\n듣는 것이 가능하다.\n");
+  });
+
+  it("repeats --fix until overlapping KT005 and KT004 are stable", async () => {
+    const { io, read } = mockIo("되어지는 것이 가능하다.\n");
+    const code = await runCli(["node", "kotone", "--fix", "--stdin"], io);
+    expect(code).toBe(0);
+    expect(read().stdout).toBe("될 수 있다.\n");
+    expect(read().stderr).not.toMatch(/warning:/);
   });
 
   it("lists rules", async () => {

@@ -1,4 +1,13 @@
-export { VERSION, applyFixes, findingsAtOrAbove, getRule, lint, listRules } from "./engine.js";
+export {
+  VERSION,
+  applyFixes,
+  findingsAtOrAbove,
+  FIX_ORDER,
+  getRule,
+  lint,
+  listRules,
+  MAX_FIX_PASSES,
+} from "./engine.js";
 export {
   applyFindingFix,
   conjugateDoeeojida,
@@ -9,6 +18,7 @@ export {
 export { formatJson, formatRuleTable, formatStylish, serializeFinding } from "./format.js";
 export { ruleSources } from "./catalog.js";
 export type {
+  ApplyFixesResult,
   Category,
   Finding,
   LintOptions,

@@ -34,7 +34,7 @@ Cursor는 `.cursor/mcp.json`, Claude Desktop은 앱 설정 JSON에 같은 블록
 
 | 이름 | 인자 | 설명 |
 | --- | --- | --- |
-| `lint_korean_text` | `text` (string), `disable` (string[], 선택), `only` (string[], 선택), `style` (`default`\|`formal`, 선택) | 텍스트를 검사하고 finding 배열을 반환합니다. `style=formal`은 법률·공문·기사에서 KT001·002·014·015·016·018을 info로 낮춥니다. |
+| `lint_korean_text` | `text` (string), `disable` (string[], 선택), `only` (string[], 선택), `style` (`default`\|`formal`, 선택), `fix` (boolean, 선택) | 텍스트를 검사하고 finding 배열을 반환합니다. `style=formal`은 법률·공문·기사에서 KT001·002·014·015·016·018을 info로 낮추고, 공문 머리·신문 원인 관용구는 숨깁니다. `fix=true`면 CLI `--fix`·웹과 같은 `applyFixes` 루프(KT005→KT004, 안정될 때까지 최대 5회)로 `fixedText`를 붙입니다. |
 | `list_korean_rules` | 없음 | 규칙 목록을 반환합니다. |
 
 스모크:

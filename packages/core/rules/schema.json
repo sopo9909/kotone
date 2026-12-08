@@ -77,6 +77,10 @@
               "type": "string",
               "description": "If this regex matches a window around the hit, drop it"
             },
+            "skipAroundFormal": {
+              "type": "string",
+              "description": "Like skipAround, but only when lint style is formal (hides official/news collocations even as info)"
+            },
             "requireAround": {
               "type": "string",
               "description": "Keep the hit only if this regex matches a window around it"
@@ -102,7 +106,15 @@
             "type": { "const": "paragraph-density" },
             "pattern": { "type": "string" },
             "flags": { "type": "string", "default": "g" },
-            "min": { "type": "integer", "minimum": 2 }
+            "min": { "type": "integer", "minimum": 2 },
+            "requireAround": {
+              "type": "string",
+              "description": "Keep the paragraph only if this regex matches somewhere in it"
+            },
+            "skipMostlyPast": {
+              "type": "boolean",
+              "description": "Skip paragraphs whose sentences are mostly past narrative (-었다/-았다)"
+            }
           }
         },
         {
@@ -150,6 +162,19 @@
           "required": ["type"],
           "properties": {
             "type": { "const": "triple-list" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "matchers"],
+          "properties": {
+            "type": { "const": "any" },
+            "matchers": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "object" }
+            }
           }
         }
       ]

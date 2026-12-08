@@ -164,9 +164,10 @@ node packages/cli/dist/bin.js examples/ai-sounding.txt
 echo '교육에 있어서 신뢰가 중요하다.' | npm run kotone
 npm run kotone -- --json --disable KT001 essay.txt
 npm run kotone -- --style formal essay.txt
+npm run kotone -- --fix essay.txt
 ```
 
-Exit `1` if findings meet `--fail-on` (default `warning`). For legal, official, or news copy, `--style formal` lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info. Default is general prose; there is no automatic genre detection.
+Exit `1` if findings meet `--fail-on` (default `warning`). For legal, official, or news copy, `--style formal` lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info and hides official/news collocations. Default is general prose; there is no automatic genre detection.
 
 </details>
 
@@ -219,13 +220,41 @@ CI does not publish. See [docs/releasing.md](docs/releasing.md).
 - Per-rule positive/negative examples as tests
 - `--json` and CI exit codes
 
+## Accuracy (small, unpublished)
+
+Figures come from `npm run measure -- <folder>`. Length is the character count after trimming whitespace (`text.trim().length`). AI vs human split prefers `ai/` and `human/` subfolders; a flat folder uses `A`/`H` filename prefixes (e.g. `A01.txt`, `H03.txt`). Rows below were measured on commit `8b32d43`, 2026-12-09. The corpus is unpublished, so **this repo cannot reproduce the figures**.
+
+| | |
+| --- | --- |
+| Size | 30 pieces (18 AI, 12 human) |
+| Default · AI | 3.25 findings per 100 characters |
+| Default · human | 0.14 findings per 100 characters |
+| Default · human pieces with findings | 2/12 |
+| `--style formal` · human | 0.00 per 100 characters |
+| `--style formal` · human pieces with findings | 0/12 |
+| formal, ignoring info · AI | 1.28 per 100 characters |
+| formal, ignoring info · human | 0.00 per 100 characters |
+| Measured commit | `8b32d43` |
+| Measured date | 2026-12-09 |
+
+The set is small, unpublished, and skewed by genre. kotone is a readability linter for Korean prose. It does not score whether a writer is a person. Expanding the repo with public samples is a [follow-up](docs/corpus.md).
+
 ## Rules
 
 See the table in [README.md](README.md#규칙-v01). Sources live in [`packages/core/rules/`](packages/core/rules/).
 
+### Auto-fix (`--fix`)
+
+CLI `--fix`, the web before/after view, and MCP `fix=true` rewrite only these rules, with KT005 before KT004, repeating until stable (max 5). Uncertain conjugations stay as suggestions.
+
+| id | Rewrites | Suggestion only |
+| --- | --- | --- |
+| KT004 | Regular `~하는 것이 가능하다` → `~할 수 있다` | ㄷ·ㅂ·ㅅ·르·ㅎ irregulars, adnominal `다른 것이 가능하다` |
+| KT005 | `되어지다` → `되다` | — |
+
 ## False positives
 
-For legal, official, or news copy, `--style formal` (web toggle, MCP `style`) lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info. Default is general prose; genre is not detected automatically. Info-level calques (`에 대해`, `를 통해`) are often fine in speech. KT006 flags expository 그녀/그들 only; novel narration is skipped. Place-name lists are ignored; parallel `-적인` and adverb triples fire KT013. Report misses with the false-positive template.
+For legal, official, or news copy, `--style formal` (web toggle, MCP `style`) lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info. Official headers (`건과 관련하여`, `시설의 경우`), official `해당 내용에 변동`, and news causes (`폭우로 인해`) are hidden in formal, not shown as info. Default is general prose; genre is not detected automatically. Info-level calques (`에 대해`, `를 통해`) are often fine in speech. KT006 flags expository 그녀/그들 only; repetition alone is not enough, and past-narrative paragraphs are skipped. Place-name lists are ignored; parallel `-적인` and adverb triples fire KT013. Report misses with the false-positive template.
 
 ## Contributing
 

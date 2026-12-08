@@ -3,6 +3,7 @@ import { applyFindingFix, suggestGaneunghada } from "./fixes.js";
 import { runMatcher } from "./matchers.js";
 import { spanToLocation } from "./text.js";
 import type {
+  ApplyFixesResult,
   Finding,
   LintOptions,
   LintResult,
@@ -50,7 +51,7 @@ function effectiveSeverity(rule: RuleSource, options: LintOptions): Severity {
 export function lint(text: string, options: LintOptions = {}): LintResult {
   const findings: Finding[] = [];
   for (const rule of selectedRules(options)) {
-    for (const match of runMatcher(text, rule.matcher)) {
+    for (const match of runMatcher(text, rule.matcher, { style: options.style })) {
       const finding: Finding = {
         ruleId: rule.id,
         name: rule.name,
@@ -87,13 +88,61 @@ export function findingsAtOrAbove(findings: Finding[], min: Severity | "never"):
   return findings.filter((finding) => SEVERITY_RANK[finding.severity] >= rank);
 }
 
-export function applyFixes(text: string, findings: Finding[]): { text: string; applied: number } {
-  const ordered = findings
-    .filter((finding) => finding.fix)
-    .sort((a, b) => b.index - a.index);
+/** Earlier ids win when spans overlap. KT005 before KT004 so 되어지는 것이 가능하다 → 되는 것이 가능하다, then 될 수 있다. */
+export const FIX_ORDER = ["KT005", "KT004"] as const;
+export const MAX_FIX_PASSES = 5;
+
+export function applyFixes(
+  text: string,
+  findings?: Finding[],
+  options: LintOptions = {},
+): ApplyFixesResult {
   let next = text;
   let applied = 0;
-  for (const finding of ordered) {
+  let pending = findings;
+  for (let pass = 0; pass < MAX_FIX_PASSES; pass += 1) {
+    const list = pending ?? lint(next, options).findings;
+    pending = undefined;
+    const once = applyFixesOnce(next, list);
+    if (once.applied === 0 || once.text === next) {
+      return { text: next, applied };
+    }
+    next = once.text;
+    applied += once.applied;
+  }
+  const extra = applyFixesOnce(next, lint(next, options).findings);
+  if (extra.applied > 0 && extra.text !== next) {
+    return {
+      text: next,
+      applied,
+      warning: `자동 수정을 ${MAX_FIX_PASSES}회 적용했지만 아직 바뀌는 부분이 있어 멈췄습니다.`,
+    };
+  }
+  return { text: next, applied };
+}
+
+function fixRank(ruleId: string): number {
+  const index = (FIX_ORDER as readonly string[]).indexOf(ruleId);
+  return index === -1 ? FIX_ORDER.length : index;
+}
+
+function applyFixesOnce(text: string, findings: Finding[]): { text: string; applied: number } {
+  const taken: Array<[number, number]> = [];
+  const chosen: Finding[] = [];
+  const ranked = findings
+    .filter((finding) => finding.fix)
+    .sort((a, b) => fixRank(a.ruleId) - fixRank(b.ruleId) || b.index - a.index);
+  for (const finding of ranked) {
+    const start = finding.index;
+    const end = finding.index + finding.length;
+    if (taken.some(([from, to]) => start < to && end > from)) continue;
+    chosen.push(finding);
+    taken.push([start, end]);
+  }
+  chosen.sort((a, b) => b.index - a.index);
+  let next = text;
+  let applied = 0;
+  for (const finding of chosen) {
     const change = applyFindingFix(next, finding);
     if (!change) continue;
     next = next.slice(0, change.start) + change.replacement + next.slice(change.end);
