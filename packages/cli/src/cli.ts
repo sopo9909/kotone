@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import {
   VERSION,
   applyFixes,
@@ -14,6 +14,9 @@ import {
   type Severity,
 } from "@kotone/core";
 import { expandPathPattern, loadConfig } from "./files.js";
+
+export const DEFAULT_MAX_FILE_SIZE = 12 * 1024 * 1024;
+export const DEFAULT_MAX_FILES = 4000;
 
 export interface CliOptions {
   files: string[];
@@ -31,6 +34,8 @@ export interface CliOptions {
   version: boolean;
   mcp: boolean;
   stdin: boolean;
+  maxFileSize: number;
+  maxFiles: number;
 }
 
 const HELP = `kotone — 자연스러운 한국어 글쓰기 도구
@@ -59,6 +64,8 @@ const HELP = `kotone — 자연스러운 한국어 글쓰기 도구
   --fix                  안전한 자동 치환만 표준출력 (KT005→KT004, 안정될 때까지 최대 5회). 파일을 덮어쓰지 않습니다
   --dry-run              --fix 미리보기. 원본 파일은 바꾸지 않습니다
   --list-rules           규칙 목록
+  --max-file-size <n>    파일·stdin 최대 바이트 (기본 12582912, 약 12MB)
+  --max-files <n>        한 번에 검사할 파일 수 (기본 4000)
   --no-color             색 끄기 (NO_COLOR 또는 비 TTY 도 같음)
   --stdin                표준입력 (파일명 stdin)
   -h, --help             도움말
@@ -71,7 +78,7 @@ const HELP = `kotone — 자연스러운 한국어 글쓰기 도구
 종료 코드:
   0  고칠 문장이 없거나 fail-on 미만
   1  고칠 문장이 있음
-  2  사용법·파일·인코딩·디렉터리 오류
+  2  사용법·파일·인코딩·디렉터리·크기 한도 오류
 `;
 
 export function parseArgs(argv: string[]): CliOptions {
@@ -91,6 +98,8 @@ export function parseArgs(argv: string[]): CliOptions {
     version: false,
     mcp: false,
     stdin: false,
+    maxFileSize: DEFAULT_MAX_FILE_SIZE,
+    maxFiles: DEFAULT_MAX_FILES,
   };
   const args = argv.slice(2);
   for (let i = 0; i < args.length; i += 1) {
@@ -136,8 +145,16 @@ export function parseArgs(argv: string[]): CliOptions {
       options.style = parseStyle(arg.slice("--style=".length));
     } else if (arg === "--format") {
       applyFormat(options, needValue(args, ++i, arg));
-    } else if (arg.startsWith("--format=")) {
+    }     else if (arg.startsWith("--format=")) {
       applyFormat(options, arg.slice("--format=".length));
+    } else if (arg === "--max-file-size") {
+      options.maxFileSize = parsePositiveInt(needValue(args, ++i, arg), arg);
+    } else if (arg.startsWith("--max-file-size=")) {
+      options.maxFileSize = parsePositiveInt(arg.slice("--max-file-size=".length), "--max-file-size");
+    } else if (arg === "--max-files") {
+      options.maxFiles = parsePositiveInt(needValue(args, ++i, arg), arg);
+    } else if (arg.startsWith("--max-files=")) {
+      options.maxFiles = parsePositiveInt(arg.slice("--max-files=".length), "--max-files");
     } else if (arg.startsWith("-")) {
       throw new UsageError(`알 수 없는 옵션입니다: ${arg}\n사용법은 kotone --help 를 보세요.`);
     } else {
@@ -175,6 +192,17 @@ function applyFormat(options: CliOptions, value: string): void {
   }
 }
 
+function parsePositiveInt(value: string, flag: string): number {
+  if (!/^\d+$/.test(value)) {
+    throw new UsageError(`${flag} 는 양의 정수(바이트 또는 개수)여야 합니다 (받은 값: ${value}).\n사용법은 kotone --help 를 보세요.`);
+  }
+  const n = Number(value);
+  if (n < 1) {
+    throw new UsageError(`${flag} 는 1 이상이어야 합니다.\n사용법은 kotone --help 를 보세요.`);
+  }
+  return n;
+}
+
 function parseFailOn(value: string): Severity | "never" {
   if (value === "error" || value === "warning" || value === "info" || value === "never") {
     return value;
@@ -191,12 +219,25 @@ export class UsageError extends Error {
   }
 }
 
-export async function readStdin(stream: NodeJS.ReadableStream = process.stdin): Promise<string> {
+export function formatByteLimit(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(bytes % (1024 * 1024) === 0 ? 0 : 1)}MB`;
+  if (bytes >= 1024) return `${Math.round(bytes / 1024)}KB`;
+  return `${bytes}B`;
+}
+
+export async function readStdin(
+  stream: NodeJS.ReadableStream = process.stdin,
+  maxBytes = DEFAULT_MAX_FILE_SIZE,
+): Promise<{ text: string; overflow: boolean }> {
   const chunks: Buffer[] = [];
+  let size = 0;
   for await (const chunk of stream) {
-    chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+    const buf = typeof chunk === "string" ? Buffer.from(chunk) : chunk;
+    size += buf.length;
+    if (size > maxBytes) return { text: "", overflow: true };
+    chunks.push(buf);
   }
-  return Buffer.concat(chunks).toString("utf8");
+  return { text: Buffer.concat(chunks).toString("utf8"), overflow: false };
 }
 
 export function readTextFile(file: string): { text: string; error?: "missing" | "encoding" } {
@@ -313,7 +354,17 @@ export async function runCli(argv: string[], io = process): Promise<number> {
   };
 
   if (useStdin) {
-    const text = await readStdin(io.stdin);
+    const stdin = await readStdin(io.stdin, options.maxFileSize);
+    if (stdin.overflow) {
+      emitUserError(
+        io,
+        options.json,
+        "STDIN_TOO_LARGE",
+        `표준입력이 너무 큽니다 (${formatByteLimit(options.maxFileSize)} 제한). --max-file-size 로 바꿀 수 있습니다.`,
+      );
+      return 2;
+    }
+    const text = stdin.text;
     if (options.files.length === 0 && text.trim() === "") {
       emitUserError(
         io,
@@ -346,9 +397,31 @@ export async function runCli(argv: string[], io = process): Promise<number> {
     toLint.push(...expanded.files);
   }
 
+  if (toLint.length > options.maxFiles) {
+    emitUserError(
+      io,
+      options.json,
+      "TOO_MANY_FILES",
+      `파일이 너무 많습니다 (${toLint.length}개, 제한 ${options.maxFiles}개). --max-files 로 바꾸거나 글로브를 좁히세요.`,
+    );
+    return 2;
+  }
+
   for (const file of toLint) {
     let text: string;
     try {
+      try {
+        const size = statSync(file).size;
+        if (size > options.maxFileSize) {
+          noteError(
+            "FILE_TOO_LARGE",
+            `파일이 너무 큽니다 (${formatByteLimit(options.maxFileSize)} 제한): ${file}\n--max-file-size 로 바꿀 수 있습니다.`,
+          );
+          continue;
+        }
+      } catch {
+        // readTextFile reports missing/encoding
+      }
       const loaded = readTextFile(file);
       if (loaded.error === "missing") {
         noteError("FILE_NOT_FOUND", `파일을 찾을 수 없습니다: ${file}\n경로를 확인하거나 kotone --help 를 보세요.`);

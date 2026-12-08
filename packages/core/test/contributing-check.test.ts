@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   assertBuildBeforeLint,
+  assertKoreanEnglishCommandsMatch,
   extractFencedCommands,
   runnableSetupLines,
 } from "../../../scripts/contributing-check.mjs";
@@ -20,6 +21,13 @@ describe("CONTRIBUTING command order", () => {
       expect(blocks[1]?.some((line) => line.includes("new-rule")), name).toBe(true);
       expect(blocks[1]?.join("\n"), name).toMatch(/colophon-widget/);
       expect(blocks[1]?.join("\n"), name).not.toMatch(/함에 있어서/);
+      expect(blocks[2]?.some((line) => line.includes("mcp:smoke")), name).toBe(true);
     }
+  });
+
+  it("keeps Korean and English bash command lists identical", () => {
+    const ko = readFileSync(join(root, "CONTRIBUTING.md"), "utf8");
+    const en = readFileSync(join(root, "CONTRIBUTING.en.md"), "utf8");
+    expect(() => assertKoreanEnglishCommandsMatch(ko, en)).not.toThrow();
   });
 });

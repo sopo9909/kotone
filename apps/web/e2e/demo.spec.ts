@@ -153,6 +153,26 @@ test.describe("kotone web demo", () => {
     expect(clip).toMatch(/이유 없이 고친 글만/);
   });
 
+  test("100KB draft stays interactive after lint", async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await waitForFindings(page);
+    const bulky = `${"신청하는 것이 가능하다. 교육에 있어서 신뢰가 중요하다. ".repeat(1_800)}오늘은 맑다.`;
+    expect(Buffer.byteLength(bulky, "utf8")).toBeGreaterThan(80_000);
+    await page.locator("#editor").evaluate((el, text) => {
+      (el as HTMLTextAreaElement).value = text;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }, bulky);
+    await expect(page.locator("#counts")).not.toHaveText("", { timeout: 15_000 });
+    await expect(page.locator("#counts")).not.toHaveText("0건", { timeout: 15_000 });
+    const started = Date.now();
+    await page.getByRole("button", { name: "복사", exact: true }).click();
+    await page.getByRole("button", { name: /화면/ }).click();
+    expect(Date.now() - started).toBeLessThan(3_000);
+    await expect(page.locator("#live")).toContainText(/복사|화면|테마|어두운|밝은/);
+  });
+
   test("bare prompt switch copies revised-text-only hint", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.setViewportSize({ width: 1280, height: 800 });

@@ -7,13 +7,17 @@ export interface IgnoredSpan {
 const DISABLE_NEXT =
   /<!--\s*kotone-disable-next-line(?:\s+([A-Za-z0-9,.\-\s]+))?\s*-->/g;
 
+let ignoreMemo: { text: string; spans: IgnoredSpan[] } | null = null;
+
 export function ignoredSpans(text: string): IgnoredSpan[] {
+  if (ignoreMemo?.text === text) return ignoreMemo.spans;
   const spans: IgnoredSpan[] = [];
   addGlobal(spans, text, /```[\s\S]*?(?:```|$)/g);
   addGlobal(spans, text, /`[^`\n]+`/g);
   addGlobal(spans, text, /https?:\/\/[^\s)>\]]+/g);
   addQuoteLines(spans, text);
   addDisableNextLine(spans, text);
+  ignoreMemo = { text, spans };
   return spans;
 }
 

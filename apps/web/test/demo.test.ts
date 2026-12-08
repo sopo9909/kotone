@@ -9,6 +9,8 @@ import {
   applyDraftFixes,
   countsLabel,
   isDarkTheme,
+  debounceMsForLength,
+  LINT_DEBOUNCE_MS,
   lintDraft,
   lintTrigger,
   nextTheme,
@@ -62,6 +64,11 @@ describe("web demo engine", () => {
   it("apply-fix matches CLI --fix including trailing newline", () => {
     expect(applyDraftFixes("되어지는 것이 가능하다.", false).text).toBe("될 수 있다.");
     expect(applyDraftFixes("되어지는 것이 가능하다.\n", false).text).toBe("될 수 있다.\n");
+  });
+
+  it("lengthens debounce for long drafts", () => {
+    expect(debounceMsForLength(10)).toBe(LINT_DEBOUNCE_MS);
+    expect(debounceMsForLength(80_000)).toBeGreaterThan(LINT_DEBOUNCE_MS);
   });
 
   it("does not lint while IME composition is in progress", () => {

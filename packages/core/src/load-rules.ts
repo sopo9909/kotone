@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ruleSources as bundledRules } from "./catalog.js";
@@ -29,6 +29,15 @@ function asRule(raw: unknown): RuleSource {
   return copy as unknown as RuleSource;
 }
 
+let jsonCache: { key: string; rules: RuleSource[] } | null = null;
+
+function dirFingerprint(dir: string, files: string[]): string {
+  return `${dir}|${files.map((name) => {
+    const st = statSync(join(dir, name));
+    return `${name}:${st.size}:${Math.round(st.mtimeMs)}`;
+  }).join(",")}`;
+}
+
 function tryLoadJsonRules(): RuleSource[] | null {
   try {
     if (typeof process === "undefined" || !process.versions?.node) return null;
@@ -38,10 +47,18 @@ function tryLoadJsonRules(): RuleSource[] | null {
       .filter((name) => RULE_JSON.test(name))
       .sort();
     if (files.length === 0) return null;
-    return files.map((name) => asRule(JSON.parse(readFileSync(join(dir, name), "utf8"))));
+    const key = dirFingerprint(dir, files);
+    if (jsonCache?.key === key) return jsonCache.rules;
+    const rules = files.map((name) => asRule(JSON.parse(readFileSync(join(dir, name), "utf8"))));
+    jsonCache = { key, rules };
+    return rules;
   } catch {
     return null;
   }
+}
+
+export function clearRuleSourceCache(): void {
+  jsonCache = null;
 }
 
 /** Node loads packages/core/rules/*.json. The browser demo falls back to generated catalog.ts. */

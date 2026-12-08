@@ -9,7 +9,7 @@
 - 기존 규칙 JSON에 일상 문장 `examples.miss`를 두 개 더 넣기 (구어, 고유명사, 관용). `catalog.ts`는 건드리지 않습니다.
 - 법률·공문·기사에서 오탐이 난 구문을 `skipAroundFormal`로 좁히기 (`--style formal`).
 - 대안(`suggestions`)이 다른 규칙에 걸리면 JSON 문장만 고쳐 `npm test`의 제안 검사를 통과시키기.
-- `npm run new-rule -- --name colophon-widget`으로 받은 JSON의 패턴을 고유 구로 채우기. `함에 있어서`처럼 기존 규칙과 겹치는 패턴은 거절됩니다.
+- `npm run new-rule -- --name colophon-widget`으로 받은 JSON의 패턴을 고유 구로 채우기. `함에 있어서`처럼 기존 규칙과 겹치는 패턴은 스캐폴드와 `npm run rules:sync`가 거절합니다. 병리적 입력에서 느린 정규식도 같은 검사에 걸립니다.
 - 프롬프트 팩 손글 예시의 **후**가 원문 뜻만 쓰는지 확인하고, 새 고유명사·숫자를 넣지 않기.
 
 ## 문서

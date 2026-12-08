@@ -26,6 +26,9 @@ export const TOOL_LIST = "list_korean_rules";
 export const TOOL_APPLY = "apply_fixes";
 export const TOOL_EXPLAIN = "explain_rule";
 export const PROMPT_POLISH = "kotone으로 다듬기";
+export const MAX_LINT_CHARS = 1_500_000;
+export const DEFAULT_FINDINGS_LIMIT = 200;
+export const MAX_FINDINGS_LIMIT = 2_000;
 
 export const POLISH_INSTRUCTIONS = `당신은 한국어 산문 편집자입니다. 번역투와 상투적인 문장을 줄여, 소리 내어 읽어도 자연스러운 글로 다듬습니다.
 
@@ -77,21 +80,39 @@ export function lintPayload(
   only?: string[],
   style?: LintStyle,
   fix = false,
+  page?: { limit?: number; offset?: number },
 ) {
   const options = { disable, only, style };
   const result: LintResult = lint(text, options);
+  const offset = Math.max(0, page?.offset ?? 0);
+  const defaultCap = page?.limit === undefined && result.findings.length > DEFAULT_FINDINGS_LIMIT;
+  const limit = Math.min(MAX_FINDINGS_LIMIT, Math.max(1, page?.limit ?? DEFAULT_FINDINGS_LIMIT));
+  const sliced = result.findings.slice(offset, offset + limit);
+  const truncated = offset > 0 || sliced.length < result.findings.length;
   const payload: {
     summary: string;
     stats: LintResult["stats"];
     findings: ReturnType<typeof serializeFinding>[];
+    truncated?: boolean;
+    offset?: number;
+    limit?: number;
+    shown?: number;
     fixedText?: string;
     applied?: number;
     fixWarning?: string;
   } = {
-    summary: summarize(result.stats),
+    summary: truncated
+      ? `${summarize(result.stats)}. ${sliced.length}건만 표시합니다. offset=${offset + sliced.length} 로 다음 페이지를 요청하세요.`
+      : summarize(result.stats),
     stats: result.stats,
-    findings: result.findings.map(serializeFinding),
+    findings: sliced.map(serializeFinding),
   };
+  if (truncated || page?.limit !== undefined || page?.offset !== undefined || defaultCap) {
+    payload.truncated = truncated;
+    payload.offset = offset;
+    payload.limit = limit;
+    payload.shown = sliced.length;
+  }
   if (fix) {
     const fixed = applyFixes(text, result.findings, options);
     payload.fixedText = fixed.text;
@@ -109,6 +130,11 @@ function lintFromArgs(args: Record<string, unknown>, withFix: boolean | "arg"): 
   if (text.trim() === "") {
     return fail("입력이 비어 있습니다. 검사할 한국어 글을 text 에 넣으세요.");
   }
+  if (text.length > MAX_LINT_CHARS) {
+    return fail(
+      `입력이 너무 깁니다 (최대 ${MAX_LINT_CHARS.toLocaleString("ko-KR")}자, 받은 값 ${text.length.toLocaleString("ko-KR")}자). 파일을 나누거나 CLI를 쓰세요.`,
+    );
+  }
   const disable = parseIdList(args.disable);
   if (disable === "bad") return fail("disable 은 규칙 id 문자열 배열이어야 합니다. 예: [\"KT001\"]");
   const only = parseIdList(args.only);
@@ -119,8 +145,28 @@ function lintFromArgs(args: Record<string, unknown>, withFix: boolean | "arg"): 
   }
   const unknown = firstUnknownRule([...(disable ?? []), ...(only ?? [])]);
   if (unknown) return fail(unknownRuleMessage(unknown));
+  const page = parsePage(args);
+  if (page === "bad") {
+    return fail("limit 과 offset 은 0 이상의 정수여야 합니다. limit 기본은 200, 최대 2000입니다.");
+  }
   const fix = withFix === "arg" ? args.fix === true : withFix;
-  return ok(lintPayload(text, disable, only, style, fix));
+  return ok(lintPayload(text, disable, only, style, fix, page));
+}
+
+function parsePage(args: Record<string, unknown>): { limit?: number; offset?: number } | undefined | "bad" {
+  const hasLimit = args.limit !== undefined;
+  const hasOffset = args.offset !== undefined;
+  if (!hasLimit && !hasOffset) return undefined;
+  const limit = hasLimit ? asNonNegativeInt(args.limit) : undefined;
+  const offset = hasOffset ? asNonNegativeInt(args.offset) : undefined;
+  if (limit === "bad" || offset === "bad") return "bad";
+  if (limit !== undefined && (limit < 1 || limit > MAX_FINDINGS_LIMIT)) return "bad";
+  return { limit, offset };
+}
+
+function asNonNegativeInt(value: unknown): number | "bad" {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) return "bad";
+  return value;
 }
 
 export async function dispatchTool(name: string, args: Record<string, unknown> = {}): Promise<ToolResult> {
@@ -221,13 +267,24 @@ export function createKotoneServer(): Server {
       {
         name: TOOL_LINT,
         description:
-          "한국어 초고를 검사합니다. 번역투·상투 구를 찾아 위치(line, column=유니코드 코드포인트, columnUtf16=에디터 UTF-16), 규칙 id, 한국어 이유, 대안을 반환합니다. 글을 바로 고치지 말고 이 결과를 인용한 뒤 제안하세요. style=formal 은 법률·공문·기사. disable 은 건너뛸 규칙 id 배열. fix=true 이면 CLI --fix 와 같은 안전한 치환만 fixedText 로 붙입니다(KT005→KT004, 최대 5회). 빈 문자열은 오류입니다.",
+          "한국어 초고를 검사합니다. 번역투·상투 구를 찾아 위치(line, column=유니코드 코드포인트, columnUtf16=에디터 UTF-16), 규칙 id, 한국어 이유, 대안을 반환합니다. 글을 바로 고치지 말고 이 결과를 인용한 뒤 제안하세요. style=formal 은 법률·공문·기사. disable 은 건너뛸 규칙 id 배열. fix=true 이면 CLI --fix 와 같은 안전한 치환만 fixedText 로 붙입니다(KT005→KT004, 최대 5회). 빈 문자열과 1,500,000자를 넘는 입력은 isError. findings 가 많으면 기본 200건만 주고 limit/offset 으로 페이지를 넘깁니다. stats.total 이 전체 건수입니다.",
         inputSchema: {
           type: "object",
           additionalProperties: false,
           required: ["text"],
           properties: {
-            text: { type: "string", description: "검사할 한국어 본문. 비우면 안 됩니다." },
+            text: {
+              type: "string",
+              description: "검사할 한국어 본문. 비우면 안 됩니다. 최대 1,500,000자.",
+            },
+            limit: {
+              type: "number",
+              description: "반환할 findings 최대 개수. 기본 200, 최대 2000. 전체 건수는 stats.total.",
+            },
+            offset: {
+              type: "number",
+              description: "건너뛸 findings 수. 페이지용.",
+            },
             disable: {
               type: "array",
               items: { type: "string" },

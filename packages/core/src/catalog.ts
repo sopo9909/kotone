@@ -784,7 +784,7 @@ export const ruleSources: RuleSource[] = [
     ],
     "matcher": {
       "type": "regex",
-      "pattern": "필요성이 있|에 대한 필요성|[가-힣]+의 필요성",
+      "pattern": "필요성이 있|에 대한 필요성|[가-힣]{1,20}의 필요성",
       "flags": "g"
     },
     "examples": {

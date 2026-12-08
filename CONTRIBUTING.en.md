@@ -28,6 +28,7 @@ Requires Node.js 18.18+ (CI: 18, 20, 22). `npm run lint` typechecks against `@ko
 | `npm run rules:sync` | JSON → `catalog.ts` (web bundle) |
 | `npm run prompts:sync` | Rule JSON → prompt pack |
 | `npm run new-rule -- --name colophon-widget` | Scaffold the next KT JSON |
+| `npm run bench` | lint/--fix time and memory on long docs |
 
 ## Adding a rule
 
@@ -48,6 +49,7 @@ npm run new-rule -- --name colophon-widget
 npm run rules:sync
 npm run prompts:sync
 npm test
+npm run mcp:smoke
 ```
 
 6. If you have a human-writing corpus, check false-positive rate with `npm run measure -- <folder>` (`ai/`·`human/` or `A01.txt`/`H03.txt`). Do not hand-edit README figures.

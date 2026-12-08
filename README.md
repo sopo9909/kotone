@@ -60,6 +60,7 @@
 - [CLI 출력](#cli-출력)
 - [기능](#기능)
 - [정확도](#정확도-소규모)
+- [성능](#성능)
 - [규칙](#규칙-v01)
 - [한계](#한계-거짓-양성)
 - [기여](#기여)
@@ -221,9 +222,9 @@ kotone examples/readme.txt
 
 표준입력: `echo '교육에 있어서 신뢰가 중요하다.' | node packages/cli/dist/bin.js --stdin`
 
-자주 쓰는 옵션: `--json` / `--format json` · `--style formal` · `--fix` · `--fix --dry-run` · `--disable KT001` · `--help`
+자주 쓰는 옵션: `--json` / `--format json` · `--style formal` · `--fix` · `--fix --dry-run` · `--disable KT001` · `--max-file-size` · `--max-files` · `--help`
 
-종료 코드: 고칠 문장이 있으면 `1`. 파일 없음·빈 입력·인코딩·디렉터리·잘못된 옵션·깨진 `.kotonerc.json`·없는 규칙 id는 `2` (다른 파일을 검사한 뒤에도 2). `--fix`는 표준출력만 하고 원본은 그대로 둡니다.
+종료 코드: 고칠 문장이 있으면 `1`. 파일 없음·빈 입력·인코딩·디렉터리·크기 한도·잘못된 옵션·깨진 `.kotonerc.json`·없는 규칙 id는 `2` (다른 파일을 검사한 뒤에도 2). `--fix`는 표준출력만 하고 원본은 그대로 둡니다.
 
 `--format json`에서 위 오류는 종료 코드 2를 유지하고 stdout에 `{"error":{"code":"...","message":"한국어 설명"}}`을 냅니다. 성공 리포트와 오류 봉투는 [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json) `oneOf`입니다.
 
@@ -314,6 +315,7 @@ GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run v
 - **같은 엔진** — CLI, 웹, MCP가 `@kotone/core`를 공유합니다.
 - **무료 프롬프트 팩** — 챗봇에 붙여 넣는 안내. 규칙 목록에서 일부를 생성합니다.
 - **CI** — `--json`과 종료 코드. 경고만 무시하려면 `--fail-on error`.
+- **긴 문서** — `npm run bench`로 lint/--fix 시간과 메모리를 잽니다. CLI `--max-file-size`·`--max-files`, MCP 입력 한도와 findings `limit`/`offset`.
 
 ## 정확도 (소규모)
 
@@ -333,6 +335,27 @@ GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run v
 | 측정 날짜 | 2026-12-09 |
 
 편 수가 적고, 원문은 비공개이며, 장르가 한쪽으로 치우칩니다. kotone은 문장을 읽기 쉽게 다듬도록 돕는 규칙 린터입니다. 작성자가 사람인지 가리거나 점수를 매기는 도구가 아닙니다. 공개 샘플로 코퍼스를 레포에 넣는 일은 [다음 과제](docs/corpus.md)입니다.
+
+## 성능
+
+숫자는 `npm run bench` 출력입니다. 코퍼스는 한국어 문장·코드 블록·표·긴 한 줄을 목표 바이트까지 반복합니다. CI는 8KB·64KB·256KB와 넓은 상한만 봅니다.
+
+<!-- bench-table:start -->
+| 크기 | lint | `--fix` | heap | 건수 |
+| --- | --- | --- | --- | --- |
+| 1KB | 5.4ms | 1.1ms | 5.4MB | 21 |
+| 100KB | 14ms | 11ms | 9.7MB | 2,357 |
+| 1MB | 109ms | 113ms | 37MB | 24,115 |
+| 10MB | 9.6s | 9.0s | 293MB | 241,167 |
+
+| | |
+| --- | --- |
+| 측정 커밋 | `eb0282f` |
+| 환경 | linux x64, Node v22.23.5 |
+| 측정 날짜 | 2026-12-08 |
+<!-- bench-table:end -->
+
+큰 파일은 CLI `--max-file-size`(기본 약 12MB)와 `--max-files`(기본 4000)에서 종료 코드 2입니다. MCP `lint_korean_text`는 1,500,000자를 넘으면 `isError`이고, findings는 기본 200건(`limit`/`offset`). 웹 데모는 긴 글에 디바운스와 Worker를 씁니다.
 
 ## 규칙 (v0.1)
 
@@ -412,6 +435,7 @@ npm run new-rule -- --name colophon-widget
 npm run rules:sync
 npm run prompts:sync
 npm test
+npm run mcp:smoke
 ```
 
 처음 손대기 좋은 후보(이슈를 미리 만들지는 않음): [docs/good-first-issues.md](docs/good-first-issues.md)

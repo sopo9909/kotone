@@ -166,5 +166,58 @@ describe("CLI format, color, disable, config", () => {
     const code = await runCli(["node", "kotone", "--help"], io);
     expect(code).toBe(0);
     expect(read().stdout).toMatch(/node packages\/cli\/dist\/bin\.js examples\/readme\.txt/);
+    expect(read().stdout).toMatch(/--max-file-size/);
+  });
+});
+
+describe("CLI size and glob limits", () => {
+  it("parses --max-file-size and --max-files", () => {
+    const options = parseArgs(["node", "kotone", "--max-file-size", "2048", "--max-files=10", "a.txt"]);
+    expect(options.maxFileSize).toBe(2048);
+    expect(options.maxFiles).toBe(10);
+  });
+
+  it("exits 2 when a file exceeds --max-file-size", async () => {
+    const dir = tempDir();
+    const file = join(dir, "big.txt");
+    writeFileSync(file, `${"가".repeat(200)}신청하는 것이 가능하다.\n`);
+    const { io, read } = mockIo();
+    const code = await runCli(["node", "kotone", "--json", "--max-file-size", "40", file], io);
+    expect(code).toBe(2);
+    expect(read().stderr).toMatch(/너무 큽니다/);
+    expect(read().stdout).toMatch(/FILE_TOO_LARGE/);
+  });
+
+  it("exits 2 when stdin exceeds --max-file-size", async () => {
+    const { io, read } = mockIo(`${"오늘은 맑다. ".repeat(50)}신청하는 것이 가능하다.\n`);
+    const code = await runCli(["node", "kotone", "--json", "--stdin", "--max-file-size", "40"], io);
+    expect(code).toBe(2);
+    expect(read().stderr).toMatch(/표준입력/);
+    expect(read().stdout).toMatch(/STDIN_TOO_LARGE/);
+  });
+
+  it("exits 2 when the glob expands past --max-files", async () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, "a.txt"), "오늘은 비가 온다.\n");
+    writeFileSync(join(dir, "b.txt"), "오늘은 비가 온다.\n");
+    writeFileSync(join(dir, "c.txt"), "오늘은 비가 온다.\n");
+    const { io, read } = mockIo();
+    const code = await runCli(["node", "kotone", "--max-files", "2", join(dir, "*.txt")], io);
+    expect(code).toBe(2);
+    expect(read().stderr).toMatch(/너무 많습니다/);
+  });
+
+  it("lints a glob of 1000 small files", async () => {
+    const dir = tempDir();
+    const nested = join(dir, "batch");
+    mkdirSync(nested);
+    for (let i = 0; i < 1000; i += 1) {
+      writeFileSync(join(nested, `n${String(i).padStart(4, "0")}.txt`), "오늘은 비가 온다.\n");
+    }
+    const { io } = mockIo();
+    const started = Date.now();
+    const code = await runCli(["node", "kotone", "--fail-on", "never", join(nested, "*.txt")], io);
+    expect(code).toBe(0);
+    expect(Date.now() - started).toBeLessThan(20_000);
   });
 });

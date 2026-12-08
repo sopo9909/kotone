@@ -1,4 +1,4 @@
-import { allMatches, sentenceStartOffsets, splitSentences } from "./text.js";
+import { allMatches, cachedRegExp, sentenceStartOffsets, splitSentences } from "./text.js";
 import type { LintStyle, Matcher } from "./types.js";
 
 export interface MatchOptions {
@@ -65,19 +65,19 @@ function matchRegex(
 ): RawMatch[] {
   let hits = allMatches(text, matcher.pattern, matcher.flags ?? "g");
   if (matcher.skipIf) {
-    const skip = new RegExp(matcher.skipIf);
+    const skip = cachedRegExp(matcher.skipIf);
     hits = hits.filter((hit) => !skip.test(hit.text));
   }
   if (matcher.skipAround) {
-    const skip = new RegExp(matcher.skipAround);
+    const skip = cachedRegExp(matcher.skipAround);
     hits = hits.filter((hit) => !skip.test(aroundSlice(text, hit.index, hit.text.length)));
   }
   if (options.style === "formal" && matcher.skipAroundFormal) {
-    const skip = new RegExp(matcher.skipAroundFormal);
+    const skip = cachedRegExp(matcher.skipAroundFormal);
     hits = hits.filter((hit) => !skip.test(aroundSlice(text, hit.index, hit.text.length)));
   }
   if (matcher.requireAround) {
-    const need = new RegExp(matcher.requireAround);
+    const need = cachedRegExp(matcher.requireAround);
     hits = hits.filter((hit) => need.test(aroundSlice(text, hit.index, hit.text.length)));
   }
   return hits;
@@ -111,7 +111,7 @@ function matchParagraphDensity(
   matcher: Extract<Matcher, { type: "paragraph-density" }>,
 ): RawMatch[] {
   const hits: RawMatch[] = [];
-  const need = matcher.requireAround ? new RegExp(matcher.requireAround) : null;
+  const need = matcher.requireAround ? cachedRegExp(matcher.requireAround) : null;
   for (const para of splitParagraphs(text)) {
     if (need && !need.test(para.text)) continue;
     if (matcher.skipMostlyPast && mostlyPastNarrative(para.text)) continue;
@@ -146,10 +146,11 @@ function matchSentenceStart(
   text: string,
   matcher: Extract<Matcher, { type: "sentence-start" }>,
 ): RawMatch[] {
-  const inner = new RegExp(matcher.pattern, matcher.flags ?? "");
+  const inner = cachedRegExp(matcher.pattern, matcher.flags ?? "");
   const hits: RawMatch[] = [];
+  const window = 80;
   for (const offset of sentenceStartOffsets(text)) {
-    const slice = text.slice(offset);
+    const slice = text.slice(offset, offset + window);
     const found = slice.match(inner);
     if (found && found.index === 0) {
       hits.push({ text: found[0], index: offset });
@@ -181,7 +182,7 @@ function matchConsecutiveEnding(
   text: string,
   matcher: Extract<Matcher, { type: "consecutive-ending" }>,
 ): RawMatch[] {
-  const ending = new RegExp(`${matcher.ending}[.?!。]?$`);
+  const ending = cachedRegExp(`${matcher.ending}[.?!。]?$`);
   const sentences = splitSentences(text);
   const hits: RawMatch[] = [];
   let run: typeof sentences = [];
@@ -189,7 +190,7 @@ function matchConsecutiveEnding(
     if (run.length >= matcher.min) {
       const first = run[0];
       if (!first) return;
-      const m = first.text.match(new RegExp(`(${matcher.ending})[.?!。]?$`));
+      const m = first.text.match(cachedRegExp(`(${matcher.ending})[.?!。]?$`));
       const endingText = m?.[1];
       if (!m || m.index === undefined || !endingText) return;
       hits.push({

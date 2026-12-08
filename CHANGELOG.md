@@ -8,6 +8,8 @@
 
 ### Added
 
+- `npm run bench`(1KB–10MB 한국어 코퍼스)와 CI 짧은 성능 회귀. ReDoS 시간 상한. CLI `--max-file-size`/`--max-files`, MCP 입력 한도·findings `limit`/`offset`(초과 시 `isError`). 웹 데모 긴 글(100KB) 디바운스·Worker
+- README 뱃지 `rules-N`과 `KT001–KT0xx` 범위를 규칙 JSON에서 생성. 규칙 겹침 검사를 `rules:sync`와 테스트에서 실행. CONTRIBUTING 규칙 추가 블록에 `mcp:smoke`, 한·영 bash 명령 목록 동일 검사
 - 기여 가이드(한·영), `npm run new-rule`, 이슈/PR 템플릿, 행동 강령, 보안(GitHub private reporting), [docs/good-first-issues.md](docs/good-first-issues.md) (#10)
 - JSON 규칙이 엔진 원본. `catalog.ts`·프롬프트는 JSON에서 생성. CONTRIBUTING 명령을 그대로 도는 CI (#10)
 - 무료 프롬프트 팩(`prompts/`, 기본·격식체·블로그·이유 표·최소 수정). 규칙 JSON에서 본문 일부를 생성하는 `scripts/generate-prompts.mjs`와 CI `--check`. 웹 데모 **프롬프트 복사**. ‘이유 없이 고친 글만’ 스위치 (#9, #10)
@@ -26,6 +28,7 @@
 
 ### Changed
 
+- lint 위치를 한 번 스캔으로 계산하고 규칙 JSON·정규식을 캐시. 결과는 `spanToLocation`과 바이트 단위로 같음
 - 규칙 원본을 JSON으로 통일. `rules:sync`는 JSON→`catalog.ts`. 규칙 개수는 JSON 파일 수. CONTRIBUTING은 build 후 lint (#10)
 - 프롬프트 팩 예시는 원문에 있는 내용만. 대명사는 이름·맥락으로, 정보가 사라지면 유지. 고친 표현이 다른 규칙에 걸리지 않게 (#10)
 - 웹 데모 다크 모드를 `localStorage`에 저장. 저장값이 없을 때만 `prefers-color-scheme`. head 인라인 스크립트로 첫 페인트 깜빡임 방지 (#9)

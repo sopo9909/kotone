@@ -60,6 +60,7 @@ Install (today): `git clone https://github.com/sopo9909/kotone.git && cd kotone 
 - [CLI output](#cli-output)
 - [Features](#features)
 - [Accuracy](#accuracy-small-unpublished)
+- [Performance](#performance)
 - [Rules](#rules)
 - [False positives](#false-positives)
 - [Contributing](#contributing)
@@ -232,6 +233,7 @@ The GIF shows the same 9 findings. Regenerate with `npm run visuals`.
 - Free prompt pack generated from the rule catalog
 - Per-rule positive/negative examples as tests
 - `--json` and CI exit codes
+- `npm run bench` for long-doc lint/--fix time; CLI `--max-file-size` / `--max-files`; MCP input cap and findings `limit`/`offset`
 
 ## Accuracy (small, unpublished)
 
@@ -251,6 +253,27 @@ Figures come from `npm run measure -- <folder>`. Length is JavaScript `text.trim
 | Measured date | 2026-12-09 |
 
 The set is small, unpublished, and skewed by genre. kotone is a readability linter for Korean prose. It does not score whether a writer is a person. Expanding the repo with public samples is a [follow-up](docs/corpus.md).
+
+## Performance
+
+Figures come from `npm run bench` (Korean corpus with code blocks, tables, and long lines). CI only runs shorter sizes with wide bounds.
+
+<!-- bench-table:start -->
+| Size | lint | `--fix` | heap | findings |
+| --- | --- | --- | --- | --- |
+| 1KB | 5.4ms | 1.1ms | 5.4MB | 21 |
+| 100KB | 14ms | 11ms | 9.7MB | 2,357 |
+| 1MB | 109ms | 113ms | 37MB | 24,115 |
+| 10MB | 9.6s | 9.0s | 293MB | 241,167 |
+
+| | |
+| --- | --- |
+| Measured commit | `eb0282f` |
+| Environment | linux x64, Node v22.23.5 |
+| Measured date | 2026-12-08 |
+<!-- bench-table:end -->
+
+CLI `--max-file-size` (default ~12MB) and `--max-files` (default 4000) exit 2 when exceeded. MCP `lint_korean_text` returns `isError` above 1,500,000 characters and pages findings (`limit`/`offset`, default 200). The web demo debounces long drafts and lints on a Worker.
 
 ## Rules
 

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { formatJson, lint } from "@kotone/core";
 import {
   dispatchTool,
+  MAX_LINT_CHARS,
   polishPromptMessages,
   PROMPT_POLISH,
   TOOL_APPLY,
@@ -166,6 +167,33 @@ describe("MCP tools for agents", () => {
     expect(payload.stats.total).toBeGreaterThan(0);
     expect(textOf(mcp).length).toBeLessThan(body.length);
     expect(elapsed).toBeLessThan(5_000);
+  });
+
+  it("isError when text exceeds MAX_LINT_CHARS", async () => {
+    const mcp = await dispatchTool(TOOL_LINT, { text: "가".repeat(MAX_LINT_CHARS + 1) });
+    expect(mcp.isError).toBe(true);
+    expect(textOf(mcp)).toMatch(/너무 깁니다/);
+  });
+
+  it("pages findings with limit and offset", async () => {
+    const text = "신청하는 것이 가능하다. 기록이 되어지는 경우가 있습니다. 교육에 있어서 신뢰가 중요하다.";
+    const all = await dispatchTool(TOOL_LINT, { text, limit: 2000 });
+    const payload = JSON.parse(textOf(all)) as { stats: { total: number }; findings: unknown[]; truncated?: boolean };
+    expect(payload.stats.total).toBeGreaterThan(1);
+    const page = await dispatchTool(TOOL_LINT, { text, limit: 1, offset: 0 });
+    const sliced = JSON.parse(textOf(page)) as {
+      stats: { total: number };
+      findings: unknown[];
+      truncated: boolean;
+      shown: number;
+      offset: number;
+      limit: number;
+    };
+    expect(sliced.stats.total).toBe(payload.stats.total);
+    expect(sliced.findings).toHaveLength(1);
+    expect(sliced.truncated).toBe(true);
+    expect(sliced.shown).toBe(1);
+    expect(sliced.limit).toBe(1);
   });
 
   it("ships an MCP prompt that tells the model how to use the tools", () => {
