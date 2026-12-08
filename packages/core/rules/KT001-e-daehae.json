@@ -1,0 +1,30 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT001",
+  "name": "e-daehae",
+  "category": "translationese",
+  "severity": "info",
+  "description": "‘에 대해/대한/대하여’ 번역투",
+  "reason": "영어 about/regarding를 직역한 투가 많습니다. 동사의 목적어로 바꾸거나 ‘~을/~의’로 잇는 편이 읽기 쉽습니다.",
+  "suggestions": [
+    "문제를 설명했다",
+    "문제의 원인",
+    "대하여 → (삭제 후 목적어)"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "에 대하여|에 대해(?:서)?|에 대한",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "이 문제에 대해 설명하겠습니다.",
+      "환경에 대한 보호가 필요하다.",
+      "제도에 대하여 의견을 말했다."
+    ],
+    "miss": [
+      "그 대책은 이미 마련됐다.",
+      "대화가 길어졌다."
+    ]
+  }
+}

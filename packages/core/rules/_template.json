@@ -1,0 +1,19 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT000",
+  "name": "example-rule",
+  "category": "translationese",
+  "severity": "warning",
+  "description": "규칙을 한 줄로 설명합니다.",
+  "reason": "왜 어색한지, 독자가 어떻게 고치면 되는지 한국어로 적습니다.",
+  "suggestions": ["자연스러운 대안 1", "자연스러운 대안 2"],
+  "matcher": {
+    "type": "regex",
+    "pattern": "예시패턴",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": ["이 문장은 규칙에 걸려야 합니다.", "이것도 걸려야 합니다."],
+    "miss": ["이 문장은 걸리면 안 됩니다.", "자연스러운 한국어 문장입니다."]
+  }
+}

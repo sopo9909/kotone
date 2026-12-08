@@ -1,0 +1,30 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT035",
+  "name": "dayanghan-density",
+  "category": "ai-style",
+  "severity": "info",
+  "description": "‘다양한’+명사 반복",
+  "reason": "‘다양한’이 명사 앞에서 반복되면 내용 없이 범위만 넓혀 보입니다. 실제로 몇 가지인지 적거나 한 번만 쓰세요.",
+  "suggestions": [
+    "세 가지 방법",
+    "여러 색깔",
+    "한 번만 쓰기"
+  ],
+  "matcher": {
+    "type": "density",
+    "pattern": "다양한 [가-힣]{1,10}",
+    "flags": "g",
+    "min": 2
+  },
+  "examples": {
+    "hit": [
+      "다양한 옵션과 다양한 기능을 갖추었다.",
+      "다양한 상황, 다양한 사용자, 다양한 기기를 지원한다."
+    ],
+    "miss": [
+      "다양한 색깔의 꽃이 피었다.",
+      "여러 방법이 있다."
+    ]
+  }
+}

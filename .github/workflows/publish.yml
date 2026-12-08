@@ -1,0 +1,34 @@
+# Manual npm publish. Requires typing the confirmation string AND
+# a repository environment named `npm` with required reviewers.
+# Do not add NPM_TOKEN until a maintainer is ready. Default job exits.
+name: Publish npm (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type publish-npm to run (still blocked until environment npm is configured)
+        required: true
+        type: string
+
+jobs:
+  publish:
+    if: github.event.inputs.confirm == 'publish-npm'
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - run: npm run build:packages
+      - name: Refuse automatic publish
+        run: |
+          echo "This workflow is a placeholder."
+          echo "A maintainer must replace this step with 'npx changeset publish'"
+          echo "after configuring NODE_AUTH_TOKEN on the npm environment."
+          echo "kotone v0.1 does not publish from CI."
+          exit 1

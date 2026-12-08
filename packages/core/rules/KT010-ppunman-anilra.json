@@ -1,0 +1,28 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT010",
+  "name": "ppunman-anilra",
+  "category": "translationese",
+  "severity": "info",
+  "description": "‘A뿐만 아니라 B도’ 번역투",
+  "reason": "not only A but also B의 골격이 자주 드러납니다. 한국어는 ‘A도 B도’, ‘A와 B 모두’가 더 흔합니다. 강조가 필요할 때만 남기세요.",
+  "suggestions": [
+    "가격도 품질도 중요하다",
+    "가격과 품질 모두"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "뿐만 아니라",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "가격뿐만 아니라 품질도 중요하다.",
+      "기능뿐만 아니라 디자인도 바꿨다."
+    ],
+    "miss": [
+      "나만의 방식으로 일한다.",
+      "뿐인 줄 알았다."
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run lint
+      - run: node scripts/generate-examples.mjs --check
+      - name: CLI smoke
+        run: |
+          node packages/cli/dist/bin.js --version
+          node packages/cli/dist/bin.js --list-rules | head
+          set +e
+          node packages/cli/dist/bin.js --json examples/ai-sounding.txt > /tmp/kotone.json
+          code=$?
+          set -e
+          test "$code" -eq 1
+          node -e "const j=require('/tmp/kotone.json'); if(!j.findings.length) process.exit(1)"
+      - name: MCP smoke
+        run: node scripts/mcp-smoke.mjs

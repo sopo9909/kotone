@@ -1,0 +1,45 @@
+{
+  "name": "kotone-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "kotone monorepo — 자연스러운 한국어 글쓰기 도구",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sopo9909/kotone.git"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "bin": {
+    "kotone": "./packages/cli/dist/bin.js"
+  },
+  "scripts": {
+    "rules:sync": "node scripts/write-rules.mjs",
+    "build": "npm run build -w @kotone/core && npm run build -w @kotone/mcp && npm run build -w @kotone/cli && npm run build -w @kotone/web",
+    "build:packages": "npm run build -w @kotone/core && npm run build -w @kotone/mcp && npm run build -w @kotone/cli",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "npm run typecheck -w @kotone/core && npm run typecheck -w @kotone/mcp && npm run typecheck -w @kotone/cli",
+    "lint": "npm run typecheck && node scripts/check-repo.mjs",
+    "demo": "npm run dev -w @kotone/web",
+    "kotone": "node packages/cli/dist/bin.js",
+    "examples": "npm run build -w @kotone/core && npm run build -w @kotone/cli && node scripts/generate-examples.mjs",
+    "visuals": "npm run examples && node scripts/render-visuals.mjs",
+    "changeset": "changeset",
+    "version": "changeset version"
+  },
+  "engines": {
+    "node": ">=18.18"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.29.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^22.10.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

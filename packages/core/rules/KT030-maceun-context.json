@@ -1,0 +1,29 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT030",
+  "name": "maceun-context",
+  "category": "ai-style",
+  "severity": "warning",
+  "description": "‘이러한 맥락에서’ 접속 상투어",
+  "reason": "in this context를 옮긴 접속 구입니다. 앞 문장과 내용으로 이어지거나 ‘그래서/여기서’면 충분합니다.",
+  "suggestions": [
+    "그래서",
+    "여기서",
+    "이 점에서"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "이러한 맥락에서|이런 맥락에서|이러한 점에서|이러한 측면에서|이러한 관점에서",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "이러한 맥락에서 정책을 재검토해야 한다.",
+      "이러한 측면에서 보면 타당하다."
+    ],
+    "miss": [
+      "이런 말은 하지 마라.",
+      "맥락을 알려 줘."
+    ]
+  }
+}

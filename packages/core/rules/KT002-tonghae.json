@@ -1,0 +1,29 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT002",
+  "name": "tonghae",
+  "category": "translationese",
+  "severity": "info",
+  "description": "‘을/를 통해’ 번역투",
+  "reason": "영어 through/via의 직역인 경우가 많습니다. 수단이 분명하면 ‘으로’, 과정이면 동사로 풀어 쓰세요.",
+  "suggestions": [
+    "인터넷으로 찾아봤다",
+    "대화하다 보니 이해했다",
+    "교육으로 익혔다"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "[을를] 통하여|[을를] 통해(?:서)?",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "인터넷을 통해 정보를 모았다.",
+      "교육을 통하여 의식을 높인다."
+    ],
+    "miss": [
+      "말이 안 통해.",
+      "터널을 통과했다."
+    ]
+  }
+}

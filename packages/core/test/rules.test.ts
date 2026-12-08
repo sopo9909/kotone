@@ -1,0 +1,73 @@
+import { readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { getRule, lint, listRules } from "../src/index.js";
+
+const rulesDir = join(dirname(fileURLToPath(import.meta.url)), "../rules");
+
+describe("rule catalog", () => {
+  const rules = listRules();
+
+  it("ships at least 30 rules with unique ids", () => {
+    expect(rules.length).toBeGreaterThanOrEqual(30);
+    const ids = rules.map((rule) => rule.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("keeps JSON files in sync with the catalog", () => {
+    const files = readdirSync(rulesDir).filter((name) => /^KT\d{3}-.+\.json$/.test(name));
+    expect(files.length).toBe(rules.length);
+    for (const rule of rules) {
+      expect(files.some((name) => name.startsWith(`${rule.id}-`))).toBe(true);
+    }
+  });
+
+  it("requires examples, reason, and suggestions on every rule", () => {
+    for (const rule of rules) {
+      expect(rule.examples.hit.length).toBeGreaterThanOrEqual(2);
+      expect(rule.examples.miss.length).toBeGreaterThanOrEqual(2);
+      expect(rule.suggestions.length).toBeGreaterThanOrEqual(1);
+      expect(rule.reason.length).toBeGreaterThan(10);
+    }
+  });
+});
+
+describe("per-rule examples", () => {
+  for (const rule of listRules()) {
+    describe(`${rule.id} ${rule.name}`, () => {
+      for (const sample of rule.examples.hit) {
+        it(`flags: ${truncate(sample)}`, () => {
+          const result = lint(sample, { only: [rule.id] });
+          expect(result.findings.length, `expected a hit in: ${sample}`).toBeGreaterThan(0);
+          expect(result.findings.every((finding) => finding.ruleId === rule.id)).toBe(true);
+        });
+      }
+      for (const sample of rule.examples.miss) {
+        it(`ignores: ${truncate(sample)}`, () => {
+          const result = lint(sample, { only: [rule.id] });
+          expect(result.findings, `false positive in: ${sample}`).toEqual([]);
+        });
+      }
+    });
+  }
+});
+
+describe("engine options", () => {
+  it("disables a rule by id", () => {
+    const text = "교육에 있어서 가장 중요한 것은 신뢰다.";
+    expect(lint(text).findings.some((finding) => finding.ruleId === "KT003")).toBe(true);
+    expect(lint(text, { disable: ["KT003"] }).findings.some((finding) => finding.ruleId === "KT003")).toBe(
+      false,
+    );
+  });
+
+  it("looks up rules by id or name", () => {
+    expect(getRule("KT005")?.name).toBe("doeeojida");
+    expect(getRule("doeeojida")?.id).toBe("KT005");
+  });
+});
+
+function truncate(value: string): string {
+  return value.length > 42 ? `${value.slice(0, 42)}…` : value;
+}

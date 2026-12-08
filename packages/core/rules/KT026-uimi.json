@@ -1,0 +1,28 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT026",
+  "name": "uimi",
+  "category": "translationese",
+  "severity": "info",
+  "description": "‘을 의미한다’",
+  "reason": "this means that의 직역입니다. ‘이다’, ‘뜻이다’, 원인·결과를 직접 쓰세요.",
+  "suggestions": [
+    "실패다",
+    "늘었다는 뜻이다"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "[을를] 의미(?:한다|합니다|함)",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "이것은 실패를 의미한다.",
+      "증가를 의미합니다."
+    ],
+    "miss": [
+      "의미 있는 대화였다.",
+      "의미를 모르겠다."
+    ]
+  }
+}

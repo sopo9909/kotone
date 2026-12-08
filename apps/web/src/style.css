@@ -1,0 +1,406 @@
+:root {
+  --paper: #f3ecdf;
+  --paper-2: #e9e0d0;
+  --ink: #1c1714;
+  --ink-soft: #4a4038;
+  --cinnabar: #b33a2b;
+  --cinnabar-dim: #d9b4ad;
+  --gold: #e8d39a;
+  --sage: #3f5d4e;
+  --line: #d5cbb8;
+  --error: #9c2b22;
+  --warning: #8a5a12;
+  --info: #2f5b6b;
+  --shadow: 0 18px 40px rgba(48, 32, 18, 0.08);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(1200px 400px at 10% -10%, rgba(179, 58, 43, 0.08), transparent 50%),
+    linear-gradient(180deg, var(--paper) 0%, #efe6d6 100%);
+  color: var(--ink);
+  font-family:
+    "Pretendard Variable",
+    Pretendard,
+    "Apple SD Gothic Neo",
+    "Noto Sans KR",
+    sans-serif;
+}
+
+body {
+  letter-spacing: -0.01em;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 6vw 0.5rem;
+  gap: 1rem;
+}
+
+.brand {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+}
+
+.seal {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--cinnabar);
+  color: var(--cinnabar);
+  font-family: "Noto Serif KR", serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  transform: rotate(-6deg);
+  background: rgba(179, 58, 43, 0.06);
+}
+
+.wordmark {
+  margin: 0;
+  font-family: "Noto Serif KR", serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.tag {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+nav {
+  display: flex;
+  gap: 1.1rem;
+  font-size: 0.92rem;
+}
+
+nav a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+nav a:hover {
+  border-bottom-color: var(--cinnabar);
+}
+
+main {
+  padding: 0.5rem 6vw 4rem;
+}
+
+.hero {
+  max-width: 40rem;
+  margin: 1.5rem 0 1.75rem;
+}
+
+.hero h1 {
+  font-family: "Noto Serif KR", serif;
+  font-weight: 600;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1.35;
+  margin: 0 0 0.75rem;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.hero em {
+  font-style: normal;
+  box-shadow: inset 0 -0.42em 0 var(--gold);
+}
+
+.hero p {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.samples,
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+button {
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+button.on,
+button[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+  gap: 1rem;
+  min-height: 28rem;
+}
+
+.pane {
+  background: #faf6ee;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.write {
+  position: relative;
+  min-height: 28rem;
+  display: flex;
+  flex-direction: column;
+}
+
+#editor,
+.marks {
+  flex: 1;
+  margin: 0;
+  padding: 1.25rem 1.3rem 2.5rem;
+  border: 0;
+  resize: vertical;
+  min-height: 26rem;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 31px,
+      rgba(179, 58, 43, 0.06) 31px,
+      rgba(179, 58, 43, 0.06) 32px
+    );
+  font: inherit;
+  font-size: 1.02rem;
+  line-height: 32px;
+  color: var(--ink);
+}
+
+.diff {
+  flex: 1;
+  margin: 0;
+  padding: 1.1rem 1.2rem 1.4rem;
+  min-height: 16rem;
+  overflow: auto;
+  white-space: normal;
+  background: #faf6ee;
+}
+
+#editor:focus {
+  outline: 2px solid var(--cinnabar-dim);
+  outline-offset: -2px;
+}
+
+.marks {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow: auto;
+}
+
+.diff .before,
+.diff .after {
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+
+.hint {
+  margin: 0;
+  padding: 0.45rem 1.1rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--line);
+  background: var(--paper-2);
+}
+
+.findings {
+  display: flex;
+  flex-direction: column;
+  max-height: 40rem;
+}
+
+.findings header {
+  padding: 0.9rem 1.1rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.findings h2 {
+  margin: 0;
+  font-family: "Noto Serif KR", serif;
+  font-size: 1.05rem;
+}
+
+#counts {
+  margin: 0.2rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+#list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+}
+
+#list li {
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+#list li:hover,
+#list li.active {
+  background: rgba(179, 58, 43, 0.05);
+}
+
+#list .meta {
+  display: flex;
+  gap: 0.45rem;
+  align-items: baseline;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.sev {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sev.error {
+  color: var(--error);
+}
+.sev.warning {
+  color: var(--warning);
+}
+.sev.info {
+  color: var(--info);
+}
+
+#list h3 {
+  margin: 0.35rem 0 0.25rem;
+  font-size: 0.95rem;
+}
+
+#list p {
+  margin: 0.2rem 0;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+mark {
+  background: var(--gold);
+  color: inherit;
+  padding: 0 0.12em;
+  cursor: pointer;
+}
+
+mark.error {
+  background: #f0c7c2;
+}
+mark.warning {
+  background: #f3ddb0;
+}
+mark.info {
+  background: #cfe0d6;
+}
+
+.diff-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.diff-col h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.before {
+  color: var(--ink);
+}
+
+.before.dirty {
+  color: var(--cinnabar);
+}
+
+.after {
+  color: var(--sage);
+}
+
+footer {
+  padding: 0 6vw 3rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+footer a {
+  color: var(--ink);
+}
+
+.fine {
+  max-width: 36rem;
+  line-height: 1.55;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.empty {
+  padding: 1.2rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 900px) {
+  .workspace,
+  .diff-grid {
+    grid-template-columns: 1fr;
+  }
+  .findings {
+    max-height: none;
+  }
+  .top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

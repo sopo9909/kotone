@@ -1,0 +1,30 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT011",
+  "name": "su-itda-repeat",
+  "category": "ai-style",
+  "severity": "warning",
+  "description": "‘할 수 있다/습니다’ 반복",
+  "reason": "가능 표현이 한 글에 반복되면 문장이 물커집니다. 실제로 가능한 동작은 현재·명령·단정으로 바꾸세요.",
+  "suggestions": [
+    "저장한다",
+    "적용하면 된다",
+    "세 문장 중 하나만 남기기"
+  ],
+  "matcher": {
+    "type": "density",
+    "pattern": "수 있(?:습니다|다)",
+    "flags": "g",
+    "min": 3
+  },
+  "examples": {
+    "hit": [
+      "저장할 수 있다. 공유할 수 있다. 삭제할 수 있다.",
+      "확인할 수 있습니다. 수정할 수 있습니다. 제출할 수 있습니다."
+    ],
+    "miss": [
+      "저장할 수 있다.",
+      "내일 갈 수 있습니다."
+    ]
+  }
+}

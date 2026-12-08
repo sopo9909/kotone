@@ -1,0 +1,29 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT029",
+  "name": "daseumgwa-gateun",
+  "category": "ai-style",
+  "severity": "info",
+  "description": "‘다음과 같은’ 지시 상투어",
+  "reason": "영어 the following과 같은 예고 구입니다. 목록이 바로 이어지면 ‘이유는 이렇다’, 아니면 구문을 빼세요.",
+  "suggestions": [
+    "이유는 이렇다",
+    "절차는 이렇다",
+    "(삭제)"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "다음과 같은|아래와 같은",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "다음과 같은 이유가 있다.",
+      "아래와 같은 절차를 따른다."
+    ],
+    "miss": [
+      "다음 주 월요일에 보자.",
+      "아래층으로 내려갔다."
+    ]
+  }
+}

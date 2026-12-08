@@ -1,0 +1,28 @@
+name: 잘못 걸린 문장
+description: 자연스러운 한국어가 규칙에 걸렸습니다
+title: "[false-positive] "
+labels: ["false-positive"]
+body:
+  - type: markdown
+    attributes:
+      value: LanguageTool·textlint식 거짓 양성 제보입니다. 문장 전체와 규칙 id가 있으면 바로 고칩니다.
+  - type: input
+    id: rule
+    attributes:
+      label: 규칙 id
+      placeholder: KT001
+    validations:
+      required: true
+  - type: textarea
+    id: sentence
+    attributes:
+      label: 걸린 문장 (앞뒤 한 문장 포함)
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 왜 자연스러운지
+      placeholder: 구어체, 고유명사, 관용 표현 등
+    validations:
+      required: true

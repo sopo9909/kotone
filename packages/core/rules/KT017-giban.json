@@ -1,0 +1,29 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT017",
+  "name": "giban",
+  "category": "translationese",
+  "severity": "info",
+  "description": "‘을 기반으로/에 기반하여’",
+  "reason": "based on의 직역입니다. ‘보고’, ‘바탕으로’, 또는 동사 ‘근거하다’로 풀어 보세요.",
+  "suggestions": [
+    "데이터를 보고 정했다",
+    "연구에 근거해",
+    "자료를 바탕으로"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "(?:을|를) 기반으로|에 기반하여|에 기반한",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "데이터를 기반으로 결정을 내렸다.",
+      "연구에 기반하여 정책을 바꿨다."
+    ],
+    "miss": [
+      "기반 시설을 확충한다.",
+      "기지개를 켰다."
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT032",
+  "name": "seumnida-streak",
+  "category": "ai-style",
+  "severity": "info",
+  "description": "‘~습니다/합니다’ 연속 종결",
+  "reason": "세 문장 이상이 모두 ‘~습니다/합니다’로 끝나면 안내문·생성문 리듬이 납니다. 평서(다), 명사 종결, 짧은 문장을 섞으세요.",
+  "suggestions": [
+    "확인했다. 저장한 뒤 끝냈다.",
+    "종결을 섞기"
+  ],
+  "matcher": {
+    "type": "consecutive-ending",
+    "ending": "(?:습|합)니다",
+    "min": 3
+  },
+  "examples": {
+    "hit": [
+      "확인합니다. 저장합니다. 종료합니다.",
+      "파일이 없습니다. 권한이 없습니다. 재시도합니다."
+    ],
+    "miss": [
+      "확인합니다. 그다음 밥을 먹었다.",
+      "저장한다. 끝."
+    ]
+  }
+}

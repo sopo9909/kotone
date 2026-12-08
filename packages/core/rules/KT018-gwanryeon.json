@@ -1,0 +1,29 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT018",
+  "name": "gwanryeon",
+  "category": "translationese",
+  "severity": "info",
+  "description": "‘와 관련하여/에 관하여’",
+  "reason": "regarding / in relation to의 직역입니다. ‘예산 회의를 연다’, ‘이 문제에 의견을 말하겠다’처럼 조사를 줄이세요.",
+  "suggestions": [
+    "예산 회의를 연다",
+    "이 문제에는",
+    "관련 부서에"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "(?:와|과) 관련하여|(?:와|과) 관련해|에 관하여|에 관해(?![가-힣])",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "예산과 관련하여 회의를 연다.",
+      "이 문제에 관하여 의견을 말하겠다."
+    ],
+    "miss": [
+      "관련 부서에 문의했다.",
+      "관계가 좋아졌다."
+    ]
+  }
+}

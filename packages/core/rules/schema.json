@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sopo9909/kotone/packages/core/rules/schema.json",
+  "title": "KotoneRule",
+  "description": "A single kotone lint rule. One JSON file per rule.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "category",
+    "severity",
+    "description",
+    "reason",
+    "suggestions",
+    "matcher",
+    "examples"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^KT[0-9]{3}$",
+      "description": "Stable rule id, e.g. KT001"
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "category": {
+      "type": "string",
+      "enum": ["translationese", "ai-style", "redundancy"]
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["error", "warning", "info"]
+    },
+    "description": {
+      "type": "string",
+      "description": "Short Korean label shown in tables and CLI"
+    },
+    "reason": {
+      "type": "string",
+      "description": "One or two sentences in Korean explaining why this is flagged"
+    },
+    "suggestions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "fix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["replace", "ganeunghada", "doeeojida"],
+          "description": "replace는 단순 치환. ganeunghada/doeeojida는 활용이 확실할 때만 고친다."
+        },
+        "pattern": { "type": "string" },
+        "with": { "type": "string" }
+      }
+    },
+    "matcher": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "pattern"],
+          "properties": {
+            "type": { "const": "regex" },
+            "pattern": { "type": "string" },
+            "flags": { "type": "string", "default": "g" },
+            "skipIf": {
+              "type": "string",
+              "description": "If this regex matches the same slice (or the whole match), drop it"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "pattern", "min"],
+          "properties": {
+            "type": { "const": "density" },
+            "pattern": { "type": "string" },
+            "flags": { "type": "string", "default": "g" },
+            "min": { "type": "integer", "minimum": 2 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "pattern"],
+          "properties": {
+            "type": { "const": "sentence-start" },
+            "pattern": { "type": "string" },
+            "flags": { "type": "string", "default": "" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "items"],
+          "properties": {
+            "type": { "const": "punctuation" },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["char", "min"],
+                "properties": {
+                  "char": { "type": "string", "minLength": 1, "maxLength": 2 },
+                  "min": { "type": "integer", "minimum": 1 }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "ending", "min"],
+          "properties": {
+            "type": { "const": "consecutive-ending" },
+            "ending": { "type": "string" },
+            "min": { "type": "integer", "minimum": 2 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "triple-list" }
+          }
+        }
+      ]
+    },
+    "examples": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hit", "miss"],
+      "properties": {
+        "hit": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string" }
+        },
+        "miss": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

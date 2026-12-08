@@ -1,0 +1,28 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT009",
+  "name": "gyeollon-opener",
+  "category": "ai-style",
+  "severity": "warning",
+  "description": "‘결론적으로/요약하자면’ 상투적 문두",
+  "reason": "글 앞이나 단락 머리를 ‘결론적으로’, ‘요약하자면’으로 열면 상투적으로 들립니다. 결론 문장 자체를 쓰거나 빼 보세요.",
+  "suggestions": [
+    "(삭제)",
+    "그래서",
+    "결국"
+  ],
+  "matcher": {
+    "type": "sentence-start",
+    "pattern": "결론적으로|요약하자면|요약하면|정리하자면|한마디로 말하자면|마무리하자면"
+  },
+  "examples": {
+    "hit": [
+      "결론적으로 실험은 성공했다.",
+      "요약하자면 예산이 부족하다."
+    ],
+    "miss": [
+      "결론을 먼저 말하겠다.",
+      "요약본을 첨부한다."
+    ]
+  }
+}

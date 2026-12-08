@@ -1,0 +1,98 @@
+import { Readable, Writable } from "node:stream";
+import { describe, expect, it } from "vitest";
+import { parseArgs, runCli, UsageError } from "../src/cli.js";
+
+function mockIo(input = "") {
+  let stdout = "";
+  let stderr = "";
+  const io = {
+    stdin: Readable.from([input]) as unknown as NodeJS.ReadStream,
+    stdout: new Writable({
+      write(chunk, _enc, cb) {
+        stdout += String(chunk);
+        cb();
+      },
+    }) as unknown as NodeJS.WriteStream,
+    stderr: new Writable({
+      write(chunk, _enc, cb) {
+        stderr += String(chunk);
+        cb();
+      },
+    }) as unknown as NodeJS.WriteStream,
+  };
+  (io.stdin as unknown as { isTTY?: boolean }).isTTY = input.length === 0 ? true : false;
+  (io.stdout as unknown as { isTTY?: boolean }).isTTY = false;
+  return {
+    io: io as unknown as NodeJS.Process,
+    read: () => ({ stdout, stderr }),
+  };
+}
+
+describe("parseArgs", () => {
+  it("parses disable lists and fail-on", () => {
+    const options = parseArgs(["node", "kotone", "--json", "--disable", "KT001,KT002", "--fail-on", "error", "a.txt"]);
+    expect(options.json).toBe(true);
+    expect(options.disable).toEqual(["KT001", "KT002"]);
+    expect(options.failOn).toBe("error");
+    expect(options.files).toEqual(["a.txt"]);
+  });
+
+  it("rejects unknown flags", () => {
+    expect(() => parseArgs(["node", "kotone", "--nope"])).toThrow(UsageError);
+  });
+});
+
+describe("runCli", () => {
+  it("prints version", async () => {
+    const { io, read } = mockIo();
+    const code = await runCli(["node", "kotone", "--version"], io);
+    expect(code).toBe(0);
+    expect(read().stdout).toMatch(/0\.1\.0/);
+  });
+
+  it("lints a file and exits 1 when warnings exist", async () => {
+    const { io, read } = mockIo();
+    const code = await runCli(["node", "kotone", "--no-color", "examples/ai-sounding.txt"], io);
+    expect(code).toBe(1);
+    const { stdout } = read();
+    expect(stdout).toMatch(/KT009/);
+    expect(stdout).toMatch(/finding/);
+  });
+
+  it("emits JSON with findings", async () => {
+    const { io, read } = mockIo();
+    const code = await runCli(["node", "kotone", "--json", "examples/ai-sounding.txt"], io);
+    expect(code).toBe(1);
+    const payload = JSON.parse(read().stdout) as { findings: unknown[] };
+    expect(payload.findings.length).toBeGreaterThan(0);
+  });
+
+  it("honors --fail-on never", async () => {
+    const { io } = mockIo();
+    const code = await runCli(["node", "kotone", "--fail-on", "never", "examples/ai-sounding.txt"], io);
+    expect(code).toBe(0);
+  });
+
+  it("lints stdin", async () => {
+    const { io, read } = mockIo("신청하는 것이 가능하다.\n");
+    const code = await runCli(["node", "kotone", "--json", "--stdin"], io);
+    expect(code).toBe(1);
+    expect(read().stdout).toMatch(/KT004/);
+  });
+
+  it("lists rules", async () => {
+    const { io, read } = mockIo();
+    const code = await runCli(["node", "kotone", "--list-rules"], io);
+    expect(code).toBe(0);
+    expect(read().stdout).toMatch(/KT001/);
+  });
+
+  it("shows usage when piped stdin is empty", async () => {
+    const { io, read } = mockIo("");
+    (io.stdin as unknown as { isTTY?: boolean }).isTTY = false;
+    const code = await runCli(["node", "kotone"], io);
+    expect(code).toBe(2);
+    expect(read().stderr).toMatch(/Usage:/);
+    expect(read().stdout).not.toMatch(/finding 없음/);
+  });
+});

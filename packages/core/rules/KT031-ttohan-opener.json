@@ -1,0 +1,28 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT031",
+  "name": "ttohan-opener",
+  "category": "ai-style",
+  "severity": "info",
+  "description": "문장 머리 ‘또한/더불어/아울러’",
+  "reason": "문장을 ‘또한’, ‘더불어’로 잇는 버릇은 보고서체·생성 문장에서 잦습니다. ‘그리고’, 주어 연결, 또는 문장 병합이 더 말과 가깝습니다.",
+  "suggestions": [
+    "그리고",
+    "예산도 부족하다",
+    "(문장 합치기)"
+  ],
+  "matcher": {
+    "type": "sentence-start",
+    "pattern": "또한|더불어|아울러|이와 함께|덧붙여"
+  },
+  "examples": {
+    "hit": [
+      "또한 예산이 부족하다.",
+      "더불어 일정도 미뤄졌다."
+    ],
+    "miss": [
+      "그리고 예산이 부족하다.",
+      "그 또한 사람이다."
+    ]
+  }
+}

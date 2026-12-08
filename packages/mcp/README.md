@@ -1,0 +1,7 @@
+# @kotone/mcp
+
+자연스러운 한국어 글쓰기 린터 MCP 서버.
+
+npm 패키지 이름은 아직 정하지 않았습니다. **지금은 npm에 올리지 않았고**, `npx -y @kotone/mcp`는 404입니다.
+
+오늘 쓰는 방법: 저장소를 clone한 뒤 빌드하고, 로컬 `packages/mcp/dist/bin.js`를 가리키세요. 절차는 루트 [README.md](../../README.md#mcp)와 [docs/mcp.md](../../docs/mcp.md)를 보세요.

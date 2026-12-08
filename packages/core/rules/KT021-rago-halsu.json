@@ -1,0 +1,29 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT021",
+  "name": "rago-halsu",
+  "category": "redundancy",
+  "severity": "warning",
+  "description": "‘라고 할 수 있다’ 군더더기",
+  "reason": "단정을 피하는 우회 종결입니다. 자신이 있으면 ‘이다/다’로 끝내는 편이 힘이 있습니다.",
+  "suggestions": [
+    "성공이다",
+    "가능하다",
+    "그렇다"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "(?:라고|다고|라) 할 수 있",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "성공이라고 할 수 있다.",
+      "가능하다고 할 수 있습니다."
+    ],
+    "miss": [
+      "그렇게 말할 수 있다.",
+      "할 수 있다."
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT027",
+  "name": "hwaryong",
+  "category": "ai-style",
+  "severity": "info",
+  "description": "‘을 활용하다’",
+  "reason": "utilize의 번역투로, ‘쓰다/이용하다’보다 거창하게 들립니다. 실제 행위(분석하다, 넣다, 쓰다)를 적으세요.",
+  "suggestions": [
+    "데이터를 보고 예측한다",
+    "공간을 쓴다"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "[을를] 활용(?:하여|해|한다|합니다)",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "데이터를 활용하여 예측한다.",
+      "공간을 활용합니다."
+    ],
+    "miss": [
+      "활용법은 간단하다.",
+      "자료를 썼다."
+    ]
+  }
+}
