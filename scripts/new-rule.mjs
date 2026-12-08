@@ -1,12 +1,17 @@
 #!/usr/bin/env node
 /**
  * Scaffold the next KT rule JSON from packages/core/rules/_template.json.
- * Usage: npm run new-rule -- --name short-english-slug
- *        node scripts/new-rule.mjs --name geu-ttem --id KT039
+ * Usage: npm run new-rule -- --name colophon-widget
+ *        node scripts/new-rule.mjs --name colophon-widget --id KT039
+ *
+ * JSON is the source of truth. After filling the pattern, the engine loads it
+ * without editing catalog.ts. Regenerating catalog/prompts is for the web pack.
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readRules } from "./rule-files.mjs";
+import { overlappingRuleIds } from "./rule-overlap.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -40,8 +45,18 @@ export function slugName(name) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-  if (!slug) throw new Error("--name 은 영문 소문자·숫자·하이픈 slug 가 필요합니다. 예: --name wihan-overuse");
+  if (!slug) throw new Error("--name 은 영문 소문자·숫자·하이픈 slug 가 필요합니다. 예: --name colophon-widget");
   return slug;
+}
+
+export function assertNoOverlap(candidate, existing) {
+  const hits = overlappingRuleIds(candidate, existing);
+  if (hits.length) {
+    throw new Error(
+      `패턴이 기존 규칙과 겹칩니다 (${hits.join(", ")}). 「함에 있어서」는 KT003입니다. 콜로폰위젯처럼 고유한 구를 쓰세요.`,
+    );
+  }
+  return hits;
 }
 
 export function fillTemplate(template, id, name) {
@@ -64,6 +79,9 @@ export function scaffoldRule(options) {
   }
   const templatePath = join(rulesDir, "_template.json");
   const body = fillTemplate(readFileSync(templatePath, "utf8"), id, name);
+  const json = JSON.parse(body);
+  const existing = readRules(rulesDir).filter((rule) => rule.id && rule.id !== id);
+  assertNoOverlap(json, existing);
   const path = join(rulesDir, filename);
   if (!options.dryRun) {
     mkdirSync(rulesDir, { recursive: true });
@@ -77,14 +95,16 @@ const runningDirect =
 if (runningDirect) {
   const args = parseArgs();
   if (args.help || !args.name) {
-    console.log(`Usage: npm run new-rule -- --name short-slug [--id KT039]
-다음: JSON 의 hit/miss 를 채우고 npm run rules:sync && npm run prompts:sync && npm test`);
+    console.log(`Usage: npm run new-rule -- --name colophon-widget [--id KT039]
+다음: matcher 와 hit/miss 를 채우면 엔진이 JSON 을 바로 읽습니다.
+웹 카탈로그·프롬프트는 npm run rules:sync && npm run prompts:sync`);
     process.exit(args.help ? 0 : 2);
   }
   try {
     const result = scaffoldRule(args);
     console.log(`wrote ${result.filename}`);
-    console.log("다음: hit/miss·거짓 양성을 채운 뒤 npm run rules:sync && npm run prompts:sync && npm test");
+    console.log("다음: matcher·hit/miss·거짓 양성을 채우면 엔진이 JSON을 바로 읽습니다.");
+    console.log("웹 카탈로그·프롬프트: npm run rules:sync && npm run prompts:sync && npm test");
     console.log("사람 글 코퍼스가 있으면 npm run measure -- <folder> 로 오탐률을 확인하세요.");
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);

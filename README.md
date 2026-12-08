@@ -407,8 +407,8 @@ GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run v
 규칙은 JSON 하나가 PR 하나입니다. 절차·커밋 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md) (English: [CONTRIBUTING.en.md](CONTRIBUTING.en.md)).
 
 ```bash
-npm run new-rule -- --name my-rule
-# hit/miss·거짓 양성을 채운 뒤
+npm run new-rule -- --name colophon-widget
+# matcher·hit/miss를 채우면 엔진이 JSON을 바로 읽습니다
 npm run rules:sync
 npm run prompts:sync
 npm test

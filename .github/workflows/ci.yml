@@ -19,6 +19,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run lint
+      - run: node scripts/write-rules.mjs --check
       - run: node scripts/generate-examples.mjs --check
       - run: node scripts/generate-prompts.mjs --check
       - name: CLI smoke
@@ -69,3 +70,15 @@ jobs:
           cache: npm
       - name: README clone-build-link commands
         run: chmod +x scripts/readme-install-check.sh && sh scripts/readme-install-check.sh
+
+  contributing:
+    name: CONTRIBUTING as written
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: node scripts/contributing-check.mjs

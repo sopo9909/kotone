@@ -1,5 +1,5 @@
-import { ruleSources } from "./catalog.js";
 import { applyFindingFix, suggestGaneunghada } from "./fixes.js";
+import { loadRuleSources } from "./load-rules.js";
 import { ignoredSpans, spanIsIgnored } from "./ignore.js";
 import { runMatcher } from "./matchers.js";
 import { spanToLocation, stripBom } from "./text.js";
@@ -17,19 +17,19 @@ import { SEVERITY_RANK } from "./types.js";
 export const VERSION = "0.1.0";
 
 export function listRules(): RuleSource[] {
-  return ruleSources.slice();
+  return loadRuleSources().slice();
 }
 
 export function getRule(id: string): RuleSource | undefined {
   const key = id.trim().toLowerCase();
   if (!key) return undefined;
-  return ruleSources.find((rule) => rule.id.toLowerCase() === key || rule.name.toLowerCase() === key);
+  return loadRuleSources().find((rule) => rule.id.toLowerCase() === key || rule.name.toLowerCase() === key);
 }
 
 function selectedRules(options: LintOptions = {}): RuleSource[] {
   const disable = new Set((options.disable ?? []).map((value) => value.trim().toLowerCase()));
   const only = options.only?.map((value) => value.trim().toLowerCase());
-  return ruleSources.filter((rule) => {
+  return loadRuleSources().filter((rule) => {
     const id = rule.id.toLowerCase();
     const name = rule.name.toLowerCase();
     if (disable.has(id) || disable.has(name)) return false;

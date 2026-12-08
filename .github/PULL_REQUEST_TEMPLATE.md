@@ -13,7 +13,8 @@
 ## 확인
 
 - [ ] `npm test` 통과
-- [ ] `npm run lint` 통과
+- [ ] `npm run build` 후 `npm run lint` 통과
+- [ ] 규칙 원본은 JSON (`catalog.ts` 손편집 없음)
 - [ ] 웹을 만졌으면 `npm run test:web` (Playwright·axe)
 - [ ] MCP를 만졌으면 `npm run mcp:smoke`
 - [ ] 새 규칙이면 `examples.hit` / `examples.miss` 각 2개 이상, 대안이 다른 규칙에 걸리지 않음

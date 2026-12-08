@@ -4,6 +4,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ruleCount } from "./rule-files.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const config = JSON.parse(readFileSync(join(root, "examples/mcp.json"), "utf8"));
@@ -37,8 +38,9 @@ const listedRules = await client.callTool({
 });
 const listedText = listedRules.content?.[0]?.text ?? "";
 const listedPayload = JSON.parse(listedText);
-if (listedPayload.count !== 38 || listedPayload.rules?.length !== 38) {
-  throw new Error(`expected 38 rules, got ${listedPayload.count}`);
+const expectedRules = ruleCount();
+if (listedPayload.count !== expectedRules || listedPayload.rules?.length !== expectedRules) {
+  throw new Error(`expected ${expectedRules} rules, got ${listedPayload.count}`);
 }
 
 const result = await client.callTool({

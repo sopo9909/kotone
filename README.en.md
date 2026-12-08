@@ -271,7 +271,7 @@ For legal, official, or news copy, `--style formal` (web toggle, MCP `style`) lo
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) (English: [CONTRIBUTING.en.md](CONTRIBUTING.en.md)) — `npm run new-rule`, `npm run rules:sync`, `npm run prompts:sync`, `npm test`. Candidate first tasks: [docs/good-first-issues.md](docs/good-first-issues.md). Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Security: [SECURITY.md](SECURITY.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) (English: [CONTRIBUTING.en.md](CONTRIBUTING.en.md)) — JSON rules are the source; `npm run new-rule`, fill the matcher, then `npm run rules:sync` / `npm run prompts:sync` / `npm test`. Candidate first tasks: [docs/good-first-issues.md](docs/good-first-issues.md). Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Security: [SECURITY.md](SECURITY.md).
 
 ## License
 

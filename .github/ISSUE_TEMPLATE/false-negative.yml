@@ -26,6 +26,20 @@ body:
       description: 잡혀야 하는 구간, 제안하고 싶은 대안
     validations:
       required: true
+  - type: input
+    id: version
+    attributes:
+      label: 버전 또는 커밋
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 모드
+      options: [default, formal]
+    validations:
+      required: true
   - type: textarea
     id: why
     attributes:

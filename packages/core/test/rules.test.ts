@@ -15,7 +15,7 @@ describe("rule catalog", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("keeps JSON files in sync with the catalog", () => {
+  it("loads every JSON rule file", () => {
     const files = readdirSync(rulesDir).filter((name) => /^KT\d{3}-.+\.json$/.test(name));
     expect(files.length).toBe(rules.length);
     for (const rule of rules) {

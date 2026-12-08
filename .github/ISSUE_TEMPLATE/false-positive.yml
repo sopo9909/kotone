@@ -26,6 +26,20 @@ body:
       description: 이 문장에서는 해당 규칙이 침묵해야 한다, 또는 다른 규칙만 잡혀야 한다 등
     validations:
       required: true
+  - type: input
+    id: version
+    attributes:
+      label: 버전 또는 커밋
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 모드
+      options: [default, formal]
+    validations:
+      required: true
   - type: textarea
     id: why
     attributes:

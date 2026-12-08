@@ -32,6 +32,7 @@
     "examples": "npm run build -w @kotone/core && npm run build -w @kotone/cli && node scripts/generate-examples.mjs",
     "prompts:sync": "node scripts/generate-prompts.mjs",
     "new-rule": "node scripts/new-rule.mjs",
+    "contrib:check": "node scripts/contributing-check.mjs",
     "visuals": "npm run examples && node scripts/render-visuals.mjs",
     "changeset": "changeset",
     "version": "changeset version"
