@@ -268,7 +268,7 @@ Figures come from `npm run bench` (Korean corpus with code blocks, tables, and l
 
 | | |
 | --- | --- |
-| Measured commit | the commit that added this section (after `1a94edd`) |
+| Measured commit | `eb0282f` |
 | Environment | linux x64, Node v22.23.5 |
 | Measured date | 2026-12-08 |
 <!-- bench-table:end -->
