@@ -32,3 +32,20 @@ jobs:
           node -e "const j=require('/tmp/kotone.json'); if(!j.findings.length) process.exit(1)"
       - name: MCP smoke
         run: npm run mcp:smoke
+
+  readme-install:
+    name: README install (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["18", "20", "22"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: README clone-build-link commands
+        run: chmod +x scripts/readme-install-check.sh && sh scripts/readme-install-check.sh

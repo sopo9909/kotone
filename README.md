@@ -5,19 +5,9 @@
 [![node](https://img.shields.io/badge/node-%3E%3D18.18-3f5d4e)](package.json)
 [![rules](https://img.shields.io/badge/rules-38-1c1714)](packages/core/rules)
 
-**번역투와 어색한 문장을 찾아, 읽히는 글로 다듬는 한국어 글쓰기 도구.**
-
-학생, 블로거, 마케터, 자소서 작성자를 위해 만들었습니다. 네트워크도 모델도 필요 없는 규칙 기반 린터입니다.
+**자연스러운 한국어 글쓰기 도구.** 번역투와 어색한 문장을 찾아 읽히는 글로 다듬습니다.
 
 [English](README.en.md)
-
-![kotone](assets/hero.svg)
-
-> 글이 ‘맞기는 한데 내 문장이 아닌’ 느낌이 들 때. 탐지기를 속이려는 도구가 아니라, **읽기 쉬운 한국어**를 위한 교정기입니다.
-
-## 한눈에 보기
-
-같은 뜻, 다른 호흡. 왼쪽은 린터가 실제로 잡은 초고이고, 오른쪽은 같은 사실만 남기고 다듬은 문장입니다. (`scripts/generate-examples.mjs`)
 
 <!-- demo-pair:start -->
 <table>
@@ -48,7 +38,112 @@
 </table>
 <!-- demo-pair:end -->
 
-![전후 비교](assets/before-after.svg)
+설치 (오늘): `git clone https://github.com/sopo9909/kotone.git && cd kotone && npm install && npm run build && node packages/cli/dist/bin.js examples/readme.txt`
+
+## 목차
+
+- [30초 안에 시작](#30초-안에-시작)
+- [설치](#설치)
+- [CLI 출력](#cli-출력)
+- [기능](#기능)
+- [정확도](#정확도-소규모)
+- [규칙](#규칙-v01)
+- [한계](#한계-거짓-양성)
+- [기여](#기여)
+
+## 30초 안에 시작
+
+### 프롬프트만 복사
+
+ChatGPT·Gemini·Claude에 붙여 넣습니다. 설치 없음. 아래를 새 대화에 붙인 뒤 원고를 보냅니다. 모델별 변형: [`prompts/`](prompts/).
+
+```
+당신은 한국어 산문 편집자입니다. 목표는 번역투와 상투적인 문장을 줄여, 사람이 소리 내어 읽어도 자연스러운 글로 다듬는 것입니다.
+
+하지 말 것: 뜻을 부풀리거나 새 사실을 넣지 않습니다. 영어 구조(about, through, in terms of)를 직역한 투를 남기지 않습니다. ‘결론적으로’, ‘이 글에서는’, ‘다양한 측면’, ‘라고 할 수 있습니다’로 습관처럼 시작하거나 끝내지 않습니다.
+
+할 것: 행위자를 주어로 올리고, 한 문장에 정보 하나를 남깁니다. 고친 이유와 대안을 짧게 한국어로 밝힙니다.
+
+출력: (1) 고친 글 (2) [원문] → [고친 구절] — 이유 (3) 손대지 않은 문장
+```
+
+### CLI
+
+npm에는 아직 없습니다. clone 후 빌드한 바이너리를 실행합니다.
+
+```bash
+git clone https://github.com/sopo9909/kotone.git
+cd kotone
+npm install
+npm run build
+node packages/cli/dist/bin.js examples/readme.txt
+```
+
+### 웹 데모
+
+```bash
+git clone https://github.com/sopo9909/kotone.git
+cd kotone
+npm install
+npm run demo
+```
+
+브라우저에서 글을 붙이면 하이라이트가 나옵니다. 원고는 서버로 가지 않습니다.
+
+### MCP (Cursor · Claude Desktop)
+
+clone·빌드 후 [`examples/mcp.json`](examples/mcp.json)을 복사하고 `<ABS>`를 clone한 절대 경로로 바꿉니다. Cursor는 `.cursor/mcp.json`, Claude Desktop은 `claude_desktop_config.json`.
+
+```json
+{
+  "mcpServers": {
+    "kotone": {
+      "command": "node",
+      "args": ["<ABS>/packages/mcp/dist/bin.js"]
+    }
+  }
+}
+```
+
+동작 확인: `npm run mcp:smoke`. 설명은 [docs/mcp.md](docs/mcp.md).
+
+## 설치
+
+**오늘 동작하는 경로**와 **배포 후(아직 없음)** 를 구분해 두었습니다. `npx kotone`은 npm의 다른 패키지입니다. GitHub Pages와 `@kotone/cli`는 아직 404입니다.
+
+### 오늘 (clone 후 빌드)
+
+Node.js 18.18+. `dist/`는 git에 없으므로 `npm run build`가 필요합니다. 이 블록은 CI가 그대로 실행합니다.
+
+```bash
+git clone https://github.com/sopo9909/kotone.git
+cd kotone
+npm install
+npm run build
+node packages/cli/dist/bin.js examples/readme.txt
+```
+
+전역 `kotone` 명령을 쓰려면, npm prefix에 쓰기 권한이 있을 때 `npm link`를 이어서 실행합니다. 권한이 없으면 위 `node packages/cli/dist/bin.js`를 쓰면 됩니다.
+
+표준입력: `echo '교육에 있어서 신뢰가 중요하다.' | node packages/cli/dist/bin.js --stdin`
+
+자주 쓰는 옵션: `--json` · `--style formal` · `--fix` · `--help`
+
+종료 코드: 고칠 문장이 있으면 `1`, 파일 없음·빈 입력·인코딩·잘못된 옵션은 `2`.
+
+### 배포 후 (아직 동작하지 않음)
+
+공개 이름은 미정이며, 후보는 `@kotone/cli`와 `@kotone/mcp`입니다. **지금은 아래가 404입니다.** CI는 npm에 올리지 않습니다. [docs/releasing.md](docs/releasing.md)
+
+```bash
+# 배포 후 (아직 없음)
+npx -y @kotone/cli essay.txt
+npx -y @kotone/mcp
+```
+
+## CLI 출력
+
+실제 CLI가 `examples/readme.txt`에서 잡은 결과입니다.
 
 <!-- demo-cli:start -->
 실제 CLI 출력 (`npm run kotone -- examples/readme.txt`, 종료 코드 1). 아래는 전체 9건입니다.
@@ -107,148 +202,9 @@ examples/readme.txt  9 findings
 
 ![터미널 데모](assets/cli-demo.gif)
 
-GIF는 위 블록과 같은 전체 9건입니다. 첫 화면은 빈 프롬프트가 아니라 실제 명령입니다. 다시 만들려면 `npm run visuals`.
+GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run visuals`.
 
----
-
-## 설치 (가장 중요)
-
-**오늘 동작하는 경로만 앞에 둡니다.** `npx kotone`은 npm의 다른 패키지(`kotone@1.3.0`)입니다. `@kotone/mcp`는 아직 배포하지 않아 404입니다. GitHub Pages 주소도 저장소가 비공개인 동안 404입니다. npm 공개 이름은 **미정**(후보는 `@kotone/cli`, `@kotone/mcp`)입니다.
-
-쓰임새만 고르면 됩니다. 설치가 부담되면 **프롬프트만** 복사하세요.
-
-<details open>
-<summary><strong>설치 없이 쓰기 (프롬프트)</strong> — ChatGPT · Gemini · Claude</summary>
-
-설치 없이 ChatGPT·Gemini·Claude에 붙여 넣으려는 학생·블로거용입니다. 아래 블록을 새 대화에 붙인 뒤, 다음 메시지에 원고를 넣습니다. 모델별 변형은 [`prompts/`](prompts/)에 있습니다.
-
-```
-당신은 한국어 산문 편집자입니다. 목표는 번역투와 상투적인 문장을 줄여, 사람이 소리 내어 읽어도 자연스러운 글로 다듬는 것입니다.
-
-하지 말 것:
-- 뜻을 부풀리거나 새로운 사실을 넣지 않습니다.
-- 영어 구조(about, through, in terms of, not only but also)를 직역한 투를 남기지 않습니다.
-- ‘결론적으로’, ‘요약하자면’, ‘이 글에서는’, ‘다음과 같은’, ‘다양한 측면’, ‘핵심적인’, ‘라고 할 수 있습니다’로 습관처럼 시작하거나 끝내지 않습니다.
-- 대명사 ‘그녀/그들’을 영어처럼 반복하지 않습니다.
-- 이중 피동(되어지다), ‘하는 것이 가능하다’, ‘필요성이 있다’, ‘에 있어서’, ‘의 경우’를 쓰지 않습니다.
-- AI 탐지기, 점수, 우회, 숨김을 언급하지 않습니다.
-
-할 것:
-- 행위자를 주어로 올리고, 명사+하다 남용을 동사로 바꿉니다.
-- 한 문장에 정보 하나를 남기고, 수식어는 가장 센 것만 둡니다.
-- 고친 이유와 대안을 짧게 한국어로 밝힙니다.
-
-출력 형식:
-1) 고친 글
-2) 항목 목록: [원문 구절] → [고친 구절] — 이유
-3) 손대지 않은 문장과 그 이유
-```
-
-- [ChatGPT](prompts/chatgpt.md)
-- [Gemini](prompts/gemini.md)
-- [Claude](prompts/claude.md)
-
-</details>
-
-<details open>
-<summary><strong>웹 데모</strong> — 로컬에서 붙여 넣고 바로 보기</summary>
-
-브라우저에서 글을 붙여 하이라이트를 보려는 사람용입니다. GitHub Pages 주소는 **저장소를 공개한 뒤에** 열립니다. 지금은 404이므로 로컬에서 띄우세요.
-
-```bash
-git clone https://github.com/sopo9909/kotone.git
-cd kotone
-npm install
-npm run demo
-```
-
-브라우저에서 글을 붙이면 하이라이트, 이유, 전후 보기가 같은 규칙 엔진으로 돌아갑니다. 서버로 원고를 보내지 않습니다.
-
-</details>
-
-<details open>
-<summary><strong>터미널 CLI</strong> — clone 후 로컬 빌드</summary>
-
-터미널이나 CI에서 파일을 검사하려는 개발자용입니다. Node.js 18.18+. 오늘 동작하는 유일한 CLI 경로입니다.
-
-```bash
-git clone https://github.com/sopo9909/kotone.git
-cd kotone
-npm install
-npm run build
-npm run kotone -- examples/ai-sounding.txt
-# 같은 일:
-node packages/cli/dist/bin.js examples/ai-sounding.txt
-```
-
-표준입력:
-
-```bash
-echo '교육에 있어서 신뢰가 중요하다.' | npm run kotone
-npm run kotone -- --json < essay.txt
-```
-
-자주 쓰는 옵션:
-
-```bash
-npm run kotone -- --json essay.txt
-npm run kotone -- --disable KT001,KT002 essay.txt
-npm run kotone -- --only KT005 essay.txt
-npm run kotone -- --fail-on error essay.txt    # CI: warning은 통과
-npm run kotone -- --style formal essay.txt     # 법률·공문·기사: 격식체 규칙을 info로
-npm run kotone -- --fix essay.txt              # 안전한 자동 치환만 적용해 본문 출력
-npm run kotone -- --list-rules
-```
-
-종료 코드: finding이 `--fail-on`(기본 `warning`) 이상이면 `1`, 파일 오류는 `2`.
-
-</details>
-
-<details>
-<summary><strong>Claude / Cursor MCP</strong> — 로컬 빌드 바이너리</summary>
-
-Cursor·Claude Desktop에서 초고를 고치려는 사람용입니다. 도구: `lint_korean_text`, `list_korean_rules`. **오늘은 npm 패키지가 없습니다.** clone 후 빌드한 `packages/mcp/dist/bin.js`를 가리키세요.
-
-```bash
-git clone https://github.com/sopo9909/kotone.git
-cd kotone
-npm install
-npm run build
-```
-
-Claude Desktop (`claude_desktop_config.json`)과 Cursor (`.cursor/mcp.json`). `<ABS>`는 clone한 절대 경로입니다.
-
-```json
-{
-  "mcpServers": {
-    "kotone": {
-      "command": "node",
-      "args": ["<ABS>/packages/mcp/dist/bin.js"]
-    }
-  }
-}
-```
-
-자세한 설명은 [docs/mcp.md](docs/mcp.md).
-
-</details>
-
-<details>
-<summary><strong>배포 후</strong> — 아직 없음, 이름 TBD</summary>
-
-npm에 올린 뒤 `npx`로 쓰려는 사람용입니다. **지금은 아래 명령이 동작하지 않습니다.** 공개 이름은 미정이며, 후보는 `@kotone/cli`와 `@kotone/mcp`입니다. 레지스트리의 다른 패키지 `kotone`(unscoped)과 이 프로젝트는 무관합니다.
-
-```bash
-# 배포 후 (아직 없음)
-npx -y @kotone/cli essay.txt
-npx -y @kotone/mcp
-```
-
-CI는 npm에 올리지 않습니다. 절차는 [docs/releasing.md](docs/releasing.md).
-
-</details>
-
----
+![kotone](assets/hero.svg)
 
 ## 기능
 
@@ -337,7 +293,7 @@ CI는 npm에 올리지 않습니다. 절차는 [docs/releasing.md](docs/releasin
 
 - 법률·공문·기사에는 `--style formal`(웹 토글·MCP `style`)을 쓰면 KT001·002·014·015·016·018이 **info**로 내려갑니다. 공문 머리(「건과 관련하여」, 「시설의 경우」), 공문 용법(「해당 내용에 변동이 있으면」), 신문 원인(「폭우로 인해」)은 formal에서 표시하지 않습니다. 기본은 일반 모드이며 장르는 자동으로 감지하지 않습니다.
 - ‘에 대해’, ‘를 통해’는 구어에서 자연스러울 수 있어 **info**입니다.
-- ‘그녀/그들’은 설명·홍보문 맥락만 잡습니다. 반복만으로는 잡지 않으며, 과거 서술 문단(「그녀는 계단을 오르다 말고… 그녀는 주머니 속 열쇠를…」)은 통과합니다.
+- ‘그녀/그들’은 설명·홍보문 맥락만 잡습니다. 반복만으로는 잡지 않으며, 과거 서술 문단(「그녀는 계단을 오르다 말고… 그녀는 주머니 속 열쇠를…」)은 통과합니다. 설명 신호가 없는 번역문에서 「그녀는」이 반복돼도 놓치는 것은 소설 오탐을 피하기 위한 대가이며, 지금은 그렇게 유지합니다.
 - 지명·과일 나열(`서울, 부산, 대구`)은 잡지 않고, `~적인`·부사 세 개 나열만 잡습니다.
 - ‘임무를 수행하다’는 관용이라 제외했습니다.
 - 학술 문체의 ‘-적’은 밀도 규칙(KT007)만 봅니다.

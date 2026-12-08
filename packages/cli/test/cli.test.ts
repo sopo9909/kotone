@@ -1,3 +1,6 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { Readable, Writable } from "node:stream";
 import { describe, expect, it } from "vitest";
 import { parseArgs, runCli, UsageError } from "../src/cli.js";
@@ -117,7 +120,52 @@ describe("runCli", () => {
     (io.stdin as unknown as { isTTY?: boolean }).isTTY = false;
     const code = await runCli(["node", "kotone"], io);
     expect(code).toBe(2);
-    expect(read().stderr).toMatch(/Usage:/);
+    expect(read().stderr).toMatch(/입력이 비어 있습니다/);
     expect(read().stdout).not.toMatch(/finding 없음/);
+  });
+
+  it("prints Korean --help with a copy-paste example", async () => {
+    const { io, read } = mockIo();
+    const code = await runCli(["node", "kotone", "--help"], io);
+    expect(code).toBe(0);
+    expect(read().stdout).toMatch(/자연스러운 한국어 글쓰기/);
+    expect(read().stdout).toMatch(/kotone essay\.txt/);
+    expect(read().stdout).toMatch(/종료 코드/);
+  });
+
+  it("explains a missing file in Korean and exits 2", async () => {
+    const { io, read } = mockIo();
+    const code = await runCli(["node", "kotone", "no-such-essay.txt"], io);
+    expect(code).toBe(2);
+    expect(read().stderr).toMatch(/파일을 찾을 수 없습니다: no-such-essay\.txt/);
+  });
+
+  it("explains an empty file in Korean and exits 2", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "kotone-cli-"));
+    const file = join(dir, "empty.txt");
+    writeFileSync(file, "  \n");
+    const { io, read } = mockIo();
+    const code = await runCli(["node", "kotone", file], io);
+    expect(code).toBe(2);
+    expect(read().stderr).toMatch(/입력이 비어 있습니다/);
+  });
+
+  it("explains broken encoding in Korean and exits 2", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "kotone-cli-enc-"));
+    const file = join(dir, "broken.txt");
+    writeFileSync(file, Buffer.from([0xff, 0xfe, 0x80, 0x81]));
+    const { io, read } = mockIo();
+    const code = await runCli(["node", "kotone", file], io);
+    expect(code).toBe(2);
+    expect(read().stderr).toMatch(/인코딩을 읽을 수 없습니다/);
+    expect(read().stderr).toMatch(/UTF-8/);
+  });
+
+  it("explains an unknown option in Korean and exits 2", async () => {
+    const { io, read } = mockIo();
+    const code = await runCli(["node", "kotone", "--nope", "a.txt"], io);
+    expect(code).toBe(2);
+    expect(read().stderr).toMatch(/알 수 없는 옵션입니다: --nope/);
+    expect(read().stderr).toMatch(/--help/);
   });
 });

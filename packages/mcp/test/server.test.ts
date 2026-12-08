@@ -1,5 +1,10 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { lintPayload, TOOL_LINT, TOOL_LIST } from "../src/server.js";
+
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 describe("MCP lint payload", () => {
   it("returns findings for translationese", () => {
@@ -33,5 +38,13 @@ describe("MCP lint payload", () => {
     expect(payload.fixedText).toBe("될 수 있다.");
     expect(payload.applied).toBeGreaterThan(0);
     expect(payload.fixWarning).toBeUndefined();
+  });
+
+  it("ships a copy-paste MCP JSON that mcp:smoke can resolve", () => {
+    const config = JSON.parse(readFileSync(join(repoRoot, "examples/mcp.json"), "utf8")) as {
+      mcpServers: { kotone: { command: string; args: string[] } };
+    };
+    expect(config.mcpServers.kotone.command).toBe("node");
+    expect(config.mcpServers.kotone.args).toEqual(["<ABS>/packages/mcp/dist/bin.js"]);
   });
 });

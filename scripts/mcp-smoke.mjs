@@ -1,11 +1,20 @@
 #!/usr/bin/env node
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const bin = join(root, "packages/mcp/dist/bin.js");
+const config = JSON.parse(readFileSync(join(root, "examples/mcp.json"), "utf8"));
+const server = config.mcpServers?.kotone;
+if (server?.command !== "node" || !Array.isArray(server.args) || server.args.length !== 1) {
+  throw new Error("examples/mcp.json must be { mcpServers.kotone: { command: node, args: [<ABS>/packages/mcp/dist/bin.js] } }");
+}
+const bin = String(server.args[0]).replace("<ABS>", root);
+if (!bin.endsWith("/packages/mcp/dist/bin.js")) {
+  throw new Error(`examples/mcp.json args should end with packages/mcp/dist/bin.js, got ${bin}`);
+}
 
 const transport = new StdioClientTransport({
   command: process.execPath,

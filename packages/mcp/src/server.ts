@@ -56,7 +56,7 @@ export function createKotoneServer(): Server {
       {
         name: TOOL_LINT,
         description:
-          "Lint Korean prose for translationese (번역투) and stiff, machine-like phrasing. Returns findings with location, rule id, Korean reason, and suggested alternatives. Use this before rewriting so edits stay natural and readable — not to evade detectors.",
+          "Lint Korean prose for translationese (번역투) and stiff, machine-like phrasing. Returns findings with location, rule id, Korean reason, and suggested alternatives. Use this before rewriting so edits stay natural and readable.",
         inputSchema: {
           type: "object",
           additionalProperties: false,
