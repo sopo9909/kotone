@@ -1,4 +1,4 @@
-import { applyFixes, type LintResult } from "@kotone/core";
+import { applyFixes, type LintResult } from "kotone-core";
 import {
   applyDraftFixes,
   clusterFindings,

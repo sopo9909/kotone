@@ -199,7 +199,7 @@ clone·빌드 후 [`examples/mcp.json`](examples/mcp.json)을 복사하고 `<ABS
 
 ## 설치
 
-**오늘 동작하는 경로**와 **배포 후(아직 없음)** 를 구분해 두었습니다. npm의 unscoped 패키지 kotone(1.3.0)은 다른 프로젝트입니다. `@kotone/cli`는 아직 404입니다. 웹 데모는 [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/)입니다.
+**오늘 동작하는 경로**와 **배포 후(아직 없음)** 를 구분해 두었습니다. npm의 unscoped 패키지 kotone(1.3.0)은 다른 프로젝트입니다. `kotone-cli`는 아직 404입니다. 웹 데모는 [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/)입니다.
 
 ### 오늘 (clone 후 빌드)
 
@@ -243,12 +243,25 @@ node packages/cli/dist/bin.js "examples/**/*.txt"
 
 ### 배포 후 (아직 동작하지 않음)
 
-공개 이름은 미정이며, 후보는 `@kotone/cli`와 `@kotone/mcp`입니다. **지금은 아래가 404입니다.** CI는 npm에 올리지 않습니다. [docs/releasing.md](docs/releasing.md)
+공개 이름은 `kotone-cli`, `kotone-core`, `kotone-mcp`입니다. npm 조직 kotone은 다른 사람이 써서 `@kotone` 스코프는 쓰지 않습니다. **지금은 아래가 404입니다.** 배포 직후 이 명령이 맞습니다. CI는 npm에 올리지 않습니다. [docs/releasing.md](docs/releasing.md)
 
 ```bash
 # 배포 후 (아직 없음)
-npx -y @kotone/cli essay.txt
-npx -y @kotone/mcp
+npx -y kotone-cli 파일.txt
+npx -y kotone-mcp
+```
+
+MCP 설정 (배포 후, 오늘은 404):
+
+```json
+{
+  "mcpServers": {
+    "kotone": {
+      "command": "npx",
+      "args": ["-y", "kotone-mcp"]
+    }
+  }
+}
 ```
 
 ## CLI 출력
@@ -321,7 +334,7 @@ GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run v
 - **규칙 기반** — 모델 API 없음. 비행기 안에서도 동작합니다.
 - **설명 가능** — finding마다 위치, 규칙 id, 한국어 이유, 대안.
 - **기여 가능** — 규칙 하나 = JSON 파일 하나. 스키마와 hit/miss 예가 테스트가 됩니다.
-- **같은 엔진** — CLI, 웹, MCP가 `@kotone/core`를 공유합니다.
+- **같은 엔진** — CLI, 웹, MCP가 `kotone-core`를 공유합니다.
 - **무료 프롬프트 팩** — 챗봇에 붙여 넣는 안내. 규칙 목록에서 일부를 생성합니다.
 - **CI** — `--json`과 종료 코드. 경고만 무시하려면 `--fail-on error`.
 - **긴 문서** — `npm run bench`로 lint/--fix 시간과 메모리를 잽니다. CLI `--max-file-size`·`--max-files`, MCP 입력 한도와 findings `limit`/`offset`.

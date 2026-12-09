@@ -4,7 +4,7 @@
  * 분류: ai/·human/ 하위 폴더를 우선하고, 없으면 파일명 접두사 A·H(예: A01.txt, H03.txt).
  * 길이는 JavaScript text.trim().length(UTF-16 코드 유닛)입니다.
  *
- *   npm run build -w @kotone/core
+ *   npm run build -w kotone-core
  *   npm run measure -- /path/to/corpus
  *   npm run measure -- /path/to/corpus --commit 8b32d43 --date 2026-12-09
  */
@@ -230,7 +230,7 @@ async function main(argv) {
   try {
     ({ lint, findingsAtOrAbove } = await import(coreUrl));
   } catch {
-    process.stderr.write("build @kotone/core first: npm run build -w @kotone/core\n");
+    process.stderr.write("build kotone-core first: npm run build -w kotone-core\n");
     process.exit(1);
   }
   const result = measureFolder(

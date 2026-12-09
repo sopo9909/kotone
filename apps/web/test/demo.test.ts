@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Readable, Writable } from "node:stream";
 import { describe, expect, it } from "vitest";
-import { formatJson, lint } from "@kotone/core";
+import { formatJson, lint } from "kotone-core";
 import { runCli } from "../../../packages/cli/src/cli.js";
 import {
   applyDraftFixes,

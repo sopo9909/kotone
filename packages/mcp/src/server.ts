@@ -19,7 +19,7 @@ import {
   unknownRuleMessage,
   type LintResult,
   type LintStyle,
-} from "@kotone/core";
+} from "kotone-core";
 
 export const TOOL_LINT = "lint_korean_text";
 export const TOOL_LIST = "list_korean_rules";

@@ -15,7 +15,7 @@ npm run build
 npm run lint
 ```
 
-Requires Node.js 18.18+ (CI: 18, 20, 22). `npm run lint` typechecks against `@kotone/core` dist, so run it **after** `npm run build`.
+Requires Node.js 18.18+ (CI: 18, 20, 22). `npm run lint` typechecks against `kotone-core` dist, so run it **after** `npm run build`.
 
 | Command | Purpose |
 | --- | --- |

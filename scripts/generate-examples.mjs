@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Regenerates README/web/CLI demo artifacts from the engine.
- * Run: npm run build -w @kotone/core && npm run build -w @kotone/cli && node scripts/generate-examples.mjs
+ * Run: npm run build -w kotone-core && npm run build -w kotone-cli && node scripts/generate-examples.mjs
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";

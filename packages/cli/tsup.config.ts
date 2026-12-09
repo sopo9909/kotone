@@ -7,5 +7,5 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   banner: { js: "#!/usr/bin/env node" },
-  external: ["@kotone/core", "@kotone/mcp"],
+  external: ["kotone-core", "kotone-mcp"],
 });

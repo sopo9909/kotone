@@ -1,4 +1,4 @@
-import { applyFixes, lint, SEVERITY_RANK, type Finding, type LintResult, type LintStyle } from "@kotone/core";
+import { applyFixes, lint, SEVERITY_RANK, type Finding, type LintResult, type LintStyle } from "kotone-core";
 
 export const LINT_DEBOUNCE_MS = 220;
 export const LONG_DOC_CHARS = 80_000;

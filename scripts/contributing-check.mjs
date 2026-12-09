@@ -42,7 +42,7 @@ export function assertBuildBeforeLint(lines) {
     throw new Error("CONTRIBUTING setup must include npm run build and npm run lint");
   }
   if (build > lint) {
-    throw new Error("npm run build must come before npm run lint (typecheck needs @kotone/core dist)");
+    throw new Error("npm run build must come before npm run lint (typecheck needs kotone-core dist)");
   }
 }
 
