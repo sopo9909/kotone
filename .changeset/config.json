@@ -2,10 +2,10 @@
   "$schema": "https://unpkg.com/@changesets/config@3.1.1/schema.json",
   "changelog": "@changesets/cli/changelog",
   "commit": false,
-    "fixed": [["@kotone/cli", "@kotone/core", "@kotone/mcp"]],
+    "fixed": [["kotone-cli", "kotone-core", "kotone-mcp"]],
   "linked": [],
   "access": "public",
   "baseBranch": "master",
   "updateInternalDependencies": "patch",
-  "ignore": ["@kotone/web"]
+  "ignore": ["kotone-web"]
 }

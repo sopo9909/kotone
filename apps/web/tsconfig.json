@@ -12,7 +12,7 @@
     "noUncheckedIndexedAccess": true,
     "types": ["vite/client", "node"],
     "paths": {
-      "@kotone/core": ["../../packages/core/src/index.ts"]
+      "kotone-core": ["../../packages/core/src/index.ts"]
     }
   },
   "include": ["src"]

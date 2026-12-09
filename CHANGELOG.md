@@ -9,12 +9,13 @@
 ### Added
 
 - GitHub Pages 웹 데모 [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/) (`KOTONE_BASE=/kotone/`, `workflow_dispatch`와 `master`의 `apps/web`·`packages/core` push)
-- v0.1 릴리스 전 확인 목록(`docs/release-checklist.md`). 각 항목은 호영님 확인 후. `npm view` 조회만 (`kotone` unscoped는 다른 패키지, `@kotone/cli`·`core`·`mcp`는 404). npm pack tarball을 임시 디렉터리에 설치해 `npx`처럼 실행하는 CI(배포 없음). gitleaks 히스토리 스캔, README·docs 로컬 링크·MIT LICENSE 복사 검사
+- v0.1 릴리스 전 확인 목록(`docs/release-checklist.md`). 각 항목은 호영님 확인 후. `npm view` 조회만 (`kotone` unscoped는 다른 패키지, `kotone-cli`·`core`·`mcp`는 404). npm pack tarball을 임시 디렉터리에 설치해 `npx`처럼 실행하는 CI(배포 없음). gitleaks 히스토리 스캔, README·docs 로컬 링크·MIT LICENSE 복사 검사
 - CLI 중첩 글로브 `**`. `rules:sync`는 overlap·ReDoS·카탈로그 오류를 모아 한 번에 보고
 - CI 성능 검사에 1MB와 4배 크기에서 시간 ≤8배 (64KB→256KB, 256KB→1MB)
 
 ### Changed
 
+- npm 패키지 이름을 `kotone-core` / `kotone-cli`(bin `kotone`) / `kotone-mcp`로 바꿈. `@kotone` 스코프는 npm 조직 kotone이 다른 사람 소유라 쓰지 않음. `kotone-web`은 private
 - 제외 구간을 병합·이분 탐색해 1MB→10MB lint가 선형에 가깝게. findings 바이트는 동일. `--fix` 이후 패스는 수정 가능한 규칙만 다시 돌림
 - pack 문서의 실행 예는 tarball 설치 후 `npx --no -- kotone`. 경고 문맥의 unscoped npx 명령을 문장으로 바꿈. README 글로브는 `examples/**/*.txt`
 - 한도 단위를 문서에 명시: CLI `--max-file-size`는 바이트, MCP는 UTF-16 코드 유닛(`String.length`, 코드포인트 아님) (한·영)
@@ -86,8 +87,8 @@ v0.1 범위: 로컬 clone으로 쓰는 규칙 기반 한국어 린터. CLI·정�
 
 ### Added
 
-- 규칙 기반 한국어 린터 코어 (`@kotone/core`), JSON 규칙 32개(이후 38)
-- CLI (`@kotone/cli`, npm 이름은 TBD. 오늘은 clone 후 `npm run kotone`)
+- 규칙 기반 한국어 린터 코어 (`kotone-core`), JSON 규칙 32개(이후 38)
+- CLI (`kotone-cli`, bin `kotone`. 오늘은 clone 후 `npm run kotone`)
 - 정적 웹 데모 (`npm run demo`. GitHub Pages는 저장소 공개 후)
 - MCP 서버 `lint_korean_text` / `list_korean_rules` (로컬 `packages/mcp/dist/bin.js`)
 - ChatGPT · Gemini · Claude 프롬프트 팩

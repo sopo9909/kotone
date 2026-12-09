@@ -66,6 +66,8 @@ describe("demo examples stay factual", () => {
     }
     expect(md).toMatch(/설명 신호가 없는 번역문에서 「그녀는」이 반복돼도 놓치는 것은 소설 오탐을 피하기 위한 대가/);
     expect(md).toMatch(/# 배포 후 \(아직 없음\)/);
+    expect(md).toMatch(/npx -y kotone-cli 파일\.txt/);
+    expect(md).toMatch(/npx -y kotone-mcp/);
     expect(md).toMatch(/후\(제안을 사람이 반영한 예\)/);
     expect(md).toMatch(/100자당 3\.24건/);
     expect(md).toMatch(/UTF-16 코드 유닛/);

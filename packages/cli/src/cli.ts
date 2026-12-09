@@ -12,7 +12,7 @@ import {
   unknownRuleMessage,
   type LintStyle,
   type Severity,
-} from "@kotone/core";
+} from "kotone-core";
 import { expandPathPattern, loadConfig } from "./files.js";
 
 export const DEFAULT_MAX_FILE_SIZE = 12 * 1024 * 1024;
@@ -293,7 +293,7 @@ export async function runCli(argv: string[], io = process): Promise<number> {
     return 0;
   }
   if (options.mcp) {
-    const { startMcpServer } = await import("@kotone/mcp");
+    const { startMcpServer } = await import("kotone-mcp");
     await startMcpServer();
     return 0;
   }

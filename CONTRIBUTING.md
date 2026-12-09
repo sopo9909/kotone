@@ -15,7 +15,7 @@ npm run build
 npm run lint
 ```
 
-요구: Node.js 18.18 이상 (CI는 18·20·22). `npm run lint`는 타입체크가 `@kotone/core` dist를 쓰므로 **build 다음**에 실행합니다.
+요구: Node.js 18.18 이상 (CI는 18·20·22). `npm run lint`는 타입체크가 `kotone-core` dist를 쓰므로 **build 다음**에 실행합니다.
 
 자주 쓰는 명령:
 

@@ -87,7 +87,7 @@ export function scanRepo(base = root) {
     if (NPX_DOC_EXT.test(file)) {
       for (const span of findBareNpxKotone(text)) {
         failures.push(
-          `${file} copy-pasteable unscoped npx + bin (use npx --no -- <bin> after a local tarball, or @kotone/*): ${span.trim().slice(0, 80)}`,
+          `${file} copy-pasteable unscoped npx + bin (use npx --no -- <bin> after a local tarball, or npx -y kotone-cli / kotone-mcp): ${span.trim().slice(0, 80)}`,
         );
       }
     }

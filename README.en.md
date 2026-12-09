@@ -130,7 +130,7 @@ Check with `npm run mcp:smoke`. Windows path sample (backslash-escaped): [`examp
 
 ## Install
 
-**Today** vs **after publish (not yet)**. The unscoped npm package kotone (1.3.0) is a different project. `@kotone/cli` 404 today. The web demo is [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/).
+**Today** vs **after publish (not yet)**. The unscoped npm package kotone (1.3.0) is a different project. `kotone-cli` 404 today. The web demo is [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/).
 
 ### Today (clone, then build)
 
@@ -164,12 +164,25 @@ Exit `1` when there is something to fix. Exit `2` for a missing file, empty inpu
 
 ### After publish (does not work yet)
 
-Name TBD (`@kotone/cli`, `@kotone/mcp`). **The commands below 404 today.** CI does not publish. [docs/releasing.md](docs/releasing.md)
+Published names are `kotone-cli`, `kotone-core`, and `kotone-mcp`. The npm org kotone is taken, so there is no `@kotone` scope. **The commands below 404 today.** They will be correct as soon as the packages are published. CI does not publish. [docs/releasing.md](docs/releasing.md)
 
 ```bash
 # after publish (not available yet)
-npx -y @kotone/cli essay.txt
-npx -y @kotone/mcp
+npx -y kotone-cli essay.txt
+npx -y kotone-mcp
+```
+
+MCP config (after publish; 404 today):
+
+```json
+{
+  "mcpServers": {
+    "kotone": {
+      "command": "npx",
+      "args": ["-y", "kotone-mcp"]
+    }
+  }
+}
 ```
 
 ## CLI output

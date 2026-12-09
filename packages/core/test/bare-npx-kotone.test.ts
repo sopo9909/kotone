@@ -7,7 +7,7 @@ import { join } from "node:path";
 const bin = "kotone";
 const bare = ["npx", bin].join(" ");
 const local = ["npx", "--no", "--", bin].join(" ");
-const scoped = ["npx", "-y", "@kotone/cli"].join(" ");
+const scoped = ["npx", "-y", "kotone-cli"].join(" ");
 
 describe("bare unscoped npx + bin in copy-pasteable code", () => {
   it("flags inline backticks and fenced blocks", () => {
@@ -16,9 +16,10 @@ describe("bare unscoped npx + bin in copy-pasteable code", () => {
     expect(findBareNpxKotone("```bash\n" + bare + " essay.txt\n```")).toHaveLength(1);
   });
 
-  it("allows --no, scoped packages, and prose without backticks", () => {
+  it("allows --no, kotone-cli, and prose without backticks", () => {
     expect(spanHasBareNpxKotone(local)).toBe(false);
     expect(spanHasBareNpxKotone(scoped)).toBe(false);
+    expect(spanHasBareNpxKotone(["npx", "-y", "kotone-mcp"].join(" "))).toBe(false);
     expect(findBareNpxKotone("npm의 unscoped 패키지 " + bin + "(1.3.0)은 다른 프로젝트입니다.")).toEqual([]);
     expect(findBareNpxKotone("`" + scoped + "`")).toEqual([]);
     expect(findBareNpxKotone("`" + local + " --version`")).toEqual([]);

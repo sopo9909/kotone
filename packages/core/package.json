@@ -1,5 +1,5 @@
 {
-  "name": "@kotone/core",
+  "name": "kotone-core",
   "version": "0.1.0",
   "description": "Rule engine for kotone — Korean translationese and stiff-prose linting",
   "type": "module",

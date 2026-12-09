@@ -1,4 +1,4 @@
-import { applyFixes, lint, type LintResult } from "@kotone/core";
+import { applyFixes, lint, type LintResult } from "kotone-core";
 
 export type WorkerRequest = {
   id: number;
