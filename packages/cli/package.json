@@ -5,7 +5,7 @@
   "type": "module",
   "license": "MIT",
   "bin": {
-    "kotone": "./dist/bin.js"
+    "kotone": "dist/bin.js"
   },
   "files": [
     "dist",

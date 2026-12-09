@@ -1,6 +1,7 @@
 # kotone
 
 [![CI](https://github.com/sopo9909/kotone/actions/workflows/ci.yml/badge.svg)](https://github.com/sopo9909/kotone/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/kotone-cli.svg)](https://www.npmjs.com/package/kotone-cli)
 [![license](https://img.shields.io/badge/license-MIT-b33a2b)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18.18-3f5d4e)](package.json)
 [![rules](https://img.shields.io/badge/rules-38-1c1714)](packages/core/rules)
@@ -50,7 +51,7 @@ Actual `--fix` output:
 ```
 <!-- demo-pair:end -->
 
-Install (today): `git clone https://github.com/sopo9909/kotone.git && cd kotone && npm install && npm run build && node packages/cli/dist/bin.js examples/readme.txt`
+Install: `npx -y kotone-cli essay.txt`
 
 **Free prompt pack** — paste into ChatGPT, Gemini, or Claude. No install. The goal is natural Korean writing. [Default](prompts/default.md) · [Formal](prompts/formal.md) · [Blog/marketing](prompts/blog.md) · [Reason table](prompts/table.md) · [Light touch](prompts/light.md) · [All](prompts/)
 
@@ -90,15 +91,11 @@ Reply with: (1) revised text (2) original → revision — reason (3) spans you 
 
 ### CLI
 
-Not on npm yet. Clone, build, then run the binary.
-
 ```bash
-git clone https://github.com/sopo9909/kotone.git
-cd kotone
-npm install
-npm run build
-node packages/cli/dist/bin.js examples/readme.txt
+npx -y kotone-cli essay.txt
 ```
+
+The package name is `kotone-cli`. The unscoped npm package kotone (1.3.0) is a different project. To build from source, see [Install](#install).
 
 ### Web demo
 
@@ -113,28 +110,63 @@ Paste in the browser. The draft never leaves the machine. Formal toggle, apply-f
 
 ### MCP (Cursor · Claude Desktop)
 
-After clone and build, copy [`examples/mcp.json`](examples/mcp.json) and replace `<ABS>` with the absolute clone path. Cursor: `.cursor/mcp.json`. Claude Desktop: `claude_desktop_config.json`.
+Cursor: `.cursor/mcp.json`. Claude Desktop: `claude_desktop_config.json`.
 
 ```json
 {
   "mcpServers": {
     "kotone": {
-      "command": "node",
-      "args": ["<ABS>/packages/mcp/dist/bin.js"]
+      "command": "npx",
+      "args": ["-y", "kotone-mcp"]
     }
   }
 }
 ```
 
-Check with `npm run mcp:smoke`. Windows path sample (backslash-escaped): [`examples/mcp.windows.json`](examples/mcp.windows.json). Details: [docs/mcp.md](docs/mcp.md). Prompt: `kotone으로 다듬기` ([`prompts/mcp.md`](prompts/mcp.md)). The Korean README has a request → tool call → response transcript checked against [`examples/mcp-session.json`](examples/mcp-session.json).
+From a clone, copy [`examples/mcp.json`](examples/mcp.json) and replace `<ABS>` with the absolute path. Check with `npm run mcp:smoke`. Windows local path (backslash-escaped): [`examples/mcp.windows.json`](examples/mcp.windows.json). Details: [docs/mcp.md](docs/mcp.md). Prompt: `kotone으로 다듬기` ([`prompts/mcp.md`](prompts/mcp.md)). The Korean README has a request → tool call → response transcript checked against [`examples/mcp-session.json`](examples/mcp-session.json).
 
 ## Install
 
-**Today** vs **after publish (not yet)**. The unscoped npm package kotone (1.3.0) is a different project. `kotone-cli` 404 today. The web demo is [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/).
+Node.js 18.18+. Packages are `kotone-cli` (bin `kotone`), `kotone-core`, and `kotone-mcp`. The npm org kotone is taken, so there is no `@kotone` scope. The unscoped npm package kotone (1.3.0) is a different project. The web demo is [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/).
 
-### Today (clone, then build)
+### npm
 
-Node.js 18.18+. `dist/` is not in git, so you need `npm run build`. CI runs this block.
+```bash
+npx -y kotone-cli essay.txt
+npx -y kotone-mcp
+```
+
+Optional global install:
+
+```bash
+npm install -g kotone-cli
+kotone essay.txt
+```
+
+MCP:
+
+```json
+{
+  "mcpServers": {
+    "kotone": {
+      "command": "npx",
+      "args": ["-y", "kotone-mcp"]
+    }
+  }
+}
+```
+
+```bash
+npx -y kotone-cli --json essay.txt
+npx -y kotone-cli --fix essay.txt
+echo '교육에 있어서 신뢰가 중요하다.' | npx -y kotone-cli --stdin
+```
+
+Exit `1` when there is something to fix. Exit `2` for a missing file, empty input, broken encoding, a directory, size limits, a bad option, a broken `.kotonerc.json`, or an unknown rule id (even after other files were linted). `--max-file-size` is **bytes** (file `stat` / stdin Buffer). `--fix` prints to stdout and never overwrites. `--format json` is `--json`; on those errors stdout is `{"error":{"code","message"}}` (exit 2). `column` is 1-based Unicode code points (one emoji = 1); JSON also has `columnUtf16`/`endColumnUtf16` for editors. Disable with `--disable KT004` or `.kotonerc.json`. Unknown rc keys warn and continue; unknown rule ids suggest nearby ids and exit 2. Skip the next line with `<!-- kotone-disable-next-line -->`. Fenced/inline code, URLs, and `>` quotes are not linted. JSON keys: [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json). `--help` uses `examples/readme.txt`.
+
+### From source (contributing)
+
+`dist/` is not in git, so you need `npm run build`. CI runs this block.
 
 ```bash
 git clone https://github.com/sopo9909/kotone.git
@@ -158,31 +190,6 @@ node packages/cli/dist/bin.js --json examples/readme.txt
 node packages/cli/dist/bin.js --fix examples/readme.txt
 echo '교육에 있어서 신뢰가 중요하다.' | node packages/cli/dist/bin.js --stdin
 node packages/cli/dist/bin.js "examples/**/*.txt"
-```
-
-Exit `1` when there is something to fix. Exit `2` for a missing file, empty input, broken encoding, a directory, size limits, a bad option, a broken `.kotonerc.json`, or an unknown rule id (even after other files were linted). `--max-file-size` is **bytes** (file `stat` / stdin Buffer). `--fix` prints to stdout and never overwrites. `--format json` is `--json`; on those errors stdout is `{"error":{"code","message"}}` (exit 2). `column` is 1-based Unicode code points (one emoji = 1); JSON also has `columnUtf16`/`endColumnUtf16` for editors. Disable with `--disable KT004` or `.kotonerc.json`. Unknown rc keys warn and continue; unknown rule ids suggest nearby ids and exit 2. Skip the next line with `<!-- kotone-disable-next-line -->`. Fenced/inline code, URLs, and `>` quotes are not linted. JSON keys: [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json). `--help` uses `examples/readme.txt`.
-
-### After publish (does not work yet)
-
-Published names are `kotone-cli`, `kotone-core`, and `kotone-mcp`. The npm org kotone is taken, so there is no `@kotone` scope. **The commands below 404 today.** They will be correct as soon as the packages are published. CI does not publish. [docs/releasing.md](docs/releasing.md)
-
-```bash
-# after publish (not available yet)
-npx -y kotone-cli essay.txt
-npx -y kotone-mcp
-```
-
-MCP config (after publish; 404 today):
-
-```json
-{
-  "mcpServers": {
-    "kotone": {
-      "command": "npx",
-      "args": ["-y", "kotone-mcp"]
-    }
-  }
-}
 ```
 
 ## CLI output

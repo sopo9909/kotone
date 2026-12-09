@@ -56,7 +56,7 @@ describe("demo examples stay factual", () => {
     const md = readFileSync(join(root, "README.md"), "utf8");
     const fold = md.slice(0, md.indexOf("## 목차"));
     expect(fold).toMatch(/자연스러운 한국어 글쓰기 도구/);
-    expect(fold).toMatch(/git clone https:\/\/github.com\/sopo9909\/kotone.git && cd kotone && npm install && npm run build && node packages\/cli\/dist\/bin.js examples\/readme.txt/);
+    expect(fold).toMatch(/npx -y kotone-cli 파일\.txt/);
     expect(fold).toMatch(/<!-- demo-pair:start -->/);
     expect(fold).toMatch(/무료 프롬프트 팩/);
     expect(fold).toMatch(/브라우저에서 바로 써 보기/);
@@ -65,9 +65,11 @@ describe("demo examples stay factual", () => {
       expect(fold).not.toMatch(item.re);
     }
     expect(md).toMatch(/설명 신호가 없는 번역문에서 「그녀는」이 반복돼도 놓치는 것은 소설 오탐을 피하기 위한 대가/);
-    expect(md).toMatch(/# 배포 후 \(아직 없음\)/);
+    expect(md).not.toMatch(/배포 후 \(아직 없음\)/);
+    expect(md).not.toMatch(/아직 404/);
     expect(md).toMatch(/npx -y kotone-cli 파일\.txt/);
     expect(md).toMatch(/npx -y kotone-mcp/);
+    expect(md).toMatch(/img\.shields\.io\/npm\/v\/kotone-cli/);
     expect(md).toMatch(/후\(제안을 사람이 반영한 예\)/);
     expect(md).toMatch(/100자당 3\.24건/);
     expect(md).toMatch(/UTF-16 코드 유닛/);

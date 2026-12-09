@@ -1,5 +1,5 @@
 #!/bin/sh
-# README "오늘 (clone 후 빌드)" 블록과 같은 명령입니다.
+# README "소스에서 빌드 (기여)" 블록과 같은 명령입니다.
 # CI는 이미 checkout된 저장소에서 clone/cd 없이 이 스크립트를 실행합니다.
 set -eu
 npm install

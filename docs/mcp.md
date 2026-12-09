@@ -2,9 +2,30 @@
 
 kotone은 MCP 서버로 `lint_korean_text`, `list_korean_rules`, `apply_fixes`, `explain_rule`을 제공합니다. 기존 이름 `lint_korean_text`와 `list_korean_rules`는 그대로입니다. 편집기에서 한국어 초고를 고를 때 CLI와 같은 규칙 엔진을 씁니다.
 
-npm 패키지 이름은 `kotone-mcp`입니다. **지금은 패키지를 배포하지 않았습니다.** `npx -y kotone-mcp`는 오늘 404입니다.
+npm 패키지 이름은 `kotone-mcp`입니다.
 
-## 오늘: 로컬 빌드
+## npm
+
+```bash
+npx -y kotone-mcp
+```
+
+Cursor / Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "kotone": {
+      "command": "npx",
+      "args": ["-y", "kotone-mcp"]
+    }
+  }
+}
+```
+
+Cursor는 `.cursor/mcp.json`, Claude Desktop은 `claude_desktop_config.json`.
+
+## 소스에서 (기여)
 
 저장소에서:
 
@@ -15,7 +36,7 @@ npm install
 npm run build
 ```
 
-Cursor / Claude Desktop에 그대로 붙일 JSON은 [`examples/mcp.json`](../examples/mcp.json)입니다. `<ABS>`만 clone한 절대 경로로 바꿉니다. Cursor는 `.cursor/mcp.json`, Claude Desktop은 `claude_desktop_config.json`.
+로컬 JSON은 [`examples/mcp.json`](../examples/mcp.json)입니다. `<ABS>`만 clone한 절대 경로로 바꿉니다.
 
 ```json
 {
@@ -47,24 +68,4 @@ Cursor / Claude Desktop에 그대로 붙일 JSON은 [`examples/mcp.json`](../exa
 
 ```bash
 npm run mcp:smoke
-```
-
-## 배포 후 (아직 없음)
-
-npm에 올린 뒤에야 `npx`가 됩니다. 공개 이름은 `kotone-mcp`입니다. 지금은 위 로컬 경로만 동작합니다.
-
-```bash
-# 배포 후 (아직 없음)
-npx -y kotone-mcp
-```
-
-```json
-{
-  "mcpServers": {
-    "kotone": {
-      "command": "npx",
-      "args": ["-y", "kotone-mcp"]
-    }
-  }
-}
 ```

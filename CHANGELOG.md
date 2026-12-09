@@ -2,12 +2,27 @@
 
 이 프로젝트는 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)와 [Semantic Versioning](https://semver.org/)을 따릅니다.
 
-비교 링크는 첫 릴리스 태그를 달 때 추가합니다.
-
 ## [Unreleased]
+
+### Changed
+
+- README·패키지 README·docs에서 npm 설치(`npx -y kotone-cli` / `npx -y kotone-mcp`)를 기본으로. 404·배포 후 경고 삭제. npm version 배지. `bin`을 `dist/bin.js`로 (`npm pkg fix`)
+- CI에 배포된 패키지 `npx` 스모크(실패해도 빌드를 막지 않음)
+
+## [0.1.0] — 2026-12-09
+
+npm `kotone-core` / `kotone-mcp` / `kotone-cli` 0.1.0과 GitHub Pages [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/). 태그 `v0.1.0`과 GitHub Release는 호영님이 만듭니다.
+
+v0.1 범위: 규칙 기반 한국어 린터. CLI·정적 웹 데모·MCP, 규칙 38개, 무료 프롬프트 팩.
 
 ### Added
 
+- 규칙 기반 한국어 린터 코어 (`kotone-core`), JSON 규칙 32개(이후 38)
+- CLI (`kotone-cli`, bin `kotone`)
+- 정적 웹 데모 (`npm run demo`. GitHub Pages: [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/))
+- MCP 서버 `lint_korean_text` / `list_korean_rules`
+- ChatGPT · Gemini · Claude 프롬프트 팩
+- Changesets 기반 버전 워크플로 (npm 공개는 수동)
 - GitHub Pages 웹 데모 [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/) (`KOTONE_BASE=/kotone/`, `workflow_dispatch`와 `master`의 `apps/web`·`packages/core` push)
 - v0.1 릴리스 전 확인 목록(`docs/release-checklist.md`). 각 항목은 호영님 확인 후. `npm view` 조회만 (`kotone` unscoped는 다른 패키지, `kotone-cli`·`core`·`mcp`는 404). npm pack tarball을 임시 디렉터리에 설치해 `npx`처럼 실행하는 CI(배포 없음). gitleaks 히스토리 스캔, README·docs 로컬 링크·MIT LICENSE 복사 검사
 - CLI 중첩 글로브 `**`. `rules:sync`는 overlap·ReDoS·카탈로그 오류를 모아 한 번에 보고
@@ -81,15 +96,5 @@
 - KT008에 단독 ‘혁신적인’. 블로그 데모 AFTER가 중요한 것·콘텐츠·서비스·혁신·지속 주장을 유지 (#2)
 - 드물게 걸리던 KT006·007·011·013·015·016·018·022·024를 coverage 예시로 확인 (#2)
 
-## [0.1.0] — 2026-12-08
-
-v0.1 범위: 로컬 clone으로 쓰는 규칙 기반 한국어 린터. CLI·정적 웹 데모·MCP, 규칙 38개, 무료 프롬프트 팩. **npm 공개와 GitHub Pages는 이 버전에 없습니다.** (#1)
-
-### Added
-
-- 규칙 기반 한국어 린터 코어 (`kotone-core`), JSON 규칙 32개(이후 38)
-- CLI (`kotone-cli`, bin `kotone`. 오늘은 clone 후 `npm run kotone`)
-- 정적 웹 데모 (`npm run demo`. GitHub Pages는 저장소 공개 후)
-- MCP 서버 `lint_korean_text` / `list_korean_rules` (로컬 `packages/mcp/dist/bin.js`)
-- ChatGPT · Gemini · Claude 프롬프트 팩
-- Changesets 기반 버전 워크플로 (npm 공개는 수동)
+[unreleased]: https://github.com/sopo9909/kotone/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/sopo9909/kotone/releases/tag/v0.1.0
