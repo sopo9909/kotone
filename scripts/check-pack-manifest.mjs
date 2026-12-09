@@ -49,12 +49,12 @@ export function inspectPackage(pkg) {
   if (pkg.needsBin && !json.bin) problems.push(`${pkg.dir} bin missing`);
   if (pkg.needsExports && !json.exports) problems.push(`${pkg.dir} exports missing`);
   if (pkg.name === "kotone-cli") {
-    if (json.bin?.kotone !== "./dist/bin.js") problems.push(`${pkg.dir} bin.kotone missing`);
+    if (json.bin?.kotone !== "dist/bin.js") problems.push(`${pkg.dir} bin.kotone missing`);
     if (json.dependencies?.["kotone-core"] !== "^0.1.0") {
       problems.push(`${pkg.dir} must depend on kotone-core ^0.1.0`);
     }
   }
-  if (pkg.name === "kotone-mcp" && json.bin?.["kotone-mcp"] !== "./dist/bin.js") {
+  if (pkg.name === "kotone-mcp" && json.bin?.["kotone-mcp"] !== "dist/bin.js") {
     problems.push(`${pkg.dir} bin.kotone-mcp missing`);
   }
   if (pkg.name === "kotone-mcp" && json.dependencies?.["kotone-core"] !== "^0.1.0") {

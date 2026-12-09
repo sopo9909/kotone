@@ -1,6 +1,7 @@
 # kotone
 
 [![CI](https://github.com/sopo9909/kotone/actions/workflows/ci.yml/badge.svg)](https://github.com/sopo9909/kotone/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/kotone-cli.svg)](https://www.npmjs.com/package/kotone-cli)
 [![license](https://img.shields.io/badge/license-MIT-b33a2b)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18.18-3f5d4e)](package.json)
 [![rules](https://img.shields.io/badge/rules-38-1c1714)](packages/core/rules)
@@ -50,7 +51,7 @@
 ```
 <!-- demo-pair:end -->
 
-설치 (오늘): `git clone https://github.com/sopo9909/kotone.git && cd kotone && npm install && npm run build && node packages/cli/dist/bin.js examples/readme.txt`
+설치: `npx -y kotone-cli 파일.txt`
 
 **무료 프롬프트 팩** — 설치 없이 ChatGPT·Gemini·Claude에 붙여 넣는 교정 안내입니다. 목표는 자연스러운 한국어 글쓰기입니다. [기본](prompts/default.md) · [격식체](prompts/formal.md) · [블로그/마케팅](prompts/blog.md) · [이유 표](prompts/table.md) · [최소 수정](prompts/light.md) · [전체](prompts/)
 
@@ -94,15 +95,11 @@
 
 ### CLI
 
-npm에는 아직 없습니다. clone 후 빌드한 바이너리를 실행합니다.
-
 ```bash
-git clone https://github.com/sopo9909/kotone.git
-cd kotone
-npm install
-npm run build
-node packages/cli/dist/bin.js examples/readme.txt
+npx -y kotone-cli 파일.txt
 ```
+
+패키지 이름은 `kotone-cli`입니다. npm의 패키지 kotone(1.3.0)은 다른 프로젝트입니다. 소스에서 빌드하려면 [설치](#설치)를 보세요.
 
 ### 웹 데모
 
@@ -117,20 +114,20 @@ npm run demo
 
 ### MCP (Cursor · Claude Desktop)
 
-clone·빌드 후 [`examples/mcp.json`](examples/mcp.json)을 복사하고 `<ABS>`를 clone한 절대 경로로 바꿉니다. Cursor는 `.cursor/mcp.json`, Claude Desktop은 `claude_desktop_config.json`.
+Cursor는 `.cursor/mcp.json`, Claude Desktop은 `claude_desktop_config.json`.
 
 ```json
 {
   "mcpServers": {
     "kotone": {
-      "command": "node",
-      "args": ["<ABS>/packages/mcp/dist/bin.js"]
+      "command": "npx",
+      "args": ["-y", "kotone-mcp"]
     }
   }
 }
 ```
 
-동작 확인: `npm run mcp:smoke`. Windows 경로는 [`examples/mcp.windows.json`](examples/mcp.windows.json) (역슬래시 이스케이프). 설명은 [docs/mcp.md](docs/mcp.md). 프롬프트는 [`prompts/mcp.md`](prompts/mcp.md)의 **kotone으로 다듬기**.
+소스에서 돌릴 때는 [`examples/mcp.json`](examples/mcp.json)을 복사하고 `<ABS>`를 clone한 절대 경로로 바꿉니다. 동작 확인: `npm run mcp:smoke`. Windows 로컬 경로는 [`examples/mcp.windows.json`](examples/mcp.windows.json) (역슬래시 이스케이프). 설명은 [docs/mcp.md](docs/mcp.md). 프롬프트는 [`prompts/mcp.md`](prompts/mcp.md)의 **kotone으로 다듬기**.
 
 도구: `lint_korean_text`, `list_korean_rules`(기존 이름 유지), `apply_fixes`, `explain_rule`. 응답은 `summary` 건수·심각도와 위치·대안입니다. 빈 입력·잘못된 인자는 `isError`와 한국어 이유입니다.
 
@@ -199,11 +196,54 @@ clone·빌드 후 [`examples/mcp.json`](examples/mcp.json)을 복사하고 `<ABS
 
 ## 설치
 
-**오늘 동작하는 경로**와 **배포 후(아직 없음)** 를 구분해 두었습니다. npm의 unscoped 패키지 kotone(1.3.0)은 다른 프로젝트입니다. `kotone-cli`는 아직 404입니다. 웹 데모는 [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/)입니다.
+Node.js 18.18+. 패키지는 `kotone-cli`(bin `kotone`), `kotone-core`, `kotone-mcp`입니다. npm 조직 kotone은 다른 사람이 써서 `@kotone` 스코프는 쓰지 않습니다. npm의 unscoped 패키지 kotone(1.3.0)은 다른 프로젝트입니다. 웹 데모는 [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/)입니다.
 
-### 오늘 (clone 후 빌드)
+### npm
 
-Node.js 18.18+. `dist/`는 git에 없으므로 `npm run build`가 필요합니다. 이 블록은 CI가 그대로 실행합니다.
+```bash
+npx -y kotone-cli 파일.txt
+npx -y kotone-mcp
+```
+
+전역 설치 (선택):
+
+```bash
+npm install -g kotone-cli
+kotone 파일.txt
+```
+
+MCP:
+
+```json
+{
+  "mcpServers": {
+    "kotone": {
+      "command": "npx",
+      "args": ["-y", "kotone-mcp"]
+    }
+  }
+}
+```
+
+자주 쓰는 옵션: `--json` / `--format json` · `--style formal` · `--fix` · `--fix --dry-run` · `--disable KT001` · `--max-file-size`(바이트) · `--max-files` · `--help`
+
+```bash
+npx -y kotone-cli --json 파일.txt
+npx -y kotone-cli --fix 파일.txt
+echo '교육에 있어서 신뢰가 중요하다.' | npx -y kotone-cli --stdin
+```
+
+종료 코드: 고칠 문장이 있으면 `1`. 파일 없음·빈 입력·인코딩·디렉터리·크기 한도·잘못된 옵션·깨진 `.kotonerc.json`·없는 규칙 id는 `2` (다른 파일을 검사한 뒤에도 2). `--fix`는 표준출력만 하고 원본은 그대로 둡니다.
+
+`--format json`에서 위 오류는 종료 코드 2를 유지하고 stdout에 `{"error":{"code":"...","message":"한국어 설명"}}`을 냅니다. 성공 리포트와 오류 봉투는 [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json) `oneOf`입니다.
+
+열 번호 `column`은 유니코드 코드포인트(1부터, 이모지 하나 = 1열)입니다. JSON에는 에디터 연동용 `columnUtf16`/`endColumnUtf16`(UTF-16 코드 유닛)과 `index`/`length`(UTF-16)도 있습니다.
+
+규칙 끄기: `--disable KT004` 또는 작업 디렉터리의 `.kotonerc.json` (`{ "disable": ["KT004"] }`). 없는 규칙 id(예: `KT999`)는 비슷한 id를 제안하고 종료 2입니다. 알 수 없는 rc 키는 경고만 내고 검사를 이어 갑니다. 깨진 `.kotonerc.json`은 파일 경로와 줄·열을 한국어로 알리고 종료 2입니다. 다음 한 줄을 건너뛰려면 `<!-- kotone-disable-next-line -->` 또는 `<!-- kotone-disable-next-line KT004 -->`. 마크다운 코드블록·인라인 코드·URL·인용문(`>`) 안은 검사하지 않습니다.
+
+### 소스에서 빌드 (기여)
+
+`dist/`는 git에 없으므로 `npm run build`가 필요합니다. 이 블록은 CI가 그대로 실행합니다.
 
 ```bash
 git clone https://github.com/sopo9909/kotone.git
@@ -222,46 +262,11 @@ kotone examples/readme.txt
 
 권한이 없으면 `node packages/cli/dist/bin.js examples/readme.txt`를 그대로 쓰면 됩니다.
 
-표준입력: `echo '교육에 있어서 신뢰가 중요하다.' | node packages/cli/dist/bin.js --stdin`
-
-자주 쓰는 옵션: `--json` / `--format json` · `--style formal` · `--fix` · `--fix --dry-run` · `--disable KT001` · `--max-file-size`(바이트) · `--max-files` · `--help`
-
 ```bash
 node packages/cli/dist/bin.js --json examples/readme.txt
 node packages/cli/dist/bin.js --fix examples/readme.txt
 echo '교육에 있어서 신뢰가 중요하다.' | node packages/cli/dist/bin.js --stdin
 node packages/cli/dist/bin.js "examples/**/*.txt"
-```
-
-종료 코드: 고칠 문장이 있으면 `1`. 파일 없음·빈 입력·인코딩·디렉터리·크기 한도·잘못된 옵션·깨진 `.kotonerc.json`·없는 규칙 id는 `2` (다른 파일을 검사한 뒤에도 2). `--fix`는 표준출력만 하고 원본은 그대로 둡니다.
-
-`--format json`에서 위 오류는 종료 코드 2를 유지하고 stdout에 `{"error":{"code":"...","message":"한국어 설명"}}`을 냅니다. 성공 리포트와 오류 봉투는 [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json) `oneOf`입니다.
-
-열 번호 `column`은 유니코드 코드포인트(1부터, 이모지 하나 = 1열)입니다. JSON에는 에디터 연동용 `columnUtf16`/`endColumnUtf16`(UTF-16 코드 유닛)과 `index`/`length`(UTF-16)도 있습니다.
-
-규칙 끄기: `--disable KT004` 또는 작업 디렉터리의 `.kotonerc.json` (`{ "disable": ["KT004"] }`). 없는 규칙 id(예: `KT999`)는 비슷한 id를 제안하고 종료 2입니다. 알 수 없는 rc 키는 경고만 내고 검사를 이어 갑니다. 깨진 `.kotonerc.json`은 파일 경로와 줄·열을 한국어로 알리고 종료 2입니다. 다음 한 줄을 건너뛰려면 `<!-- kotone-disable-next-line -->` 또는 `<!-- kotone-disable-next-line KT004 -->`. 마크다운 코드블록·인라인 코드·URL·인용문(`>`) 안은 검사하지 않습니다.
-
-### 배포 후 (아직 동작하지 않음)
-
-공개 이름은 `kotone-cli`, `kotone-core`, `kotone-mcp`입니다. npm 조직 kotone은 다른 사람이 써서 `@kotone` 스코프는 쓰지 않습니다. **지금은 아래가 404입니다.** 배포 직후 이 명령이 맞습니다. CI는 npm에 올리지 않습니다. [docs/releasing.md](docs/releasing.md)
-
-```bash
-# 배포 후 (아직 없음)
-npx -y kotone-cli 파일.txt
-npx -y kotone-mcp
-```
-
-MCP 설정 (배포 후, 오늘은 404):
-
-```json
-{
-  "mcpServers": {
-    "kotone": {
-      "command": "npx",
-      "args": ["-y", "kotone-mcp"]
-    }
-  }
-}
 ```
 
 ## CLI 출력
