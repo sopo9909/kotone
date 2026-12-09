@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, copyFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { samples } from "../src/samples.js";
 
 const SHOTS = {
   mobile: "artifacts/web-mobile-360.png",
@@ -171,6 +172,33 @@ test.describe("kotone web demo", () => {
     await page.getByRole("button", { name: /화면/ }).click();
     expect(Date.now() - started).toBeLessThan(3_000);
     await expect(page.locator("#live")).toContainText(/복사|화면|테마|어두운|밝은/);
+  });
+
+  test.describe("cover highlight at 435px dpr 3", () => {
+    test.use({
+      viewport: { width: 435, height: 900 },
+      deviceScaleFactor: 3,
+    });
+
+    test("자소서 하이라이트 textContent matches the source once", async ({ page }) => {
+      const cover = samples.cover?.text ?? "";
+      expect(cover).toContain("되어졌고");
+      await page.goto("/");
+      await waitForFindings(page);
+      await page.locator("[data-sample=cover]").click();
+      await page.getByRole("tab", { name: "하이라이트" }).click();
+      await expect(page.locator("#marks")).toBeVisible();
+      await expect(page.locator("#marks mark").first()).toBeVisible();
+      const plain = await page.locator("#marks").evaluate((el) => el.textContent ?? "");
+      expect(plain).toBe(cover);
+      expect(plain.split("\n")[2]).toBe(cover.split("\n")[2]);
+      expect(plain).not.toMatch(/되어되어졌/);
+      expect(plain).not.toMatch(/되어 되어졌/);
+      mkdirSync("artifacts", { recursive: true });
+      const dest = "artifacts/web-cover-435-dpr3.png";
+      await page.locator(".write").screenshot({ path: dest });
+      saveShot(dest, "/opt/cursor/artifacts/web-cover-435-dpr3.png");
+    });
   });
 
   test("bare prompt switch copies revised-text-only hint", async ({ page, context }) => {

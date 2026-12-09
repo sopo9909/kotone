@@ -4,6 +4,8 @@ import {
   clusterFindings,
   countsLabel,
   debounceMsForLength,
+  highlightPrimary,
+  highlightSpans,
   isDarkTheme,
   LIST_GROUP_CAP,
   LONG_DOC_CHARS,
@@ -140,8 +142,16 @@ function jumpTo(groupIndex: number, index: number, length: number) {
   syncView();
   if (lastResult) applyLintResult(lastResult);
   else render();
-  const mark = document.getElementById(`m-${groupIndex}`);
+  const mark = markAtIndex(index);
   mark?.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+}
+
+function markAtIndex(index: number): HTMLElement | undefined {
+  return [...marks.querySelectorAll("mark")].find((el) => {
+    const start = Number(el.dataset.start);
+    const end = Number(el.dataset.end);
+    return index >= start && index < end;
+  });
 }
 
 function renderMarks(result: ReturnType<typeof lintDraft>) {
@@ -155,27 +165,36 @@ function renderMarks(result: ReturnType<typeof lintDraft>) {
     marks.textContent = text;
     return;
   }
-  const groups = clusterFindings(result.findings);
+  const spans = highlightSpans(text, result.findings);
   let cursor = 0;
   const frag = document.createDocumentFragment();
-  groups.forEach((group, groupIndex) => {
-    const finding = group[0];
+  const listGroups = clusterFindings(result.findings, LIST_GROUP_CAP);
+  spans.forEach((span, spanIndex) => {
+    const finding = highlightPrimary(span.findings);
     if (!finding) return;
-    const start = Math.min(...group.map((entry) => entry.index));
-    const end = Math.max(...group.map((entry) => entry.index + entry.length));
-    if (start > cursor) frag.append(text.slice(cursor, start));
+    const start = Math.max(span.start, cursor);
+    if (span.start > cursor) frag.append(text.slice(cursor, span.start));
+    if (!(start < span.end)) {
+      cursor = Math.max(cursor, span.end);
+      return;
+    }
     const mark = document.createElement("mark");
     mark.className = finding.severity;
-    mark.id = `m-${groupIndex}`;
+    mark.id = `m-${spanIndex}`;
+    mark.dataset.start = String(span.start);
+    mark.dataset.end = String(span.end);
     mark.tabIndex = 0;
     mark.setAttribute(
       "aria-label",
-      `${severityLabel(finding.severity)} ${group.map((entry) => entry.ruleId).join(", ")}`,
+      `${severityLabel(finding.severity)} ${span.findings.map((entry) => entry.ruleId).join(", ")}`,
     );
-    mark.title = group.map((entry) => `${entry.ruleId}: ${entry.description}`).join(" · ");
-    mark.textContent = text.slice(start, end);
+    mark.title = span.findings.map((entry) => `${entry.ruleId}: ${entry.description}`).join(" · ");
+    mark.textContent = text.slice(start, span.end);
     const activate = () => {
-      activeIndex = groupIndex;
+      const groupIndex = listGroups.findIndex((group) =>
+        group.some((entry) => entry.index === finding.index && entry.ruleId === finding.ruleId),
+      );
+      activeIndex = groupIndex >= 0 ? groupIndex : spanIndex;
       render();
     };
     mark.addEventListener("click", activate);
@@ -186,7 +205,7 @@ function renderMarks(result: ReturnType<typeof lintDraft>) {
       }
     });
     frag.append(mark);
-    cursor = end;
+    cursor = span.end;
   });
   if (cursor < text.length) frag.append(text.slice(cursor));
   marks.append(frag);

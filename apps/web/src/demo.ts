@@ -78,6 +78,65 @@ function nestedOverlap(a: Finding, b: Finding): boolean {
   return shorter > 0 && overlapLen >= shorter;
 }
 
+export interface HighlightSpan {
+  start: number;
+  end: number;
+  findings: Finding[];
+}
+
+function groupRange(group: Finding[]): { start: number; end: number } | null {
+  if (group.length === 0) return null;
+  const start = Math.min(...group.map((entry) => entry.index));
+  const end = Math.max(...group.map((entry) => entry.index + entry.length));
+  if (!(start < end)) return null;
+  return { start, end };
+}
+
+/** Merge overlapping highlight ranges so each source index is painted once. */
+export function highlightSpans(text: string, findings: Finding[], cap = Infinity): HighlightSpan[] {
+  const spans: HighlightSpan[] = [];
+  for (const group of clusterFindings(findings, cap)) {
+    const range = groupRange(group);
+    if (!range) continue;
+    const start = Math.max(0, Math.min(range.start, text.length));
+    const end = Math.max(0, Math.min(range.end, text.length));
+    if (!(start < end)) continue;
+    const last = spans.at(-1);
+    if (last && start < last.end) {
+      last.end = Math.max(last.end, end);
+      for (const finding of group) {
+        if (!last.findings.some((other) => other.ruleId === finding.ruleId && other.index === finding.index)) {
+          last.findings.push(finding);
+        }
+      }
+    } else {
+      spans.push({ start, end, findings: [...group] });
+    }
+  }
+  return spans;
+}
+
+export function highlightPrimary(findings: Finding[]): Finding | undefined {
+  return [...findings].sort(
+    (a, b) => SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity] || a.index - b.index,
+  )[0];
+}
+
+/** Concatenate highlight slices; must equal the source even when findings overlap. */
+export function highlightedPlainText(text: string, findings: Finding[]): string {
+  const spans = highlightSpans(text, findings);
+  let cursor = 0;
+  let out = "";
+  for (const span of spans) {
+    const start = Math.max(span.start, cursor);
+    if (span.start > cursor) out += text.slice(cursor, span.start);
+    if (start < span.end) out += text.slice(start, span.end);
+    cursor = Math.max(cursor, span.end);
+  }
+  if (cursor < text.length) out += text.slice(cursor);
+  return out;
+}
+
 export function severityLabel(severity: Finding["severity"]): string {
   if (severity === "error") return "오류";
   if (severity === "warning") return "경고";

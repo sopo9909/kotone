@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- 웹 데모 하이라이트에서 겹치는 규칙(자소서 샘플 KT014 `에 의해 계획이 되어`와 KT005 `되어졌`)이 원문 `되어`를 두 번 그리던 문제. 좁은 폭에서 ‘되어 되어졌고’처럼 보이던 표시를 원문 한 번으로 맞춤
+
 ### Changed
 
 - README·패키지 README·docs에서 npm 설치(`npx -y kotone-cli` / `npx -y kotone-mcp`)를 기본으로. 404·배포 후 경고 삭제. npm version 배지. `bin`을 `dist/bin.js`로 (`npm pkg fix`)
