@@ -17,7 +17,7 @@ npm run kotone -- essay.txt
 node packages/mcp/dist/bin.js
 ```
 
-웹 데모는 GitHub Pages가 공개 저장소에서만 열립니다. 지금은:
+웹 데모: [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/). 로컬은:
 
 ```bash
 npm run demo

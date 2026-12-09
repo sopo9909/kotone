@@ -9,6 +9,8 @@
 
 [English](README.en.md)
 
+**브라우저에서 바로 써 보기:** [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/) — 입력은 서버로 가지 않습니다.
+
 <!-- demo-pair:start -->
 <table>
 <tr>
@@ -111,7 +113,7 @@ npm install
 npm run demo
 ```
 
-브라우저에서 글을 붙이면 하이라이트가 나옵니다. **입력은 서버로 가지 않습니다.** 격식체 토글, 고침 적용, 복사, 프롬프트 복사를 키보드만으로 쓸 수 있습니다. GitHub Pages 워크플로는 저장소가 private이라 [비활성](docs/pages.md)입니다.
+브라우저에서 글을 붙이면 하이라이트가 나옵니다. **입력은 서버로 가지 않습니다.** 격식체 토글, 고침 적용, 복사, 프롬프트 복사를 키보드만으로 쓸 수 있습니다. 공개 데모: [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/). 로컬은 위 `npm run demo`. 워크플로: [docs/pages.md](docs/pages.md).
 
 ### MCP (Cursor · Claude Desktop)
 
@@ -197,7 +199,7 @@ clone·빌드 후 [`examples/mcp.json`](examples/mcp.json)을 복사하고 `<ABS
 
 ## 설치
 
-**오늘 동작하는 경로**와 **배포 후(아직 없음)** 를 구분해 두었습니다. npm의 unscoped 패키지 kotone(1.3.0)은 다른 프로젝트입니다. GitHub Pages와 `@kotone/cli`는 아직 404입니다.
+**오늘 동작하는 경로**와 **배포 후(아직 없음)** 를 구분해 두었습니다. npm의 unscoped 패키지 kotone(1.3.0)은 다른 프로젝트입니다. `@kotone/cli`는 아직 404입니다. 웹 데모는 [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/)입니다.
 
 ### 오늘 (clone 후 빌드)
 

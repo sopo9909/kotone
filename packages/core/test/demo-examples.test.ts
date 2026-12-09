@@ -59,6 +59,8 @@ describe("demo examples stay factual", () => {
     expect(fold).toMatch(/git clone https:\/\/github.com\/sopo9909\/kotone.git && cd kotone && npm install && npm run build && node packages\/cli\/dist\/bin.js examples\/readme.txt/);
     expect(fold).toMatch(/<!-- demo-pair:start -->/);
     expect(fold).toMatch(/무료 프롬프트 팩/);
+    expect(fold).toMatch(/브라우저에서 바로 써 보기/);
+    expect(fold).toMatch(/https:\/\/sopo9909\.github\.io\/kotone\//);
     for (const item of BANNED_PHRASES) {
       expect(fold).not.toMatch(item.re);
     }

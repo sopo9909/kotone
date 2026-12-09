@@ -9,6 +9,8 @@
 
 [한국어 README](README.md)
 
+**Try it in the browser:** [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/) — the draft never leaves the machine.
+
 <!-- demo-pair:start -->
 <table>
 <tr>
@@ -107,7 +109,7 @@ npm install
 npm run demo
 ```
 
-Paste in the browser. The draft never leaves the machine. Formal toggle, apply-fix, copy, and **Copy prompt** work from the keyboard. The Pages workflow is [disabled](docs/pages.md) while the repo is private.
+Paste in the browser. The draft never leaves the machine. Formal toggle, apply-fix, copy, and **Copy prompt** work from the keyboard. Live demo: [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/). Local: `npm run demo` above. Workflow: [docs/pages.md](docs/pages.md).
 
 ### MCP (Cursor · Claude Desktop)
 
@@ -128,7 +130,7 @@ Check with `npm run mcp:smoke`. Windows path sample (backslash-escaped): [`examp
 
 ## Install
 
-**Today** vs **after publish (not yet)**. The unscoped npm package kotone (1.3.0) is a different project. GitHub Pages and `@kotone/cli` 404 today.
+**Today** vs **after publish (not yet)**. The unscoped npm package kotone (1.3.0) is a different project. `@kotone/cli` 404 today. The web demo is [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/).
 
 ### Today (clone, then build)
 

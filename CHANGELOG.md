@@ -8,6 +8,7 @@
 
 ### Added
 
+- GitHub Pages 웹 데모 [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/) (`KOTONE_BASE=/kotone/`, `workflow_dispatch`와 `master`의 `apps/web`·`packages/core` push)
 - v0.1 릴리스 전 확인 목록(`docs/release-checklist.md`). 각 항목은 호영님 확인 후. `npm view` 조회만 (`kotone` unscoped는 다른 패키지, `@kotone/cli`·`core`·`mcp`는 404). npm pack tarball을 임시 디렉터리에 설치해 `npx`처럼 실행하는 CI(배포 없음). gitleaks 히스토리 스캔, README·docs 로컬 링크·MIT LICENSE 복사 검사
 - CLI 중첩 글로브 `**`. `rules:sync`는 overlap·ReDoS·카탈로그 오류를 모아 한 번에 보고
 - CI 성능 검사에 1MB와 4배 크기에서 시간 ≤8배 (64KB→256KB, 256KB→1MB)
