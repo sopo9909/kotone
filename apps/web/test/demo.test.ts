@@ -8,6 +8,8 @@ import { runCli } from "../../../packages/cli/src/cli.js";
 import {
   applyDraftFixes,
   countsLabel,
+  highlightSpans,
+  highlightedPlainText,
   isDarkTheme,
   debounceMsForLength,
   LINT_DEBOUNCE_MS,
@@ -82,6 +84,38 @@ describe("web demo engine", () => {
     expect(severityLabel("error")).toBe("오류");
     expect(severityLabel("warning")).toBe("경고");
     expect(countsLabel(lintDraft("오늘은 비가 온다.", false))).toBe("0건");
+  });
+});
+
+describe("highlight overlay", () => {
+  it("emits each source index once when findings overlap (cover 되어졌고)", () => {
+    const text = samples.cover?.text ?? "";
+    const third = text.split("\n")[2] ?? "";
+    expect(third).toContain("되어졌고");
+    expect(third).not.toContain("되어 되어졌");
+
+    const result = lintDraft(text, false);
+    const kt014 = result.findings.find((finding) => finding.ruleId === "KT014");
+    const kt005 = result.findings.find((finding) => finding.ruleId === "KT005");
+    expect(kt014).toBeTruthy();
+    expect(kt005).toBeTruthy();
+    expect(kt014!.index + kt014!.length).toBeGreaterThan(kt005!.index);
+
+    const plain = highlightedPlainText(text, result.findings);
+    expect(plain).toBe(text);
+    expect((plain.match(/되어졌/g) ?? []).length).toBe(1);
+    expect(plain).not.toMatch(/되어되어졌/);
+
+    const span = highlightSpans(text, result.findings).find(
+      (entry) => entry.start <= kt005!.index && entry.end >= kt005!.index + kt005!.length,
+    );
+    expect(span).toBeTruthy();
+    expect(text.slice(span!.start, span!.end)).toContain("에 의해 계획이 되어졌");
+  });
+
+  it("does not clone mark boxes (wrap + clone duplicates CJK glyphs)", () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../src/style.css"), "utf8");
+    expect(css).not.toMatch(/box-decoration-break:\s*clone/);
   });
 });
 
