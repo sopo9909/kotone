@@ -1,6 +1,6 @@
 # v0.1 릴리스 전 확인 목록
 
-실제 public 전환·npm publish·Pages 활성화·Actions run 삭제·태그/릴리스 생성은 **이 문서만으로는 하지 않습니다.** 각 항목은 호영님이 확인한 뒤에만 진행합니다.
+npm publish·태그/릴리스 생성은 **이 문서만으로는 하지 않습니다.** 레포 public·Pages 활성화·실패 run 정리는 2026-12-09에 호영님 승인으로 끝났습니다.
 
 조회일: 2026-12-08. `npm view`는 조회만 했고 publish 하지 않았습니다.
 
@@ -18,9 +18,9 @@
 
 ## 호영님 확인 후
 
-- [ ] **레포 public 전환** — 호영님 확인 후. Settings → Change repository visibility. private Pages/비용 부작용이 있을 수 있음. 이 PR/CI는 전환하지 않음.
-- [ ] **예전 Pages 실패 run 정리** — 호영님 확인 후. GitHub Actions에서 Pages 관련 실패 run을 사람이 검토·삭제. 에이전트는 Actions run을 지우지 않음.
-- [ ] **Pages 활성화** — 호영님 확인 후. [docs/pages.md](pages.md): Settings → Pages 소스를 GitHub Actions로, `pages.yml`의 `if: false` 제거. 저장소가 public인지 먼저 확인.
+- [x] **레포 public 전환** — 완료 2026-12-09 (호영님 승인).
+- [x] **예전 Pages 실패 run 정리** — 완료 2026-12-09. 실패 run 7개 삭제.
+- [x] **Pages 활성화** — 완료 2026-12-09. Settings `build_type=workflow`, [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/). 워크플로 이름은 GitHub Pages, `if: false` 없음, `push`(master · `apps/web`·`packages/core`)와 `workflow_dispatch`. 첫 배포는 머지 후 Actions에서 Run workflow.
 - [ ] **npm 이름 확인·배포** — 호영님 확인 후. 위 표대로 `kotone`(unscoped)는 쓰지 않음. `@kotone/core` → `@kotone/mcp` → `@kotone/cli` 순으로 `npm publish --access public --workspace …`. 2FA. CI는 publish 하지 않음. 배포 후 README **배포 후** 절과 아래 “바꿀 줄”을 갱신.
 - [ ] **태그·릴리스 노트** — 호영님 확인 후. Changesets Version Packages PR 머지 또는 수동 `v0.1.0` 태그와 GitHub Release. 에이전트는 태그를 만들지 않음.
 - [ ] **CHANGELOG `[0.1.0]` 비교 링크** — 호영님 확인 후. Keep a Changelog 하단 ` [0.1.0]: https://github.com/sopo9909/kotone/releases/tag/v0.1.0 ` (또는 첫 태그..두 번째 태그). 지금은 “비교 링크는 첫 릴리스 태그를 달 때 추가합니다.”
