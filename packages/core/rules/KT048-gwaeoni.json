@@ -1,0 +1,35 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT048",
+  "name": "gwaeoni",
+  "category": "ai-style",
+  "severity": "warning",
+  "description": "‘과언이 아니다/두말할 나위’ 상투 맺음",
+  "reason": "it is no exaggeration to say의 직역·상투 종결입니다. 주장을 바로 쓰세요.",
+  "suggestions": [
+    "혁신이다",
+    "필수다",
+    "분명히 중요하다"
+  ],
+  "matcher": {
+    "type": "regex",
+    "pattern": "과언이 아니(?:다|라)|과언이 아닙니|두말할 나위",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "혁신이라고 해도 과언이 아니다.",
+      "필수라고 해도 과언이 아닙니다.",
+      "두말할 나위 없이 분명하다."
+    ],
+    "miss": [
+      "과언을 했다.",
+      "과장이다.",
+      "나위가 없다.",
+      "분명히 혁신이다.",
+      "꼭 필요하다.",
+      "말할 것도 없이 갔다.",
+      "어제 그집 갔는데 국이 진짜 시원했어."
+    ]
+  }
+}

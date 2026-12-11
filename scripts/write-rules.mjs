@@ -30,8 +30,8 @@ export const ruleSources: RuleSource[] = ${JSON.stringify(rules, null, 2)};
  */
 export function collectSyncProblems(rules = catalogRules(), { catalogText } = {}) {
   const problems = [];
-  if (rules.length < 30) {
-    problems.push(`expected >= 30 rules, got ${rules.length}`);
+  if (rules.length < 45) {
+    problems.push(`expected >= 45 rules, got ${rules.length}`);
   }
   const overlap = overlapReport(rules);
   if (overlap.unexpected.length) {

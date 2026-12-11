@@ -1,6 +1,6 @@
 {
   "name": "kotone-cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "자연스러운 한국어 글쓰기 린터 — 번역투와 어색한 문장을 찾아 설명합니다",
   "type": "module",
   "license": "MIT",
@@ -38,8 +38,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "kotone-core": "^0.1.0",
-    "kotone-mcp": "^0.1.0"
+    "kotone-core": "^0.2.0",
+    "kotone-mcp": "^0.2.0"
   },
   "engines": {
     "node": ">=18.18"

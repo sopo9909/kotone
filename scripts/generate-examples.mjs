@@ -247,7 +247,7 @@ ${snippet.after}
 </tr>
 </table>
 
-\`--fix\`는 안전한 치환만 적용합니다 (KT004·KT005). 원본 파일은 바꾸지 않고 표준출력만 합니다.
+\`--fix\`는 대안이 하나인 안전한 치환만 적용합니다 (KT004·KT005 활용, KT039, KT044). 원본 파일은 바꾸지 않고 표준출력만 합니다. \`--fix --dry-run\`은 바뀐 구간의 diff만 출력합니다.
 
 실제 \`--fix\` 출력:
 
@@ -286,7 +286,7 @@ ${snippet.after}
 </tr>
 </table>
 
-\`--fix\` applies only safe substitutions (KT004, KT005). It prints to stdout and does not overwrite the file.
+\`--fix\` applies only substitutions with a single safe alternative (KT004, KT005 conjugations, KT039, KT044). It prints to stdout and does not overwrite the file. \`--fix --dry-run\` prints a diff of the changes.
 
 Actual \`--fix\` output:
 

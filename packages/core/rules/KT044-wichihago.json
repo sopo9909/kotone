@@ -1,0 +1,36 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT044",
+  "name": "wichihago",
+  "category": "translationese",
+  "severity": "info",
+  "description": "‘위치하고 있다’ 번역투",
+  "reason": "is located의 직역입니다. ‘서울에 있다’로 줄이면 됩니다. 위치를 확인하는 문장은 잡지 않습니다.",
+  "suggestions": ["서울에 있다"],
+  "fix": {
+    "type": "replace",
+    "pattern": "위치하고 있",
+    "with": "있"
+  },
+  "matcher": {
+    "type": "regex",
+    "pattern": "위치하고 있",
+    "flags": "g"
+  },
+  "examples": {
+    "hit": [
+      "본사는 서울에 위치하고 있다.",
+      "사무실은 강남에 위치하고 있습니다.",
+      "공장은 해안에 위치하고 있는 건물이다."
+    ],
+    "miss": [
+      "위치를 확인하고 있다.",
+      "서울에 있다.",
+      "강남에 있는 사무실이다.",
+      "지도에서 위치를 찾는다.",
+      "자리하고 있다.",
+      "어디에 있는지 모른다.",
+      "편의점에서 커피를 사고 벤치에 앉았다."
+    ]
+  }
+}

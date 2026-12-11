@@ -21,7 +21,7 @@ npm init -y >/dev/null
 # shellcheck disable=SC2086
 npm install "$tmp"/tarballs/*.tgz
 
-npx --no -- kotone --version | grep -q "0.1.0"
+npx --no -- kotone --version | grep -q "0.2.0"
 npx --no -- kotone --help | grep -q "node packages/cli/dist/bin.js examples/readme.txt"
 set +e
 printf '교육에 있어서 신뢰가 중요하다.\n' | npx --no -- kotone --stdin
@@ -34,7 +34,7 @@ test -x node_modules/.bin/kotone-mcp -o -f node_modules/.bin/kotone-mcp
 test -f node_modules/kotone-core/LICENSE
 test -f node_modules/kotone-cli/LICENSE
 test -f node_modules/kotone-mcp/LICENSE
-node -e "const p=require('./node_modules/kotone-cli/package.json'); if (p.dependencies['kotone-core'] !== '^0.1.0') { console.error('kotone-cli must depend on kotone-core ^0.1.0', p.dependencies); process.exit(1); }"
+node -e "const p=require('./node_modules/kotone-cli/package.json'); if (p.dependencies['kotone-core'] !== '^0.2.0') { console.error('kotone-cli must depend on kotone-core ^0.2.0', p.dependencies); process.exit(1); }"
 maps=$(find node_modules/kotone-core node_modules/kotone-cli node_modules/kotone-mcp -name '*.map' 2>/dev/null || true)
 if [ -n "$maps" ]; then
   echo "packed .map files:"

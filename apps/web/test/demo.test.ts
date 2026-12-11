@@ -117,6 +117,18 @@ describe("highlight overlay", () => {
     const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../src/style.css"), "utf8");
     expect(css).not.toMatch(/box-decoration-break:\s*clone/);
   });
+
+  it("keeps highlight merge independent from --fix cover", () => {
+    const text = samples.cover?.text ?? "";
+    const result = lintDraft(text, false);
+    const plain = highlightedPlainText(text, result.findings);
+    expect(plain).toBe(text);
+    const fixed = applyDraftFixes(text, false);
+    expect(fixed.text).not.toContain("되어졌");
+    expect(fixed.text).toContain("되었");
+    expect(plain.split("\n")[2]).toBe(text.split("\n")[2]);
+    expect(highlightSpans(text, result.findings).some((span) => span.end > span.start)).toBe(true);
+  });
 });
 
 describe("privacy copy", () => {
@@ -126,6 +138,15 @@ describe("privacy copy", () => {
     expect(html).toMatch(/프롬프트 복사/);
     expect(html).toMatch(/이유 없이 고친 글만/);
     expect(html).toMatch(/localStorage.getItem\("kotone-theme"\)/);
+  });
+
+  it("wires an auto-fix result copy control", () => {
+    const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../src/main.ts"), "utf8");
+    expect(src).toMatch(/id="copy-fixed"/);
+    expect(src).toMatch(/id="auto-fix-result"/);
+    expect(src).toMatch(/자동 교정 결과 복사/);
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../src/style.css"), "utf8");
+    expect(css).toMatch(/max-width:\s*435px/);
   });
 });
 

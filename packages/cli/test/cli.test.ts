@@ -60,7 +60,7 @@ describe("runCli", () => {
     const { io, read } = mockIo();
     const code = await runCli(["node", "kotone", "--version"], io);
     expect(code).toBe(0);
-    expect(read().stdout).toMatch(/0\.1\.0/);
+    expect(read().stdout).toMatch(/0\.2\.0/);
   });
 
   it("lints a file and exits 1 when warnings exist", async () => {

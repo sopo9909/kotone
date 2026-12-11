@@ -4,7 +4,7 @@
 [![npm](https://img.shields.io/npm/v/kotone-cli.svg)](https://www.npmjs.com/package/kotone-cli)
 [![license](https://img.shields.io/badge/license-MIT-b33a2b)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18.18-3f5d4e)](package.json)
-[![rules](https://img.shields.io/badge/rules-38-1c1714)](packages/core/rules)
+[![rules](https://img.shields.io/badge/rules-50-1c1714)](packages/core/rules)
 
 **A natural Korean writing tool.** It finds translationese and stiff phrasing so the text reads aloud.
 
@@ -40,7 +40,7 @@
 </tr>
 </table>
 
-`--fix` applies only safe substitutions (KT004, KT005). It prints to stdout and does not overwrite the file.
+`--fix` applies only substitutions with a single safe alternative (KT004, KT005 conjugations, KT039, KT044). It prints to stdout and does not overwrite the file. `--fix --dry-run` prints a diff of the changes.
 
 Actual `--fix` output:
 
@@ -60,6 +60,8 @@ Install: `npx -y kotone-cli essay.txt`
 - [Start in 30 seconds](#start-in-30-seconds)
 - [Free prompt pack](#free-prompt-pack)
 - [Install](#install)
+- [GitHub Actions](#github-actions)
+- [pre-commit](#pre-commit)
 - [CLI output](#cli-output)
 - [Features](#features)
 - [Accuracy](#accuracy-small-unpublished)
@@ -72,7 +74,7 @@ Install: `npx -y kotone-cli essay.txt`
 
 ### Free prompt pack
 
-Paste into ChatGPT, Gemini, or Claude. No install. Each pack restates KT001–KT038 in plain language, keeps meaning / facts / names / numbers, and tells the model not to over-edit. Copy:
+Paste into ChatGPT, Gemini, or Claude. No install. Each pack restates KT001–KT050 in plain language, keeps meaning / facts / names / numbers, and tells the model not to over-edit. Copy:
 
 - [Default](prompts/default.md) (translationese / stock phrasing)
 - [Formal](prompts/formal.md) (reports, cover letters)
@@ -162,7 +164,50 @@ npx -y kotone-cli --fix essay.txt
 echo '교육에 있어서 신뢰가 중요하다.' | npx -y kotone-cli --stdin
 ```
 
-Exit `1` when there is something to fix. Exit `2` for a missing file, empty input, broken encoding, a directory, size limits, a bad option, a broken `.kotonerc.json`, or an unknown rule id (even after other files were linted). `--max-file-size` is **bytes** (file `stat` / stdin Buffer). `--fix` prints to stdout and never overwrites. `--format json` is `--json`; on those errors stdout is `{"error":{"code","message"}}` (exit 2). `column` is 1-based Unicode code points (one emoji = 1); JSON also has `columnUtf16`/`endColumnUtf16` for editors. Disable with `--disable KT004` or `.kotonerc.json`. Unknown rc keys warn and continue; unknown rule ids suggest nearby ids and exit 2. Skip the next line with `<!-- kotone-disable-next-line -->`. Fenced/inline code, URLs, and `>` quotes are not linted. JSON keys: [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json). `--help` uses `examples/readme.txt`.
+Exit `1` when there is something to fix. Exit `2` for a missing file, empty input, broken encoding, a directory, size limits, a bad option, a broken `.kotonerc.json`, or an unknown rule id (even after other files were linted). `--max-file-size` is **bytes** (file `stat` / stdin Buffer). `--fix` prints to stdout and never overwrites. `--fix --dry-run` prints a diff of the would-be changes only. `--format json` is `--json`; on those errors stdout is `{"error":{"code","message"}}` (exit 2). `column` is 1-based Unicode code points (one emoji = 1); JSON also has `columnUtf16`/`endColumnUtf16` for editors. Disable with `--disable KT004` or `.kotonerc.json`. Unknown rc keys warn and continue; unknown rule ids suggest nearby ids and exit 2. Skip the next line with `<!-- kotone-disable-next-line -->`. Fenced/inline code, URLs, and `>` quotes are not linted. JSON keys: [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json). `--help` uses `examples/readme.txt`.
+
+### GitHub Actions
+
+Lint Korean prose on pull requests and pushes to `master`. The package name is `kotone-cli`. The unscoped npm package kotone (1.3.0) is a different project.
+
+```yaml
+name: kotone
+on:
+  pull_request:
+  push:
+    branches: [master, main]
+jobs:
+  kotone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Lint Korean prose
+        run: npx -y kotone-cli --fail-on error README.md "docs/**/*.md"
+```
+
+`--fail-on error` lets warning-only drafts pass. Use `--fail-on warning` (the default) to fail on warnings too.
+
+### pre-commit
+
+A [pre-commit](https://pre-commit.com/) hook. The `kotone-cli` package provides the `kotone` binary.
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: local
+    hooks:
+      - id: kotone
+        name: kotone
+        language: node
+        additional_dependencies: ["kotone-cli"]
+        entry: kotone --fail-on error
+        pass_filenames: true
+        types: [text]
+        files: '\.(md|txt)$'
+```
 
 ### From source (contributing)
 
@@ -257,7 +302,7 @@ The GIF shows the same 9 findings. Regenerate with `npm run visuals`.
 
 ## Features
 
-- 38 data-driven rules with Korean reasons and alternatives
+- 50 data-driven rules with Korean reasons and alternatives
 - Same engine in CLI, static web demo, and MCP
 - Free prompt pack generated from the rule catalog
 - Per-rule positive/negative examples as tests
@@ -310,12 +355,14 @@ See the table in [README.md](README.md#규칙-v01). Sources live in [`packages/c
 
 ### Auto-fix (`--fix`)
 
-CLI `--fix`, the web before/after view, and MCP `fix=true` rewrite only these rules, with KT005 before KT004, repeating until stable (max 5). Uncertain conjugations stay as suggestions.
+CLI `--fix`, the web auto-correction pane, and MCP `fix=true` rewrite only rules with a single safe alternative, with KT005 before KT004, repeating until stable (max 5). `--fix --dry-run` prints a diff only. Uncertain conjugations stay as suggestions.
 
 | id | Rewrites | Suggestion only |
 | --- | --- | --- |
 | KT004 | Regular `~하는 것이 가능하다` → `~할 수 있다` | ㄷ·ㅂ·ㅅ·르·ㅎ irregulars, adnominal `다른 것이 가능하다` |
 | KT005 | `되어지다` → `되다` | — |
+| KT039 | `로부터의` → `의` | — |
+| KT044 | `위치하고 있` → `있` | — |
 
 ## False positives
 

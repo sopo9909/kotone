@@ -1,6 +1,6 @@
 {
   "name": "kotone-core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Rule engine for kotone — Korean translationese and stiff-prose linting",
   "type": "module",
   "license": "MIT",

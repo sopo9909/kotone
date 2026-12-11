@@ -313,7 +313,7 @@ export function createKotoneServer(): Server {
       {
         name: TOOL_LIST,
         description:
-          "kotone v0.1 규칙 목록(id, 심각도, 한국어 설명). 특정 규칙의 이유·예문은 explain_rule 을 쓰세요.",
+          "kotone v0.2 규칙 목록(id, 심각도, 한국어 설명). 특정 규칙의 이유·예문은 explain_rule 을 쓰세요.",
         inputSchema: {
           type: "object",
           additionalProperties: false,
@@ -323,7 +323,7 @@ export function createKotoneServer(): Server {
       {
         name: TOOL_APPLY,
         description:
-          "CLI --fix 와 같은 안전한 치환만 적용합니다(KT005→KT004, 안정될 때까지 최대 5회). 기본 return=text 는 fixedText 전체. 긴 문서(수천 자 이상)는 return=diff 를 쓰세요. 긴 한 줄은 문장 단위로 쪼개고, diff 가 본문보다 크면 text 로 돌립니다. 응답의 returned 가 실제 형식입니다. 원본 파일을 덮어쓰지 마세요.",
+          "CLI --fix 와 같은 안전한 치환만 적용합니다(대안이 하나인 규칙, KT005→KT004 활용, 안정될 때까지 최대 5회). 기본 return=text 는 fixedText 전체. 긴 문서(수천 자 이상)는 return=diff 를 쓰세요. 긴 한 줄은 문장 단위로 쪼개고, diff 가 본문보다 크면 text 로 돌립니다. 응답의 returned 가 실제 형식입니다. 원본 파일을 덮어쓰지 마세요.",
         inputSchema: {
           type: "object",
           additionalProperties: false,

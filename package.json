@@ -1,6 +1,6 @@
 {
   "name": "kotone-workspace",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "kotone monorepo — 자연스러운 한국어 글쓰기 도구",

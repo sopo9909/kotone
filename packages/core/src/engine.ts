@@ -14,7 +14,7 @@ import type {
 } from "./types.js";
 import { SEVERITY_RANK } from "./types.js";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 
 export function listRules(): RuleSource[] {
   return loadRuleSources().slice();
@@ -153,11 +153,22 @@ function fixRank(ruleId: string): number {
   return index === -1 ? FIX_ORDER.length : index;
 }
 
+/** 활용이 결정적인 규칙, 또는 대안이 하나인 replace만 자동 적용합니다. */
+export function isSafeAutofix(finding: Finding): boolean {
+  const fix = finding.fix;
+  if (!fix) return false;
+  if (fix.type === "ganeunghada" || fix.type === "doeeojida") return true;
+  if (fix.type === "replace") {
+    return finding.suggestions.length === 1 && Boolean(fix.pattern) && typeof fix.with === "string";
+  }
+  return false;
+}
+
 function applyFixesOnce(text: string, findings: Finding[]): { text: string; applied: number } {
   const cover = new Uint8Array(text.length);
   const chosen: Finding[] = [];
   const ranked = findings
-    .filter((finding) => finding.fix)
+    .filter((finding) => isSafeAutofix(finding))
     .sort((a, b) => fixRank(a.ruleId) - fixRank(b.ruleId) || b.index - a.index);
   for (const finding of ranked) {
     const start = finding.index;

@@ -5,6 +5,7 @@ import {
   applyFixes,
   findingsAtOrAbove,
   firstUnknownRule,
+  formatFixDiff,
   formatJson,
   formatStylish,
   lint,
@@ -50,7 +51,7 @@ const HELP = `kotone — 자연스러운 한국어 글쓰기 도구
 예시:
   node packages/cli/dist/bin.js examples/readme.txt           # 파일을 검사합니다
   node packages/cli/dist/bin.js --fix examples/readme.txt     # 안전한 자동 치환만 표준출력 (원본은 그대로)
-  node packages/cli/dist/bin.js --fix --dry-run examples/readme.txt
+  node packages/cli/dist/bin.js --fix --dry-run examples/readme.txt  # 바뀐 구간 diff만
   node packages/cli/dist/bin.js --style formal examples/readme.txt
   kotone examples/readme.txt                                 # packages/cli 에서 npm link 한 뒤
   node packages/cli/dist/bin.js "examples/**/*.txt"          # 중첩 디렉터리 글로브
@@ -62,8 +63,8 @@ const HELP = `kotone — 자연스러운 한국어 글쓰기 도구
   --only <id,id>         이 규칙만 실행
   --fail-on <level>      CI 실패 기준: error | warning | info | never  (기본: warning)
   --style <mode>         default | formal  (formal은 격식체 규칙을 info로, 공문·신문 관용구는 숨김)
-  --fix                  안전한 자동 치환만 표준출력 (KT005→KT004, 안정될 때까지 최대 5회). 파일을 덮어쓰지 않습니다
-  --dry-run              --fix 미리보기. 원본 파일은 바꾸지 않습니다
+  --fix                  대안이 하나이고 안전한 치환만 표준출력 (KT005→KT004 활용, 단일 replace). 파일을 덮어쓰지 않습니다
+  --dry-run              --fix 미리보기. 통일 diff만 표준출력. 원본 파일은 바꾸지 않습니다
   --list-rules           규칙 목록
   --max-file-size <n>    파일·stdin 최대 바이트 (기본 12582912, 약 12MB)
   --max-files <n>        한 번에 검사할 파일 수 (기본 4000)
@@ -466,8 +467,11 @@ function report(
   const result = lint(text, lintOpts);
   if (options.fix || options.dryRun) {
     const fixed = applyFixes(text, result.findings, lintOpts);
-    if (options.dryRun) io.stderr.write("dry-run: 원본 파일은 바꾸지 않습니다.\n");
     if (fixed.warning) io.stderr.write(`warning: ${fixed.warning}\n`);
+    if (options.dryRun) {
+      io.stdout.write(formatFixDiff(filename, text, fixed.text));
+      return 0;
+    }
     io.stdout.write(fixed.text);
     return 0;
   }

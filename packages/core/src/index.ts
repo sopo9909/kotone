@@ -4,6 +4,7 @@ export {
   findingsAtOrAbove,
   FIX_ORDER,
   getRule,
+  isSafeAutofix,
   lint,
   listRules,
   MAX_FIX_PASSES,
@@ -15,7 +16,7 @@ export {
   suggestGaneunghada,
   toEulSuStem,
 } from "./fixes.js";
-export { chooseFixPayload, compactFixHunks, fixHunks } from "./diff.js";
+export { chooseFixPayload, compactFixHunks, fixHunks, formatFixDiff } from "./diff.js";
 export type { ChosenFixPayload, FixHunk, FixReturn } from "./diff.js";
 export { formatJson, formatRuleTable, formatStylish, JSON_FINDING_KEYS, serializeFinding } from "./format.js";
 export { firstUnknownRule, suggestRuleIds, unknownRuleMessage } from "./ids.js";

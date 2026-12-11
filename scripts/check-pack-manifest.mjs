@@ -43,22 +43,22 @@ export function inspectPackage(pkg) {
     }
   }
   if (json.license !== "MIT") problems.push(`${pkg.dir} license ${json.license}`);
-  if (json.version !== "0.1.0") problems.push(`${pkg.dir} version ${json.version}`);
+  if (json.version !== "0.2.0") problems.push(`${pkg.dir} version ${json.version}`);
   if (json.publishConfig?.access !== "public") problems.push(`${pkg.dir} publishConfig.access not public`);
   if (!json.engines?.node) problems.push(`${pkg.dir} engines.node missing`);
   if (pkg.needsBin && !json.bin) problems.push(`${pkg.dir} bin missing`);
   if (pkg.needsExports && !json.exports) problems.push(`${pkg.dir} exports missing`);
   if (pkg.name === "kotone-cli") {
     if (json.bin?.kotone !== "dist/bin.js") problems.push(`${pkg.dir} bin.kotone missing`);
-    if (json.dependencies?.["kotone-core"] !== "^0.1.0") {
-      problems.push(`${pkg.dir} must depend on kotone-core ^0.1.0`);
+    if (json.dependencies?.["kotone-core"] !== "^0.2.0") {
+      problems.push(`${pkg.dir} must depend on kotone-core ^0.2.0`);
     }
   }
   if (pkg.name === "kotone-mcp" && json.bin?.["kotone-mcp"] !== "dist/bin.js") {
     problems.push(`${pkg.dir} bin.kotone-mcp missing`);
   }
-  if (pkg.name === "kotone-mcp" && json.dependencies?.["kotone-core"] !== "^0.1.0") {
-    problems.push(`${pkg.dir} must depend on kotone-core ^0.1.0`);
+  if (pkg.name === "kotone-mcp" && json.dependencies?.["kotone-core"] !== "^0.2.0") {
+    problems.push(`${pkg.dir} must depend on kotone-core ^0.2.0`);
   }
   if (!existsSync(join(root, pkg.dir, "LICENSE"))) problems.push(`${pkg.dir} LICENSE missing`);
   const packed = JSON.parse(

@@ -4,7 +4,7 @@
 
 패키지 이름은 `kotone-core`, `kotone-cli`(bin `kotone`), `kotone-mcp`입니다. npm 조직 kotone은 다른 사람이 써서 `@kotone` 스코프는 쓰지 않습니다. npm의 패키지 kotone(1.3.0)은 다른 프로젝트이므로 그 이름도 쓰지 마세요.
 
-`kotone-core` · `kotone-mcp` · `kotone-cli` **0.1.0**이 2026-12-09에 올라갔습니다 (`latest`). 새 패키지라 각 이름에 `0.0.0-stage` 자리표시 버전도 남아 있습니다. 설치는 `npx -y kotone-cli`처럼 태그 없이 latest를 쓰면 됩니다.
+`kotone-core` · `kotone-mcp` · `kotone-cli` **0.1.0**이 2026-12-09에 올라갔습니다 (`latest`). 소스 버전 **0.2.0**은 이 저장소에 있고, npm 배포와 태그 `v0.2.0`은 호영님이 합니다. 새 패키지라 각 이름에 `0.0.0-stage` 자리표시 버전도 남아 있습니다. 설치는 `npx -y kotone-cli`처럼 태그 없이 latest를 쓰면 됩니다.
 
 ## 지금 쓰는 방법
 
