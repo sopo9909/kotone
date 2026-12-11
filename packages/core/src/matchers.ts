@@ -87,9 +87,11 @@ function matchDensity(
   text: string,
   matcher: Extract<Matcher, { type: "density" }>,
 ): RawMatch[] {
-  const hits = allMatches(text, matcher.pattern, matcher.flags ?? "g");
-  if (hits.length < matcher.min) return [];
-  if (matcher.collapse) return hits.slice(0, 1);
+  let hits = allMatches(text, matcher.pattern, matcher.flags ?? "g");
+  if (matcher.skipAround) {
+    const skip = cachedRegExp(matcher.skipAround);
+    hits = hits.filter((hit) => !skip.test(aroundSlice(text, hit.index, hit.text.length)));
+  }
   return hits;
 }
 

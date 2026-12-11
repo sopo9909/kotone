@@ -13,6 +13,10 @@ export interface IgnoreIndex {
 
 const DISABLE_NEXT =
   /<!--\s*kotone-disable-next-line(?:\s+([A-Za-z0-9,.\-\s]+))?\s*-->/g;
+/** Region disable. Negative lookahead keeps `kotone-disable-next-line` on its own path. */
+const DISABLE_BLOCK =
+  /<!--\s*kotone-disable(?!-next-line)(?:\s+([A-Za-z0-9,.\-\s]+))?\s*-->/g;
+const ENABLE_BLOCK = /<!--\s*kotone-enable(?:\s+([A-Za-z0-9,.\-\s]+))?\s*-->/g;
 
 let ignoreMemo: { text: string; spans: IgnoredSpan[]; index: IgnoreIndex } | null = null;
 
@@ -28,6 +32,7 @@ export function ignoreIndexFor(text: string): { spans: IgnoredSpan[]; index: Ign
   addGlobal(spans, text, /https?:\/\/[^\s)>\]]+/g);
   addQuoteLines(spans, text);
   addDisableNextLine(spans, text);
+  addDisableBlocks(spans, text);
   const index = makeIgnoreIndex(spans);
   ignoreMemo = { text, spans, index };
   return { spans, index };
@@ -55,18 +60,34 @@ function addQuoteLines(spans: IgnoredSpan[], text: string): void {
   }
 }
 
+function parseRuleIds(raw: string | undefined): string[] {
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+function commentIsInsideGlobalIgnore(spans: IgnoredSpan[], start: number, end: number): boolean {
+  for (const span of spans) {
+    if (span.rules !== "all") continue;
+    if (start >= span.start && end <= span.end) return true;
+  }
+  return false;
+}
+
+function rulesFromIds(ids: string[]): IgnoredSpan["rules"] {
+  return ids.length === 0 ? "all" : new Set(ids.map((id) => id.toLowerCase()));
+}
+
 function addDisableNextLine(spans: IgnoredSpan[], text: string): void {
   DISABLE_NEXT.lastIndex = 0;
   let match: RegExpExecArray | null;
-  while ((match = reExec(DISABLE_NEXT, text)) !== null) {
-    const ids = match[1]
-      ? match[1]
-          .split(",")
-          .map((part) => part.trim())
-          .filter(Boolean)
-      : [];
-    const after = match.index + match[0].length;
-    const nl = text.indexOf("\n", after);
+  while ((match = DISABLE_NEXT.exec(text)) !== null) {
+    const commentEnd = match.index + match[0].length;
+    if (commentIsInsideGlobalIgnore(spans, match.index, commentEnd)) continue;
+    const ids = parseRuleIds(match[1]);
+    const nl = text.indexOf("\n", commentEnd);
     const nextStart = nl === -1 ? text.length : nl + 1;
     if (nextStart >= text.length) continue;
     const nextNl = text.indexOf("\n", nextStart);
@@ -74,13 +95,35 @@ function addDisableNextLine(spans: IgnoredSpan[], text: string): void {
     spans.push({
       start: nextStart,
       end: nextEnd,
-      rules: ids.length === 0 ? "all" : new Set(ids.map((id) => id.toLowerCase())),
+      rules: rulesFromIds(ids),
     });
   }
 }
 
-function reExec(re: RegExp, text: string): RegExpExecArray | null {
-  return re.exec(text);
+function addDisableBlocks(spans: IgnoredSpan[], text: string): void {
+  const enables: number[] = [];
+  ENABLE_BLOCK.lastIndex = 0;
+  let found: RegExpExecArray | null;
+  while ((found = ENABLE_BLOCK.exec(text)) !== null) {
+    const end = found.index + found[0].length;
+    if (commentIsInsideGlobalIgnore(spans, found.index, end)) continue;
+    enables.push(found.index);
+  }
+
+  DISABLE_BLOCK.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = DISABLE_BLOCK.exec(text)) !== null) {
+    const after = match.index + match[0].length;
+    if (commentIsInsideGlobalIgnore(spans, match.index, after)) continue;
+    const nextEnable = enables.find((index) => index >= after);
+    const end = nextEnable === undefined ? text.length : nextEnable;
+    if (end <= after) continue;
+    spans.push({
+      start: after,
+      end,
+      rules: rulesFromIds(parseRuleIds(match[1])),
+    });
+  }
 }
 
 export function spanIsIgnored(start: number, end: number, ruleId: string, spans: IgnoredSpan[]): boolean {

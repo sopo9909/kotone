@@ -99,6 +99,10 @@
             "collapse": {
               "type": "boolean",
               "description": "Report one finding for the whole density run (same sentence frame)"
+            },
+            "skipAround": {
+              "type": "string",
+              "description": "If this regex matches a window around a hit, drop that hit before applying min"
             }
           }
         },

@@ -164,7 +164,7 @@ npx -y kotone-cli --fix essay.txt
 echo '교육에 있어서 신뢰가 중요하다.' | npx -y kotone-cli --stdin
 ```
 
-Exit `1` when there is something to fix. Exit `2` for a missing file, empty input, broken encoding, a directory, size limits, a bad option, a broken `.kotonerc.json`, or an unknown rule id (even after other files were linted). `--max-file-size` is **bytes** (file `stat` / stdin Buffer). `--fix` prints to stdout and never overwrites. `--fix --dry-run` prints a diff of the would-be changes only. `--format json` is `--json`; on those errors stdout is `{"error":{"code","message"}}` (exit 2). `column` is 1-based Unicode code points (one emoji = 1); JSON also has `columnUtf16`/`endColumnUtf16` for editors. Disable with `--disable KT004` or `.kotonerc.json`. Unknown rc keys warn and continue; unknown rule ids suggest nearby ids and exit 2. Skip the next line with `<!-- kotone-disable-next-line -->`. Fenced/inline code, URLs, and `>` quotes are not linted. JSON keys: [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json). `--help` uses `examples/readme.txt`.
+Exit `1` when there is something to fix. Exit `2` for a missing file, empty input, broken encoding, a directory, size limits, a bad option, a broken `.kotonerc.json`, or an unknown rule id (even after other files were linted). `--max-file-size` is **bytes** (file `stat` / stdin Buffer). `--fix` prints to stdout and never overwrites. `--fix --dry-run` prints a diff of the would-be changes only. `--format json` is `--json`; on those errors stdout is `{"error":{"code","message"}}` (exit 2). `column` is 1-based Unicode code points (one emoji = 1); JSON also has `columnUtf16`/`endColumnUtf16` for editors. Disable with `--disable KT004` or `.kotonerc.json`. Unknown rc keys warn and continue; unknown rule ids suggest nearby ids and exit 2. Skip the next line with `<!-- kotone-disable-next-line -->`. Skip a region with `<!-- kotone-disable -->` … `<!-- kotone-enable -->` (optional rule ids). Fenced/inline code, URLs, and `>` quotes are not linted. JSON keys: [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json). `--help` uses `examples/readme.txt`.
 
 ### GitHub Actions
 
@@ -188,7 +188,7 @@ jobs:
         run: npx -y kotone-cli --fail-on error README.md "docs/**/*.md"
 ```
 
-`--fail-on error` lets warning-only drafts pass. Use `--fail-on warning` (the default) to fail on warnings too.
+`--fail-on error` lets warning-only drafts pass. Use `--fail-on warning` (the default) to fail on warnings too. Wrap catalog tables that quote error-level phrases with `<!-- kotone-disable -->` … `<!-- kotone-enable -->`, or put the phrases in inline code.
 
 ### pre-commit
 
@@ -366,7 +366,7 @@ CLI `--fix`, the web auto-correction pane, and MCP `fix=true` rewrite only rules
 
 ## False positives
 
-For legal, official, or news copy, `--style formal` (web toggle, MCP `style`) lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info. Official headers (`건과 관련하여`, `시설의 경우`), official `해당 내용에 변동`, and news causes (`폭우로 인해`) are hidden in formal, not shown as info. Default is general prose; genre is not detected automatically. Info-level calques (`에 대해`, `를 통해`) are often fine in speech. KT006 flags expository 그녀/그들 only; repetition alone is not enough, and past-narrative paragraphs are skipped. Missing a translation that repeats 그녀는 without those cues is the tradeoff for not recatching novels, and we keep it. KT034 bundles the same short sentence frame (「인생이란 그런 것이다. 사랑도 그런 것이다.」) as one info finding. Place-name lists are ignored; parallel `-적인` and adverb triples fire KT013. Report misses with the false-positive template.
+For legal, official, or news copy, `--style formal` (web toggle, MCP `style`) lowers KT001, KT002, KT014, KT015, KT016, and KT018 to info. Official headers (`건과 관련하여`, `시설의 경우`), official `해당 내용에 변동`, and news causes (`폭우로 인해`) are hidden in formal, not shown as info. Default is general prose; genre is not detected automatically. Info-level calques (`에 대해`, `를 통해`) are often fine in speech. KT006 flags expository 그녀/그들 only; repetition alone is not enough, and past-narrative paragraphs are skipped. Missing a translation that repeats 그녀는 without those cues is the tradeoff for not recatching novels, and we keep it. KT034 bundles the same short sentence frame (「인생이란 그런 것이다. 사랑도 그런 것이다.」) as one info finding. Place-name lists are ignored; parallel `-적인` and adverb triples fire KT013. KT039 skips distance/direction uses such as `서울로부터의 거리` (no `--fix` either). KT047 and KT049 fire only when the phrase repeats in the same document. Report misses with the false-positive template.
 
 ## Contributing
 

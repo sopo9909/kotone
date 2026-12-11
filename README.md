@@ -259,7 +259,7 @@ jobs:
         run: npx -y kotone-cli --fail-on error README.md "docs/**/*.md"
 ```
 
-`--fail-on error`는 경고만 있는 글을 통과시킵니다. 경고도 막으려면 `--fail-on warning`(기본값)을 쓰세요.
+`--fail-on error`는 경고만 있는 글을 통과시킵니다. 경고도 막으려면 `--fail-on warning`(기본값)을 쓰세요. 규칙 표처럼 예시 문구가 본문에 있으면 `<!-- kotone-disable -->` … `<!-- kotone-enable -->`로 감싸거나 인라인 코드로 쓰면 검사에서 빠집니다.
 
 ### pre-commit
 
@@ -284,7 +284,7 @@ repos:
 
 열 번호 `column`은 유니코드 코드포인트(1부터, 이모지 하나 = 1열)입니다. JSON에는 에디터 연동용 `columnUtf16`/`endColumnUtf16`(UTF-16 코드 유닛)과 `index`/`length`(UTF-16)도 있습니다.
 
-규칙 끄기: `--disable KT004` 또는 작업 디렉터리의 `.kotonerc.json` (`{ "disable": ["KT004"] }`). 없는 규칙 id(예: `KT999`)는 비슷한 id를 제안하고 종료 2입니다. 알 수 없는 rc 키는 경고만 내고 검사를 이어 갑니다. 깨진 `.kotonerc.json`은 파일 경로와 줄·열을 한국어로 알리고 종료 2입니다. 다음 한 줄을 건너뛰려면 `<!-- kotone-disable-next-line -->` 또는 `<!-- kotone-disable-next-line KT004 -->`. 마크다운 코드블록·인라인 코드·URL·인용문(`>`) 안은 검사하지 않습니다.
+규칙 끄기: `--disable KT004` 또는 작업 디렉터리의 `.kotonerc.json` (`{ "disable": ["KT004"] }`). 없는 규칙 id(예: `KT999`)는 비슷한 id를 제안하고 종료 2입니다. 알 수 없는 rc 키는 경고만 내고 검사를 이어 갑니다. 깨진 `.kotonerc.json`은 파일 경로와 줄·열을 한국어로 알리고 종료 2입니다. 다음 한 줄을 건너뛰려면 `<!-- kotone-disable-next-line -->` 또는 `<!-- kotone-disable-next-line KT004 -->`. 구간은 `<!-- kotone-disable -->` … `<!-- kotone-enable -->` (선택 규칙 id). 마크다운 코드블록·인라인 코드·URL·인용문(`>`) 안은 검사하지 않습니다.
 
 ### 소스에서 빌드 (기여)
 
@@ -431,6 +431,7 @@ GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run v
 
 ## 규칙 (v0.2)
 
+<!-- kotone-disable -->
 | id | 심각도 | 구분 | 설명 |
 | --- | --- | --- | --- |
 | KT001 | info | 번역투 | ‘에 대해/대한/대하여’ |
@@ -479,10 +480,11 @@ GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run v
 | KT044 | info | 번역투 | ‘위치하고 있다’ |
 | KT045 | info | 번역투 | ‘에 관한’ |
 | KT046 | info | 상투 | 문두 ‘따라서 우리는/그러므로 이는’ |
-| KT047 | info | 상투 | ‘무엇보다도’ |
+| KT047 | info | 상투 | ‘무엇보다도’ 반복 |
 | KT048 | warning | 상투 | ‘과언이 아니다/두말할 나위’ |
-| KT049 | info | 상투 | ‘다시 말해/다시 말하면’ |
+| KT049 | info | 상투 | ‘다시 말해/다시 말하면’ 반복 |
 | KT050 | info | 상투 | ‘우선적으로/최종적으로’ |
+<!-- kotone-enable -->
 
 규칙 파일: [`packages/core/rules/`](packages/core/rules/). 스키마: [`schema.json`](packages/core/rules/schema.json).
 
@@ -513,6 +515,8 @@ GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run v
 - ‘보여주고 있다’는 데이터 서술만 봅니다. 사진·화면은 통과합니다.
 - ‘분야에 걸쳐’만 보고, ‘수년에 걸쳐’·‘전국에 걸쳐’는 통과합니다.
 - 문두 ‘따라서 우리는’만 보고, ‘따라서 3이다’ 같은 짧은 추론은 통과합니다.
+- ‘~로부터의’는 거리·방향·위치처럼 출발점을 나타내는 쓰임은 통과합니다. `서울로부터의 거리`는 `--fix`도 건드리지 않습니다.
+- KT047·KT049는 한 글에서 같은 접속 구를 두 번 이상 쓸 때만 잡습니다. `무엇보다도 중요한`, `다시 말해서`처럼 한 번은 통과합니다.
 
 잘못 걸린 문장은 [거짓 양성 이슈](.github/ISSUE_TEMPLATE/false-positive.yml)로 보내 주세요.
 

@@ -1181,7 +1181,7 @@ export const ruleSources: RuleSource[] = [
     "category": "translationese",
     "severity": "info",
     "description": "‘~로부터의’ 번역투",
-    "reason": "from의 소유격 직역입니다. ‘고객의 요청’, ‘직원 제보’처럼 조사만 남기세요.",
+    "reason": "from의 소유격 직역입니다. ‘고객의 요청’, ‘직원 제보’처럼 조사만 남기세요. 거리·방향·위치처럼 출발점을 나타내는 쓰임은 제외합니다.",
     "suggestions": [
       "고객의 요청"
     ],
@@ -1193,7 +1193,8 @@ export const ruleSources: RuleSource[] = [
     "matcher": {
       "type": "regex",
       "pattern": "(?:으)?로부터의",
-      "flags": "g"
+      "flags": "g",
+      "skipAround": "(?:으)?로부터의\\s*(?:거리|방향|위치|시각|시간|쪽|방면|근방|인근)"
     },
     "examples": {
       "hit": [
@@ -1203,6 +1204,8 @@ export const ruleSources: RuleSource[] = [
       ],
       "miss": [
         "서울로부터 출발한다.",
+        "서울로부터의 거리",
+        "부산으로부터의 방향이다.",
         "그에게서 편지를 받았다.",
         "친구에게 소식을 전했다.",
         "고객의 요청을 반영했다.",
@@ -1461,24 +1464,24 @@ export const ruleSources: RuleSource[] = [
     "name": "mueotbodado",
     "category": "ai-style",
     "severity": "info",
-    "description": "‘무엇보다도’ 상투 접속",
-    "reason": "단락 머리에 ‘무엇보다도’를 붙이면 강조만 있고 내용이 비어 보입니다. 강조할 명제를 바로 쓰세요. ‘무엇보다 먼저’는 순서 표현이라 제외합니다.",
+    "description": "‘무엇보다도’ 상투 접속 반복",
+    "reason": "한 글에서 ‘무엇보다도’를 반복하면 강조만 있고 내용이 비어 보입니다. 한 번은 자연스러우니 잡지 않습니다. ‘무엇보다도 먼저’는 순서 표현이라 제외합니다.",
     "suggestions": [
       "안전이 우선이다",
       "시간이 부족하다",
       "신뢰가 필요하다"
     ],
     "matcher": {
-      "type": "regex",
+      "type": "density",
       "pattern": "무엇보다도",
       "flags": "g",
+      "min": 2,
       "skipAround": "무엇보다도 먼저"
     },
     "examples": {
       "hit": [
-        "무엇보다도 안전이 우선이다.",
-        "무엇보다도 시간이 부족하다.",
-        "무엇보다도 신뢰가 필요하다."
+        "무엇보다도 안전이 우선이다. 무엇보다도 시간이 부족하다.",
+        "무엇보다도 신뢰가 필요하다. 무엇보다도 속도가 핵심이다."
       ],
       "miss": [
         "무엇보다 먼저 손을 씻으세요.",
@@ -1487,6 +1490,7 @@ export const ruleSources: RuleSource[] = [
         "안전이 우선이다.",
         "시간이 부족하다.",
         "무엇보다도 먼저 확인한다.",
+        "무엇보다도 중요한 결정이다.",
         "역 앞 괜찮지?"
       ]
     }
@@ -1530,23 +1534,23 @@ export const ruleSources: RuleSource[] = [
     "name": "dasi-malhae",
     "category": "ai-style",
     "severity": "info",
-    "description": "‘다시 말해/다시 말하면’ 군더더기",
-    "reason": "in other words를 옮기며 같은 말을 한 번 더 여는 투입니다. 바꿔 쓸 문장만 남기거나 ‘즉’ 한 음절로 줄이세요.",
+    "description": "‘다시 말해/다시 말하면’ 군더더기 반복",
+    "reason": "한 글에서 ‘다시 말해/다시 말하면’을 반복하면 in other words를 옮긴 군더더기로 읽힙니다. 한 번은 사람 글에서도 흔하니 잡지 않습니다.",
     "suggestions": [
       "예산이 부족하다",
       "일정이 밀렸다",
       "실험이 남았다"
     ],
     "matcher": {
-      "type": "regex",
+      "type": "density",
       "pattern": "다시 말해(?:서)?|다시 말하면",
-      "flags": "g"
+      "flags": "g",
+      "min": 2
     },
     "examples": {
       "hit": [
-        "다시 말해 예산이 부족하다.",
-        "다시 말해서 일정이 밀렸다.",
-        "다시 말하면 실험이 남았다."
+        "다시 말해 예산이 부족하다. 다시 말하면 실험이 남았다.",
+        "다시 말해서 일정이 밀렸다. 다시 말해 사람이 부족하다."
       ],
       "miss": [
         "다시 말했다.",
@@ -1555,6 +1559,8 @@ export const ruleSources: RuleSource[] = [
         "예산이 부족하다.",
         "다시 가서 말했다.",
         "한 말로 정리했다.",
+        "다시 말해서 이해가 됐다.",
+        "다시 말해 예산을 늘린다.",
         "응 좋아. 그럼 여섯 시에 보자."
       ]
     }

@@ -180,4 +180,14 @@ describe("runCli", () => {
     expect(read().stderr).toMatch(/알 수 없는 옵션입니다: --nope/);
     expect(read().stderr).toMatch(/--help/);
   });
+
+  it("README GitHub Action example exits 0", async () => {
+    const { io, read } = mockIo();
+    const code = await runCli(
+      ["node", "kotone", "--fail-on", "error", "README.md", "docs/**/*.md"],
+      io,
+    );
+    expect(read().stderr).toBe("");
+    expect(code).toBe(0);
+  });
 });

@@ -52,11 +52,17 @@ export function lint(text: string, options: LintOptions = {}): LintResult {
   const { index: ignored } = ignoreIndexFor(source);
   const hits: Array<{ rule: RuleSource; text: string; index: number }> = [];
   for (const rule of selectedRules(options)) {
+    let visible: Array<{ text: string; index: number }> = [];
     for (const match of runMatcher(source, rule.matcher, { style: options.style })) {
       const end = match.index + match.text.length;
       if (indexIgnoresSpan(ignored, match.index, end, rule.id)) continue;
-      hits.push({ rule, text: match.text, index: match.index });
+      visible.push({ text: match.text, index: match.index });
     }
+    if (rule.matcher.type === "density") {
+      if (visible.length < rule.matcher.min) continue;
+      if (rule.matcher.collapse) visible = visible.slice(0, 1);
+    }
+    for (const match of visible) hits.push({ rule, ...match });
   }
   const locations = locationsForSpans(
     source,

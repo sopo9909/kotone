@@ -76,6 +76,9 @@ const HELP = `kotone — 자연스러운 한국어 글쓰기 도구
 인라인 무시:
   <!-- kotone-disable-next-line -->
   <!-- kotone-disable-next-line KT004 -->
+  <!-- kotone-disable -->
+  <!-- kotone-enable -->
+  <!-- kotone-disable KT004 -->
 
 종료 코드:
   0  고칠 문장이 없거나 fail-on 미만

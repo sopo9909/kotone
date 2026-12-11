@@ -48,6 +48,12 @@ describe("autofix span positions", () => {
     expect(fixed.applied).toBe(2);
   });
 
+  it("does not auto-fix 서울로부터의 거리", () => {
+    const text = "서울로부터의 거리를 쟀다.";
+    expect(lint(text, { only: ["KT039"] }).findings).toEqual([]);
+    expect(applyFixes(text).text).toBe(text);
+  });
+
   it("does not auto-apply a replace rule with more than one suggestion", () => {
     const text = "고객으로부터의 요청이다.";
     const result = lint(text, { only: ["KT039"] });
