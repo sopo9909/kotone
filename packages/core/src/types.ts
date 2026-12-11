@@ -11,7 +11,14 @@ export type Matcher =
       skipAroundFormal?: string;
       requireAround?: string;
     }
-  | { type: "density"; pattern: string; flags?: string; min: number; collapse?: boolean }
+  | {
+      type: "density";
+      pattern: string;
+      flags?: string;
+      min: number;
+      collapse?: boolean;
+      skipAround?: string;
+    }
   | {
       type: "paragraph-density";
       pattern: string;

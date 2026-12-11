@@ -201,6 +201,31 @@ test.describe("kotone web demo", () => {
     });
   });
 
+  for (const width of [320, 375, 435] as const) {
+    test(`auto-fix copy and layout hold at ${width}px`, async ({ page, context }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto("/");
+      await waitForFindings(page);
+      await page.getByRole("tab", { name: "교정 전후" }).click();
+      await expect(page.locator("#auto-fix-result")).toBeVisible();
+      await expect(page.getByRole("button", { name: "자동 교정 결과 복사" })).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+      );
+      expect(overflow, `horizontal overflow at ${width}px`).toBe(false);
+      await page.getByRole("button", { name: "자동 교정 결과 복사" }).click();
+      await expect(page.locator("#live")).toContainText("자동 교정");
+      const clip = await page.evaluate(() => navigator.clipboard.readText());
+      expect(clip.length).toBeGreaterThan(10);
+      expect(clip).not.toMatch(/되어지/);
+      mkdirSync("artifacts", { recursive: true });
+      const dest = `artifacts/web-autofix-${width}.png`;
+      await page.screenshot({ path: dest, fullPage: true });
+      saveShot(dest, `/opt/cursor/artifacts/web-autofix-${width}.png`);
+    });
+  }
+
   test("bare prompt switch copies revised-text-only hint", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.setViewportSize({ width: 1280, height: 800 });

@@ -101,7 +101,7 @@ const runningDirect =
 if (runningDirect) {
   const failures = scanRepo();
   const rules = readdirSync(join(root, "packages/core/rules")).filter((name) => /^KT\d{3}-.+\.json$/.test(name));
-  if (rules.length < 30) failures.push(`expected >= 30 rules, got ${rules.length}`);
+  if (rules.length < 45) failures.push(`expected >= 45 rules, got ${rules.length}`);
   if (failures.length) {
     console.error(failures.join("\n"));
     process.exit(1);

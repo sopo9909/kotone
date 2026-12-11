@@ -1,0 +1,44 @@
+{
+  "$schema": "./schema.json",
+  "id": "KT050",
+  "name": "ujeonjeogeuro",
+  "category": "ai-style",
+  "severity": "info",
+  "description": "‘우선적으로/최종적으로’ 충전 부사",
+  "reason": "primarily / finally를 옮긴 충전 부사입니다. ‘먼저’, ‘마지막에’처럼 짧은 말을 쓰세요. 일상적인 ‘우선’, ‘최종 결과’는 잡지 않습니다.",
+  "suggestions": [
+    "먼저 검토한다",
+    "마지막에 실험을 마쳤다",
+    "우선 예산을 확보했다"
+  ],
+  "matcher": {
+    "type": "any",
+    "matchers": [
+      {
+        "type": "regex",
+        "pattern": "우선적으로",
+        "flags": "g"
+      },
+      {
+        "type": "sentence-start",
+        "pattern": "최종적으로"
+      }
+    ]
+  },
+  "examples": {
+    "hit": [
+      "우선적으로 검토한다.",
+      "최종적으로 실험을 마쳤다.",
+      "우선적으로 예산을 확보했다."
+    ],
+    "miss": [
+      "우선 검토한다.",
+      "최종 결과를 본다.",
+      "결론적으로 실험은 성공했다.",
+      "먼저 검토한다.",
+      "실험을 마쳤다.",
+      "우선순위가 높다.",
+      "다음에 또 갈래."
+    ]
+  }
+}

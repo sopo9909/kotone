@@ -106,7 +106,7 @@ describe("CLI --fix and --dry-run", () => {
     expect(readFileSync(file, "utf8")).toBe(original);
   });
 
-  it("prints the would-be fix on --dry-run and leaves the file", async () => {
+  it("prints only a diff on --fix --dry-run and leaves the file", async () => {
     const dir = tempDir();
     const file = join(dir, "draft.txt");
     const original = "기록이 되어지는 경우가 있습니다.\n";
@@ -114,9 +114,19 @@ describe("CLI --fix and --dry-run", () => {
     const { io, read } = mockIo();
     const code = await runCli(["node", "kotone", "--fix", "--dry-run", file], io);
     expect(code).toBe(0);
-    expect(read().stdout).toBe("기록이 되는 경우가 있습니다.\n");
-    expect(read().stderr).toMatch(/원본/);
+    expect(read().stdout).toMatch(/^--- /);
+    expect(read().stdout).toContain("-기록이 되어지는 경우가 있습니다.");
+    expect(read().stdout).toContain("+기록이 되는 경우가 있습니다.");
+    expect(read().stdout).not.toMatch(/^기록이 되는/);
+    expect(read().stderr).not.toMatch(/원본/);
     expect(readFileSync(file, "utf8")).toBe(original);
+  });
+
+  it("prints empty stdout when --fix --dry-run has nothing to change", async () => {
+    const { io, read } = mockIo("오늘은 비가 온다.\n");
+    const code = await runCli(["node", "kotone", "--fix", "--dry-run", "--stdin"], io);
+    expect(code).toBe(0);
+    expect(read().stdout).toBe("");
   });
 });
 

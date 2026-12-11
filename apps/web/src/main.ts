@@ -217,14 +217,16 @@ function renderDiff(result: ReturnType<typeof lintDraft>) {
     diff.textContent = "긴 글은 교정 전후 전체를 그리지 않습니다. 목록에서 위치를 확인하세요.";
     return;
   }
-  const canned = samples[sampleKey]?.after;
-  const fixed = canned ? null : applyFixes(result.text, result.findings, { style: formal() ? "formal" : "default" });
-  const after = canned ?? fixed?.text ?? result.text;
+  const fixed = applyFixes(result.text, result.findings, { style: formal() ? "formal" : "default" });
+  const after = fixed.text;
   const noteParts: string[] = [];
-  if (!canned && result.findings.length > 0) {
+  if (result.findings.length > 0) {
     noteParts.push("자동 치환이 있는 규칙만 고쳤습니다. 나머지는 제안 카드의 대안을 참고하세요.");
   }
-  if (fixed?.warning) noteParts.push(fixed.warning);
+  if (fixed.applied === 0 && result.findings.length > 0) {
+    noteParts.push("이 글에는 자동으로 바꿀 구가 없습니다.");
+  }
+  if (fixed.warning) noteParts.push(fixed.warning);
   const note = noteParts.length ? `<p class="hint">${noteParts.join(" ")}</p>` : "";
   diff.replaceChildren();
   diff.insertAdjacentHTML(
@@ -235,12 +237,25 @@ function renderDiff(result: ReturnType<typeof lintDraft>) {
         <div class="before${result.findings.length ? " dirty" : ""}">${escapeHtml(result.text)}</div>
       </div>
       <div class="diff-col">
-        <h3>고친 뒤</h3>
-        <div class="after">${escapeHtml(after)}</div>
+        <h3>
+          자동 교정
+          <button type="button" id="copy-fixed" aria-label="자동 교정 결과 복사">복사</button>
+        </h3>
+        <div class="after" id="auto-fix-result">${escapeHtml(after)}</div>
         ${note}
       </div>
     </div>`,
   );
+  const copyFixed = diff.querySelector<HTMLButtonElement>("#copy-fixed");
+  copyFixed?.addEventListener("click", async () => {
+    const text = document.querySelector("#auto-fix-result")?.textContent ?? "";
+    try {
+      await navigator.clipboard.writeText(text);
+      live.textContent = "자동 교정 결과를 클립보드에 복사했습니다.";
+    } catch {
+      live.textContent = "복사에 실패했습니다. 교정 결과를 직접 선택해 복사하세요.";
+    }
+  });
 }
 
 function escapeHtml(value: string): string {

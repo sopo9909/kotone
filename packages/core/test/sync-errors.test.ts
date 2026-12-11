@@ -25,6 +25,6 @@ describe("rules:sync collects errors", () => {
     const blob = problems.join("\n");
     expect(blob).toMatch(/overlap/i);
     expect(blob).toMatch(/ReDoS|nested quantifier/i);
-    expect(blob).toMatch(/expected >= 30 rules/);
+    expect(blob).toMatch(/expected >= 45 rules/);
   });
 });

@@ -60,7 +60,7 @@ describe("runCli", () => {
     const { io, read } = mockIo();
     const code = await runCli(["node", "kotone", "--version"], io);
     expect(code).toBe(0);
-    expect(read().stdout).toMatch(/0\.1\.0/);
+    expect(read().stdout).toMatch(/0\.2\.0/);
   });
 
   it("lints a file and exits 1 when warnings exist", async () => {
@@ -179,5 +179,15 @@ describe("runCli", () => {
     expect(code).toBe(2);
     expect(read().stderr).toMatch(/알 수 없는 옵션입니다: --nope/);
     expect(read().stderr).toMatch(/--help/);
+  });
+
+  it("README GitHub Action example exits 0", async () => {
+    const { io, read } = mockIo();
+    const code = await runCli(
+      ["node", "kotone", "--fail-on", "error", "README.md", "docs/**/*.md"],
+      io,
+    );
+    expect(read().stderr).toBe("");
+    expect(code).toBe(0);
   });
 });

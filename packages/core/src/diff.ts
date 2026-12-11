@@ -188,6 +188,29 @@ export function fixHunks(before: string, after: string): FixHunk[] {
   return compactFixHunks(lineHunks(before, after));
 }
 
+/** Unified-ish text diff for CLI `--fix --dry-run`. Empty when nothing changed. */
+export function formatFixDiff(filename: string, original: string, next: string): string {
+  if (original === next) return "";
+  const hunks = fixHunks(original, next);
+  const lines = [`--- ${filename}`, `+++ ${filename}`];
+  const emit = (prefix: string, block: string) => {
+    if (block === "") return;
+    for (const line of block.split("\n")) lines.push(`${prefix}${line}`);
+  };
+  if (hunks.length === 0) {
+    lines.push("@@ 1줄 @@");
+    emit("-", original.endsWith("\n") ? original.slice(0, -1) : original);
+    emit("+", next.endsWith("\n") ? next.slice(0, -1) : next);
+    return `${lines.join("\n")}\n`;
+  }
+  for (const hunk of hunks) {
+    lines.push(`@@ ${hunk.line}줄 @@`);
+    emit("-", hunk.before);
+    emit("+", hunk.after);
+  }
+  return `${lines.join("\n")}\n`;
+}
+
 /** Prefer compact diff hunks; fall back to full text when the diff payload is not smaller. */
 export function chooseFixPayload(original: string, next: string, requested: FixReturn): ChosenFixPayload {
   if (requested !== "diff") {

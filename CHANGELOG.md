@@ -4,14 +4,29 @@
 
 ## [Unreleased]
 
-### Fixed
+## [0.2.0] — 2026-12-11
 
-- 웹 데모 하이라이트에서 겹치는 규칙(자소서 샘플 KT014 `에 의해 계획이 되어`와 KT005 `되어졌`)이 원문 `되어`를 두 번 그리던 문제. 좁은 폭에서 ‘되어 되어졌고’처럼 보이던 표시를 원문 한 번으로 맞춤
+소스 버전 `0.2.0`. npm 배포와 태그 `v0.2.0`은 호영님이 합니다. registry latest는 당분간 `0.1.0`입니다.
+
+### Added
+
+- 규칙 12개 추가(KT039부터 KT050). 카탈로그 50개. 각 규칙에 이유·대안·hit/miss(오탐 줄이려 miss를 넉넉히)
+- CLI `--fix --dry-run`은 바뀐 구간의 diff만 표준출력
+- README 한·영에 GitHub Actions·pre-commit 워크플로 예
+- `<!-- kotone-disable -->` / `<!-- kotone-enable -->` 구간 무시 (선택 규칙 id). CI가 README Action 예(`--fail-on error README.md "docs/**/*.md"`) 종료 0을 검사 (#18)
+- 웹 데모 자동 교정 결과와 복사 버튼. 320/375/435px 레이아웃 검사
 
 ### Changed
 
-- README·패키지 README·docs에서 npm 설치(`npx -y kotone-cli` / `npx -y kotone-mcp`)를 기본으로. 404·배포 후 경고 삭제. npm version 배지. `bin`을 `dist/bin.js`로 (`npm pkg fix`)
-- CI에 배포된 패키지 `npx` 스모크(실패해도 빌드를 막지 않음)
+- `--fix`는 대안이 하나이고 안전한 규칙만 적용 (KT004·KT005 활용, KT039 `로부터의`→`의`, KT044 `위치하고 있`→`있`)
+- 패키지 버전 0.2.0 (`kotone-core` / `kotone-cli` / `kotone-mcp` / `kotone-web`)
+
+### Fixed
+
+- 웹 데모 하이라이트에서 겹치는 규칙(자소서 샘플 KT014 `에 의해 계획이 되어`와 KT005 `되어졌`)이 원문 `되어`를 두 번 그리던 문제. 좁은 폭에서 ‘되어 되어졌고’처럼 보이던 표시를 원문 한 번으로 맞춤 (#16)
+- README 규칙 표의 예시 문구가 `--fail-on error`를 깨던 문제 (#18)
+- KT039: 거리·방향 등 자연스러운 ‘로부터의’는 제외. `서울로부터의 거리`는 자동 수정도 하지 않음 (#19)
+- KT047·KT049: 한 글에서 두 번 이상일 때만 표시. `무엇보다도 중요한`, `다시 말해서` 한 번은 통과 (#19)
 
 ## [0.1.0] — 2026-12-09
 
@@ -100,5 +115,6 @@ v0.1 범위: 규칙 기반 한국어 린터. CLI·정적 웹 데모·MCP, 규칙
 - KT008에 단독 ‘혁신적인’. 블로그 데모 AFTER가 중요한 것·콘텐츠·서비스·혁신·지속 주장을 유지 (#2)
 - 드물게 걸리던 KT006·007·011·013·015·016·018·022·024를 coverage 예시로 확인 (#2)
 
-[unreleased]: https://github.com/sopo9909/kotone/compare/v0.1.0...HEAD
+[unreleased]: https://github.com/sopo9909/kotone/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/sopo9909/kotone/releases/tag/v0.2.0
 [0.1.0]: https://github.com/sopo9909/kotone/releases/tag/v0.1.0

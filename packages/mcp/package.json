@@ -1,6 +1,6 @@
 {
   "name": "kotone-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server that exposes the kotone Korean writing linter to Claude, Cursor, and other clients",
   "type": "module",
   "license": "MIT",
@@ -45,7 +45,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "kotone-core": "^0.1.0",
+    "kotone-core": "^0.2.0",
     "@modelcontextprotocol/sdk": "^1.22.0"
   },
   "engines": {

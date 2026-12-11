@@ -48,8 +48,8 @@ const rules = readdirSync(ruleDir)
   .map((name) => JSON.parse(readFileSync(join(ruleDir, name), "utf8")))
   .sort((a, b) => a.id.localeCompare(b.id));
 
-if (rules.length < 30) {
-  console.error(`expected >= 30 rules, got ${rules.length}`);
+if (rules.length < 45) {
+  console.error(`expected >= 45 rules, got ${rules.length}`);
   process.exit(1);
 }
 

@@ -10,7 +10,8 @@ describe("rule catalog", () => {
   const rules = listRules();
 
   it("ships at least 30 rules with unique ids", () => {
-    expect(rules.length).toBeGreaterThanOrEqual(30);
+    expect(rules.length).toBeGreaterThanOrEqual(45);
+    expect(rules.length).toBeLessThanOrEqual(55);
     const ids = rules.map((rule) => rule.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -27,6 +28,9 @@ describe("rule catalog", () => {
     for (const rule of rules) {
       expect(rule.examples.hit.length).toBeGreaterThanOrEqual(2);
       expect(rule.examples.miss.length).toBeGreaterThanOrEqual(2);
+      if (Number(rule.id.slice(2)) >= 39 && Number(rule.id.slice(2)) <= 50) {
+        expect(rule.examples.miss.length, `${rule.id} miss`).toBeGreaterThanOrEqual(6);
+      }
       expect(rule.suggestions.length).toBeGreaterThanOrEqual(1);
       expect(rule.reason.length).toBeGreaterThan(10);
     }

@@ -2,7 +2,7 @@
 
 설치 없이 ChatGPT·Gemini·Claude에 붙여 넣어 한국어 글을 다듬는 안내문입니다. 목표는 **자연스러운 한국어 글쓰기**입니다.
 
-규칙 목록(KT001–KT038)의 사람 말 요약은 `scripts/generate-prompts.mjs`가 생성합니다. 규칙 JSON이 바뀌면 같은 명령을 다시 돌리세요. CI는 `--check`로 생성물이 최신인지 봅니다.
+규칙 목록(KT001–KT050)의 사람 말 요약은 `scripts/generate-prompts.mjs`가 생성합니다. 규칙 JSON이 바뀌면 같은 명령을 다시 돌리세요. CI는 `--check`로 생성물이 최신인지 봅니다.
 
 ## 쓰는 법
 

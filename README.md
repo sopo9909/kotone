@@ -4,7 +4,7 @@
 [![npm](https://img.shields.io/npm/v/kotone-cli.svg)](https://www.npmjs.com/package/kotone-cli)
 [![license](https://img.shields.io/badge/license-MIT-b33a2b)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18.18-3f5d4e)](package.json)
-[![rules](https://img.shields.io/badge/rules-38-1c1714)](packages/core/rules)
+[![rules](https://img.shields.io/badge/rules-50-1c1714)](packages/core/rules)
 
 **자연스러운 한국어 글쓰기 도구.** 번역투와 어색한 문장을 찾아 읽히는 글로 다듬습니다.
 
@@ -40,7 +40,7 @@
 </tr>
 </table>
 
-`--fix`는 안전한 치환만 적용합니다 (KT004·KT005). 원본 파일은 바꾸지 않고 표준출력만 합니다.
+`--fix`는 대안이 하나인 안전한 치환만 적용합니다 (KT004·KT005 활용, KT039, KT044). 원본 파일은 바꾸지 않고 표준출력만 합니다. `--fix --dry-run`은 바뀐 구간의 diff만 출력합니다.
 
 실제 `--fix` 출력:
 
@@ -60,11 +60,13 @@
 - [30초 안에 시작](#30초-안에-시작)
 - [무료 프롬프트 팩](#무료-프롬프트-팩)
 - [설치](#설치)
+- [GitHub Actions](#github-actions)
+- [pre-commit](#pre-commit)
 - [CLI 출력](#cli-출력)
 - [기능](#기능)
 - [정확도](#정확도-소규모)
 - [성능](#성능)
-- [규칙](#규칙-v01)
+- [규칙](#규칙-v02)
 - [한계](#한계-거짓-양성)
 - [기여](#기여)
 
@@ -233,13 +235,56 @@ npx -y kotone-cli --fix 파일.txt
 echo '교육에 있어서 신뢰가 중요하다.' | npx -y kotone-cli --stdin
 ```
 
-종료 코드: 고칠 문장이 있으면 `1`. 파일 없음·빈 입력·인코딩·디렉터리·크기 한도·잘못된 옵션·깨진 `.kotonerc.json`·없는 규칙 id는 `2` (다른 파일을 검사한 뒤에도 2). `--fix`는 표준출력만 하고 원본은 그대로 둡니다.
+종료 코드: 고칠 문장이 있으면 `1`. 파일 없음·빈 입력·인코딩·디렉터리·크기 한도·잘못된 옵션·깨진 `.kotonerc.json`·없는 규칙 id는 `2` (다른 파일을 검사한 뒤에도 2). `--fix`는 표준출력만 하고 원본은 그대로 둡니다. `--fix --dry-run`은 바뀐 구간의 diff만 표준출력합니다.
+
+### GitHub Actions
+
+PR과 `master` 푸시에서 한국어 산문을 검사하는 워크플로 예입니다. 패키지 이름은 `kotone-cli`입니다 (`npx`에 `kotone`만 쓰면 다른 프로젝트입니다).
+
+```yaml
+name: kotone
+on:
+  pull_request:
+  push:
+    branches: [master, main]
+jobs:
+  kotone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Lint Korean prose
+        run: npx -y kotone-cli --fail-on error README.md "docs/**/*.md"
+```
+
+`--fail-on error`는 경고만 있는 글을 통과시킵니다. 경고도 막으려면 `--fail-on warning`(기본값)을 쓰세요. 규칙 표처럼 예시 문구가 본문에 있으면 `<!-- kotone-disable -->` … `<!-- kotone-enable -->`로 감싸거나 인라인 코드로 쓰면 검사에서 빠집니다.
+
+### pre-commit
+
+[pre-commit](https://pre-commit.com/) 훅 예입니다. Node가 있는 환경에서 `kotone-cli`의 bin `kotone`을 실행합니다.
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: local
+    hooks:
+      - id: kotone
+        name: kotone
+        language: node
+        additional_dependencies: ["kotone-cli"]
+        entry: kotone --fail-on error
+        pass_filenames: true
+        types: [text]
+        files: '\.(md|txt)$'
+```
 
 `--format json`에서 위 오류는 종료 코드 2를 유지하고 stdout에 `{"error":{"code":"...","message":"한국어 설명"}}`을 냅니다. 성공 리포트와 오류 봉투는 [`packages/core/json-report.schema.json`](packages/core/json-report.schema.json) `oneOf`입니다.
 
 열 번호 `column`은 유니코드 코드포인트(1부터, 이모지 하나 = 1열)입니다. JSON에는 에디터 연동용 `columnUtf16`/`endColumnUtf16`(UTF-16 코드 유닛)과 `index`/`length`(UTF-16)도 있습니다.
 
-규칙 끄기: `--disable KT004` 또는 작업 디렉터리의 `.kotonerc.json` (`{ "disable": ["KT004"] }`). 없는 규칙 id(예: `KT999`)는 비슷한 id를 제안하고 종료 2입니다. 알 수 없는 rc 키는 경고만 내고 검사를 이어 갑니다. 깨진 `.kotonerc.json`은 파일 경로와 줄·열을 한국어로 알리고 종료 2입니다. 다음 한 줄을 건너뛰려면 `<!-- kotone-disable-next-line -->` 또는 `<!-- kotone-disable-next-line KT004 -->`. 마크다운 코드블록·인라인 코드·URL·인용문(`>`) 안은 검사하지 않습니다.
+규칙 끄기: `--disable KT004` 또는 작업 디렉터리의 `.kotonerc.json` (`{ "disable": ["KT004"] }`). 없는 규칙 id(예: `KT999`)는 비슷한 id를 제안하고 종료 2입니다. 알 수 없는 rc 키는 경고만 내고 검사를 이어 갑니다. 깨진 `.kotonerc.json`은 파일 경로와 줄·열을 한국어로 알리고 종료 2입니다. 다음 한 줄을 건너뛰려면 `<!-- kotone-disable-next-line -->` 또는 `<!-- kotone-disable-next-line KT004 -->`. 구간은 `<!-- kotone-disable -->` … `<!-- kotone-enable -->` (선택 규칙 id). 마크다운 코드블록·인라인 코드·URL·인용문(`>`) 안은 검사하지 않습니다.
 
 ### 소스에서 빌드 (기여)
 
@@ -384,8 +429,9 @@ GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run v
 
 큰 파일은 CLI `--max-file-size`(기본 12,582,912 **바이트**, 파일 `stat` 크기·stdin Buffer 길이, 약 12MB)와 `--max-files`(기본 4000)에서 종료 코드 2입니다. MCP `lint_korean_text`는 **1,500,000 UTF-16 코드 유닛**(JavaScript `String.length`. 유니코드 코드포인트가 아님. 이모지 한 글자는 종종 2)을 넘으면 `isError`이고, findings는 기본 200건(`limit`/`offset`). 웹 데모는 긴 글에 디바운스와 Worker를 씁니다.
 
-## 규칙 (v0.1)
+## 규칙 (v0.2)
 
+<!-- kotone-disable -->
 | id | 심각도 | 구분 | 설명 |
 | --- | --- | --- | --- |
 | KT001 | info | 번역투 | ‘에 대해/대한/대하여’ |
@@ -426,17 +472,32 @@ GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run v
 | KT036 | warning | 상투 | ‘주저하지 마시고’ |
 | KT037 | info | 상투 | 한 문단 ‘그것은/이것은’ 반복 |
 | KT038 | warning | 상투 | ‘상기한 바와 같이/사료됩니다’ |
+| KT039 | info | 번역투 | ‘~로부터의’ |
+| KT040 | info | 번역투 | ‘의미를 가지다’류 |
+| KT041 | info | 번역투 | ‘개선이 이루어지다’류 |
+| KT042 | info | 번역투 | ‘보여주고 있다’ |
+| KT043 | info | 번역투 | ‘분야에 걸쳐’ |
+| KT044 | info | 번역투 | ‘위치하고 있다’ |
+| KT045 | info | 번역투 | ‘에 관한’ |
+| KT046 | info | 상투 | 문두 ‘따라서 우리는/그러므로 이는’ |
+| KT047 | info | 상투 | ‘무엇보다도’ 반복 |
+| KT048 | warning | 상투 | ‘과언이 아니다/두말할 나위’ |
+| KT049 | info | 상투 | ‘다시 말해/다시 말하면’ 반복 |
+| KT050 | info | 상투 | ‘우선적으로/최종적으로’ |
+<!-- kotone-enable -->
 
 규칙 파일: [`packages/core/rules/`](packages/core/rules/). 스키마: [`schema.json`](packages/core/rules/schema.json).
 
 ### 자동 치환 (`--fix`)
 
-웹의 교정 전후와 CLI `--fix`, MCP `fix=true`가 **실제로 고치는** 규칙은 아래뿐입니다. KT005를 KT004보다 먼저 적용하고, 본문이 더 이상 바뀌지 않을 때까지 반복합니다(최대 5회, 넘으면 멈추고 경고). 확신이 없으면 제안만 하고 본문은 그대로 둡니다.
+웹의 자동 교정과 CLI `--fix`, MCP `fix=true`가 **실제로 고치는** 규칙은 아래뿐입니다. 대안이 하나이고 기계적으로 안전한 규칙만 적용합니다. KT005를 KT004보다 먼저 적용하고, 본문이 더 이상 바뀌지 않을 때까지 반복합니다(최대 5회, 넘으면 멈추고 경고). `--fix --dry-run`은 바뀐 구간의 diff만 출력합니다.
 
 | id | 치환 | 제안만 |
 | --- | --- | --- |
 | KT004 | 규칙 활용 (`신청하는 것이 가능하다` → `신청할 수 있다`) | ㄷ·ㅂ·ㅅ·르·ㅎ 불규칙, 관형사형 `다른 것이 가능하다` |
 | KT005 | `되어지다` → `되다` 활용 | — |
+| KT039 | `로부터의` → `의` | — |
+| KT044 | `위치하고 있` → `있` | — |
 
 ## 한계 (거짓 양성)
 
@@ -449,6 +510,13 @@ GIF는 위 블록과 같은 전체 9건입니다. 다시 만들려면 `npm run v
 - 지명·과일 나열(`서울, 부산, 대구`)은 잡지 않고, `~적인`·부사 세 개 나열만 잡습니다.
 - ‘임무를 수행하다’는 관용이라 제외했습니다.
 - 학술 문체의 ‘-적’은 밀도 규칙(KT007)만 봅니다.
+- ‘의미를 가지다’는 추상 명사만 봅니다. ‘가방을 가졌다’는 통과합니다.
+- ‘이루어지다’는 개선·변화 등만 봅니다. 결혼·합의·꿈은 통과합니다.
+- ‘보여주고 있다’는 데이터 서술만 봅니다. 사진·화면은 통과합니다.
+- ‘분야에 걸쳐’만 보고, ‘수년에 걸쳐’·‘전국에 걸쳐’는 통과합니다.
+- 문두 ‘따라서 우리는’만 보고, ‘따라서 3이다’ 같은 짧은 추론은 통과합니다.
+- ‘~로부터의’는 거리·방향·위치처럼 출발점을 나타내는 쓰임은 통과합니다. `서울로부터의 거리`는 `--fix`도 건드리지 않습니다.
+- KT047·KT049는 한 글에서 같은 접속 구를 두 번 이상 쓸 때만 잡습니다. `무엇보다도 중요한`, `다시 말해서`처럼 한 번은 통과합니다.
 
 잘못 걸린 문장은 [거짓 양성 이슈](.github/ISSUE_TEMPLATE/false-positive.yml)로 보내 주세요.
 

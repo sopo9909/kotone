@@ -28,6 +28,7 @@ npm 조직 `kotone`은 이미 다른 사람이 쓰고 있어 `@kotone` 스코프
 - [x] **Pages 활성화** — 완료 2026-12-09. Settings `build_type=workflow`, [https://sopo9909.github.io/kotone/](https://sopo9909.github.io/kotone/). 워크플로 이름은 GitHub Pages, `if: false` 없음, `push`(master · `apps/web`·`packages/core`)와 `workflow_dispatch`.
 - [x] **npm 이름 확인·배포** — 완료 2026-12-09. `kotone-core` → `kotone-mcp` → `kotone-cli` 0.1.0. 2FA. CI는 publish 하지 않음.
 - [ ] **태그·릴리스 노트** — 호영님 확인 후. 수동 `v0.1.0` 태그와 GitHub Release. 에이전트는 태그를 만들지 않음.
+- [ ] **0.2.0 npm 배포** — 소스 버전은 0.2.0. registry latest는 0.1.0. `kotone-core` → `kotone-mcp` → `kotone-cli` 순으로 호영님이 배포. 에이전트는 publish/tag 하지 않음.
 - [x] **CHANGELOG `[0.1.0]` 비교 링크** — 문서에 `https://github.com/sopo9909/kotone/releases/tag/v0.1.0` 추가. 태그는 머지 후 호영님이 만듦.
 - [ ] **데모 GIF** — 호영님 확인 후. README 첫 화면은 전후 표가 있고 GIF는 아직 없음. 짧은 CLI/웹 GIF를 `assets/`에 둘지 결정.
 - [x] **tarball LICENSE·키워드** — 완료. 패키지 `files`에 LICENSE. CI `pack-install`이 로컬 설치를 검사. 2026-12-09 npm에 올라감.

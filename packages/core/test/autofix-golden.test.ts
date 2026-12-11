@@ -20,6 +20,8 @@ const GOLDEN: Array<{ text: string; after: string }> = [
   { text: "되어지는 것이 가능하다.", after: "될 수 있다." },
   { text: "기록이 되어지는 것이 가능합니다.", after: "기록이 될 수 있습니다." },
   { text: "문제가 되어지고 개선하는 것이 가능하다.", after: "문제가 되고 개선할 수 있다." },
+  { text: "고객으로부터의 요청이다.", after: "고객의 요청이다." },
+  { text: "본사는 서울에 위치하고 있다.", after: "본사는 서울에 있다." },
 ];
 
 const SUGGESTION_ONLY: string[] = [
@@ -32,12 +34,13 @@ const SUGGESTION_ONLY: string[] = [
 ];
 
 describe("auto-fix inventory", () => {
-  it("only KT004 and KT005 ship an auto-fix", () => {
-    const ids = listRules()
-      .filter((rule) => rule.fix)
-      .map((rule) => rule.id)
-      .sort();
-    expect(ids).toEqual(["KT004", "KT005"]);
+  it("only single-alternative safe rules ship an auto-fix", () => {
+    const auto = listRules().filter((rule) => rule.fix);
+    const ids = auto.map((rule) => rule.id).sort();
+    expect(ids).toEqual(["KT004", "KT005", "KT039", "KT044"]);
+    for (const rule of auto) {
+      if (rule.fix?.type === "replace") expect(rule.suggestions).toHaveLength(1);
+    }
   });
 });
 

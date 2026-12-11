@@ -16,6 +16,9 @@ describe("ignore index matches linear span scan", () => {
     "본문.\n> 교육에 있어서 신뢰가 중요하다.\n",
     "<!-- kotone-disable-next-line -->\n신청하는 것이 가능하다.\n",
     "<!-- kotone-disable-next-line KT004 -->\n신청하는 것이 가능하다. 교육에 있어서 신뢰가 중요하다.\n",
+    "<!-- kotone-disable -->\n신청하는 것이 가능하다.\n<!-- kotone-enable -->\n신청하는 것이 가능하다.\n",
+    "<!-- kotone-disable KT004 -->\n신청하는 것이 가능하다. 교육에 있어서 신뢰가 중요하다.\n<!-- kotone-enable -->\n",
+    "예: `<!-- kotone-disable -->`\n신청하는 것이 가능하다.\n",
     "신청하는 것이 가능하다.\n```\n되어지는 기록\n```\n",
     `${"```\n되어지는 코드\n```\n신청하는 것이 가능하다.\n".repeat(40)}`,
   ];

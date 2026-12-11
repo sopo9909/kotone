@@ -500,6 +500,16 @@ mark.info {
   margin: 0 0 0.5rem;
   font-size: 0.85rem;
   color: var(--ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+#copy-fixed {
+  font-size: 0.85rem;
+  padding: 0.35rem 0.75rem;
 }
 
 .before.dirty {
@@ -563,6 +573,41 @@ footer a {
   footer {
     padding-left: 1rem;
     padding-right: 1rem;
+  }
+}
+
+@media (max-width: 435px) {
+  main,
+  .top,
+  footer {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  .hero h1 {
+    font-size: 1.45rem;
+  }
+  .hero {
+    margin: 1rem 0 1.1rem;
+  }
+  .toolbar,
+  .samples,
+  .modes,
+  .actions {
+    width: 100%;
+  }
+  button,
+  select {
+    padding-left: 0.7rem;
+    padding-right: 0.7rem;
+    max-width: 100%;
+  }
+  #editor,
+  .marks,
+  .diff {
+    padding: 0.9rem 0.85rem 1.8rem;
+  }
+  .workspace {
+    gap: 0.75rem;
   }
 }
 

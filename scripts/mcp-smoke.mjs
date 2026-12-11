@@ -22,7 +22,7 @@ const transport = new StdioClientTransport({
   args: [bin],
 });
 
-const client = new Client({ name: "kotone-smoke", version: "0.1.0" });
+const client = new Client({ name: "kotone-smoke", version: "0.2.0" });
 await client.connect(transport);
 
 const listed = await client.listTools();

@@ -36,6 +36,8 @@ jobs:
           set -e
           test "$code" -eq 1
           node -e "const j=require('/tmp/kotone.json'); if(!j.findings.length) process.exit(1)"
+      - name: README GitHub Action example
+        run: node packages/cli/dist/bin.js --fail-on error README.md "docs/**/*.md"
       - name: MCP smoke
         run: npm run mcp:smoke
 

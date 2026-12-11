@@ -75,5 +75,12 @@ describe("demo examples stay factual", () => {
     expect(md).toMatch(/UTF-16 코드 유닛/);
     expect(md).toMatch(/12,582,912 \*\*바이트\*\*/);
     expect(md).toMatch(/1,500,000 UTF-16 코드 유닛/);
+    expect(md).toMatch(/name: kotone/);
+    expect(md).toMatch(/npx -y kotone-cli --fail-on error README.md/);
+    expect(md).toMatch(/additional_dependencies: \["kotone-cli"\]/);
+    expect(md).toMatch(/entry: kotone --fail-on error/);
+    const en = readFileSync(join(root, "README.en.md"), "utf8");
+    expect(en).toMatch(/npx -y kotone-cli --fail-on error README.md/);
+    expect(en).toMatch(/entry: kotone --fail-on error/);
   });
 });
